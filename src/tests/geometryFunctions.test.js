@@ -40,6 +40,37 @@ describe("buildPolygonFromIndices", () => {
 	});
 });
 
+describe("buildPetalPath (no debe cruzar notas intermedias)", () => {
+	// Reúne todos los puntos de un path "M x y Q cx cy x y Q cx cy x y Z"
+	function sampleCurve(path, steps = 60) {
+		const n = path.match(/-?\d+(\.\d+)?/g).map(Number);
+		const [ax, ay, c1x, c1y, bx, by, c2x, c2y] = n;
+		const q = (p0, p1, p2, t) => (1 - t) * (1 - t) * p0 + 2 * (1 - t) * t * p1 + t * t * p2;
+		const pts = [];
+		for (let i = 0; i <= steps; i++) {
+			const t = i / steps;
+			pts.push([q(ax, c1x, bx, t), q(ay, c1y, by, t)]);
+			pts.push([q(bx, c2x, ax, t), q(by, c2y, ay, t)]);
+		}
+		return pts;
+	}
+
+	it("para cada intervalo de 1 a 11 semitonos, la curva no pasa por ninguna otra nota", () => {
+		const noteRadius = 7.25; // los círculos miden 14.5% del reloj
+		for (let target = 1; target <= 11; target++) {
+			const pts = sampleCurve(buildPetalPath(0, target, 12, ROOT_OFFSET_DEGREES));
+			for (let other = 1; other < 12; other++) {
+				if (other === target) continue;
+				const p = getPointPosition(other, 12, ROOT_OFFSET_DEGREES);
+				const px = parseFloat(p.left);
+				const py = parseFloat(p.top);
+				const minDistance = Math.min(...pts.map(([x, y]) => Math.hypot(x - px, y - py)));
+				expect(minDistance, `0 -> ${target} cruza la nota ${other}`).toBeGreaterThan(noteRadius);
+			}
+		}
+	});
+});
+
 describe("buildPetalPath", () => {
 	it("starts and ends the path at the first point (closed petal shape)", () => {
 		const path = buildPetalPath(0, 7, 12, ROOT_OFFSET_DEGREES);

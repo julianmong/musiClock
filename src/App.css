@@ -144,6 +144,8 @@
 
 .result-container h3 {
 	font-size: 1.05rem;
+	/* Las notas con bemol (Bb, Eb...) deben conservar la "b" en minúscula */
+	text-transform: none;
 }
 
 .semitones {
@@ -155,6 +157,7 @@
 	font-family: var(--font-body);
 	font-weight: 700;
 	letter-spacing: 0.04em;
+	text-transform: uppercase;
 }
 
 /* ---------- Contenido de los temas ---------- */

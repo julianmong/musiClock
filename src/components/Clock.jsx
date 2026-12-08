@@ -38,9 +38,14 @@ const Clock = ({ polygon, notesAvailable, intervalSemitones }) => {
 	};
 	const handleOctave = e => setOctave(Number(e.target.value));
 
+	// En modo intervalo solo suenan la raíz y la nota destino (12 semitonos
+	// = la misma raíz, una octava arriba); en escalas y acordes, las notas
+	// que pertenecen a la estructura.
+	const intervalTargetIndex = isIntervalMode ? ((parseInt(intervalSemitones) % 12) + 12) % 12 : null;
+
 	const isNoteDisabled = index => {
 		if (index === 0) return false;
-		if (isIntervalMode) return false;
+		if (isIntervalMode) return index !== intervalTargetIndex;
 		if (!notesAvailable) return false;
 		return !notesAvailable.includes(baseNotes[index]);
 	};

@@ -51,13 +51,20 @@ export function buildPolygonFromIndices(indices, total, offsetDegrees = 0) {
 }
 
 /**
- * Construye un path SVG en forma de "pétalo" (una especie de vesica
- * piscis) entre dos puntos del círculo: dos curvas Bézier cuadráticas que
- * comparten los mismos extremos pero se curvan en direcciones opuestas,
- * perpendiculares a la línea que uniría ambos puntos. `bowRatio` controla
- * qué tan abombado se ve el pétalo respecto a la distancia entre puntos.
+ * Construye un path SVG en forma de "pétalo" (lente) entre dos notas del
+ * círculo, pensado para que NO pase por encima de ninguna otra nota.
+ *
+ * Como las demás notas están sobre el borde del círculo, ambas curvas se
+ * abomban únicamente hacia el centro del reloj: la curva interior lo hace
+ * mucho (da la forma de pétalo/mandala) y la exterior solo un poco, lo
+ * justo para separarse de las notas intermedias. Si la cuerda pasa por el
+ * centro (tritono) no hay un "lado interior", y el pétalo se abomba
+ * simétricamente hacia ambos lados.
+ *
+ * `bowRatio` es la profundidad de la curva interior respecto a la longitud
+ * de la cuerda entre ambas notas.
  */
-export function buildPetalPath(indexA, indexB, total, offsetDegrees = 0, bowRatio = 0.4) {
+export function buildPetalPath(indexA, indexB, total, offsetDegrees = 0, bowRatio = 0.22) {
 	const a = getPointPosition(indexA, total, offsetDegrees);
 	const b = getPointPosition(indexB, total, offsetDegrees);
 	const ax = parseFloat(a.left);
@@ -68,9 +75,34 @@ export function buildPetalPath(indexA, indexB, total, offsetDegrees = 0, bowRati
 	const midY = (ay + by) / 2;
 	const dx = bx - ax;
 	const dy = by - ay;
-	const c1x = midX - dy * bowRatio;
-	const c1y = midY + dx * bowRatio;
-	const c2x = midX + dy * bowRatio;
-	const c2y = midY - dx * bowRatio;
+	const chordLength = Math.hypot(dx, dy);
+
+	// Dirección unitaria desde el punto medio de la cuerda hacia el centro.
+	const toCenterX = CENTER_PERCENT - midX;
+	const toCenterY = CENTER_PERCENT - midY;
+	const toCenterLength = Math.hypot(toCenterX, toCenterY);
+
+	let c1x, c1y, c2x, c2y;
+	if (toCenterLength < 1) {
+		// Cuerda por el centro: abombado simétrico, perpendicular a la cuerda.
+		const nx = -dy / (chordLength || 1);
+		const ny = dx / (chordLength || 1);
+		const bow = 2 * bowRatio * chordLength;
+		c1x = midX + nx * bow;
+		c1y = midY + ny * bow;
+		c2x = midX - nx * bow;
+		c2y = midY - ny * bow;
+	} else {
+		const ux = toCenterX / toCenterLength;
+		const uy = toCenterY / toCenterLength;
+		// En una curva de Bézier cuadrática la flecha máxima es la mitad del
+		// desplazamiento del punto de control, de ahí el factor 2.
+		const innerBow = 2 * bowRatio * chordLength;
+		const outerBow = 2 * 0.05 * chordLength;
+		c1x = midX + ux * innerBow;
+		c1y = midY + uy * innerBow;
+		c2x = midX + ux * outerBow;
+		c2y = midY + uy * outerBow;
+	}
 	return `M ${ax} ${ay} Q ${c1x} ${c1y} ${bx} ${by} Q ${c2x} ${c2y} ${ax} ${ay} Z`;
 }
