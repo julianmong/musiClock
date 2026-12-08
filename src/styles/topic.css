@@ -1,0 +1,32 @@
+.topic {
+	display: flex;
+	flex-direction: column;
+	gap: 0.2rem;
+	width: 100%;
+	padding: 1rem 1.25rem;
+	text-decoration: none;
+	color: var(--ink);
+	background-color: var(--paper-light);
+	border: 3px solid var(--ink);
+	border-radius: 8px;
+	box-shadow: var(--shadow-hard);
+	transition: transform 0.15s, box-shadow 0.15s, background-color 0.3s;
+}
+.topic:hover {
+	transform: translate(3px, 3px);
+	box-shadow: 1px 1px 0 var(--ink);
+	background-color: var(--mustard);
+}
+.topic-session {
+	font-family: var(--font-display);
+	font-size: 0.75rem;
+	letter-spacing: 0.25em;
+	text-transform: uppercase;
+	color: var(--red);
+}
+.topic h3 {
+	font-size: 1.5rem;
+}
+.topic p {
+	font-size: 1rem;
+}

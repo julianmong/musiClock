@@ -1,0 +1,80 @@
+@import url("https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Josefin+Sans:ital,wght@0,300;0,400;0,600;0,700;1,400&display=swap");
+
+/* Paleta vintage inspirada en el diseño retro-jazz de los 60 (estilo Cowboy Bebop) */
+:root {
+	--paper: #f3e6c8;
+	--paper-light: #fbf3dd;
+	--paper-dark: #e6d3a3;
+	--ink: #1b1a1f;
+	--navy: #1f2a44;
+	--navy-soft: #3a4668;
+	--mustard: #e8b230;
+	--orange: #e07a3a;
+	--red: #b83227;
+	--teal: #2f8f87;
+	--header-h: 56px;
+	--shadow-hard: 4px 4px 0 var(--ink);
+	--shadow-hard-sm: 2px 2px 0 var(--ink);
+	--font-display: "Oswald", "Arial Narrow", sans-serif;
+	--font-body: "Josefin Sans", "Futura", "Trebuchet MS", sans-serif;
+}
+
+* {
+	margin: 0;
+	padding: 0;
+	box-sizing: border-box;
+}
+
+html {
+	-webkit-text-size-adjust: 100%;
+}
+
+html,
+body,
+#root {
+	width: 100%;
+	min-height: 100%;
+}
+
+body {
+	font-family: var(--font-body);
+	color: var(--ink);
+	line-height: 1.5;
+	background-color: var(--paper);
+	/* Trama de medios tonos (halftone) muy sutil, típica de la gráfica retro */
+	background-image: radial-gradient(rgba(27, 26, 31, 0.07) 1px, transparent 1.2px);
+	background-size: 7px 7px;
+	overflow-x: hidden;
+}
+
+button,
+select,
+input {
+	font: inherit;
+	color: inherit;
+}
+
+h1,
+h2,
+h3,
+h4 {
+	font-family: var(--font-display);
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	line-height: 1.15;
+}
+
+img,
+iframe,
+svg {
+	max-width: 100%;
+}
+
+a {
+	color: inherit;
+}
+
+:focus-visible {
+	outline: 3px solid var(--orange);
+	outline-offset: 2px;
+}

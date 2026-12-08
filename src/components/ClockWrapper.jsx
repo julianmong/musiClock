@@ -1,0 +1,45 @@
+import { useEffect, useState } from "react";
+import logo from "../assets/musiclock.png";
+import "../App.css";
+
+/**
+ * Panel de la herramienta (el reloj cromático).
+ *
+ * - Escritorio (>= 960px): queda fijo (sticky) a un costado de la página,
+ *   siempre visible, sin tapar el contenido.
+ * - Móvil/tablet: se muestra como un cajón inferior que el usuario abre y
+ *   cierra con un interruptor (switch) cuya perilla es el logo de Musiclock.
+ */
+const ClockWrapper = ({ children }) => {
+	const [isOpen, setIsOpen] = useState(false);
+
+	useEffect(() => {
+		if (!isOpen) return;
+		const closeOnEscape = event => event.key === "Escape" && setIsOpen(false);
+		window.addEventListener("keydown", closeOnEscape);
+		return () => window.removeEventListener("keydown", closeOnEscape);
+	}, [isOpen]);
+
+	return (
+		<>
+			<button
+				type="button"
+				role="switch"
+				aria-checked={isOpen}
+				aria-label={isOpen ? "Ocultar el reloj cromático" : "Mostrar el reloj cromático"}
+				className="tool-toggle"
+				onClick={() => setIsOpen(open => !open)}
+			>
+				<span className="tool-toggle-track">
+					<img className="tool-toggle-knob" src={logo} alt="" />
+				</span>
+				<span>Reloj</span>
+			</button>
+			{isOpen && <div className="tool-backdrop" onClick={() => setIsOpen(false)} />}
+			<aside className={`tool-panel${isOpen ? " is-open" : ""}`} aria-label="Reloj cromático">
+				{children}
+			</aside>
+		</>
+	);
+};
+export default ClockWrapper;

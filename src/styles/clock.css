@@ -1,0 +1,63 @@
+.clock-container {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	gap: 1.25rem;
+	width: 100%;
+}
+
+.music-scale-figure {
+	background-color: rgba(232, 178, 48, 0.88);
+	width: 95%;
+	height: 95%;
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+}
+
+/* La nota raíz (index 0) siempre va resaltada */
+.note-point.is-root {
+	background-color: var(--mustard);
+}
+.note-point.is-root:hover {
+	background-color: var(--orange);
+	color: var(--ink);
+}
+.note-point.is-disabled,
+.note-point.is-disabled:hover {
+	background-color: var(--navy-soft);
+	color: #8b94b0;
+	border-color: #232c46;
+	cursor: not-allowed;
+}
+
+/* Modo intervalo: curva tipo "pétalo" / mandala */
+.interval-svg {
+	width: 95%;
+	height: 95%;
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	overflow: visible;
+}
+.interval-petal {
+	fill: rgba(224, 122, 58, 0.78);
+	stroke: var(--mustard);
+	stroke-width: 0.9;
+	stroke-linejoin: round;
+}
+.interval-dot,
+.interval-unison-dot {
+	fill: var(--mustard);
+	stroke: var(--ink);
+	stroke-width: 0.4;
+}
+.interval-octave-ring {
+	fill: none;
+	stroke: var(--mustard);
+	stroke-width: 1.4;
+	stroke-dasharray: 3 2.2;
+}

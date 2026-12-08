@@ -1,0 +1,150 @@
+/* Estilos compartidos por los tres "diales": el reloj principal (.clock),
+   el de exploración libre (.free-clock) y el pequeño del cuestionario
+   (.quiz-clock). Todo escala a partir de --clock-size. */
+:root {
+	--clock-size: min(300px, 78vw);
+}
+
+@media (min-width: 960px) {
+	.tool-panel {
+		--clock-size: clamp(250px, 29vw, 320px);
+	}
+}
+
+.clock,
+.free-clock,
+.quiz-clock {
+	position: relative;
+	flex-shrink: 0;
+	width: var(--clock-size);
+	height: var(--clock-size);
+	margin: 10px auto;
+	border-radius: 50%;
+	background: var(--navy);
+	border: 4px solid var(--ink);
+	box-shadow: 0 0 0 5px var(--mustard), 0 0 0 8px var(--ink);
+}
+
+.clock::before,
+.free-clock::before,
+.quiz-clock::before {
+	content: "";
+	position: absolute;
+	inset: 14%;
+	border-radius: 50%;
+	border: 1px dashed rgba(243, 230, 200, 0.28);
+	pointer-events: none;
+}
+
+.note-point,
+.free-note-point,
+.quiz-note-point {
+	all: unset;
+	box-sizing: border-box;
+	position: absolute;
+	transform: translate(-50%, -50%);
+	width: calc(var(--clock-size) * 0.145);
+	height: calc(var(--clock-size) * 0.145);
+	border-radius: 50%;
+	background-color: var(--paper-light);
+	border: 2px solid var(--ink);
+	color: var(--ink);
+	font-size: calc(var(--clock-size) * 0.036);
+	font-weight: 700;
+	line-height: 1.1;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	text-align: center;
+	cursor: pointer;
+	user-select: none;
+	-webkit-tap-highlight-color: transparent;
+	transition: background-color 0.25s, color 0.25s;
+}
+
+.note-point:hover,
+.free-note-point:hover,
+.quiz-note-point:hover:not(:disabled) {
+	background-color: var(--teal);
+	color: var(--paper-light);
+}
+
+.note-point:focus-visible,
+.free-note-point:focus-visible,
+.quiz-note-point:focus-visible {
+	outline: 3px solid var(--orange);
+	outline-offset: 2px;
+}
+
+/* Selectores y botones de control con el mismo look retro */
+.controls,
+.free-clock-controls {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 0.6rem;
+	width: 100%;
+}
+
+.controls select,
+.free-clock-octave,
+.free-clock-controls button {
+	all: unset;
+	box-sizing: border-box;
+	background-color: var(--paper-light);
+	color: var(--ink);
+	font-family: var(--font-body);
+	font-weight: 600;
+	font-size: 0.95rem;
+	padding: 0.55em 1em;
+	max-width: 100%;
+	text-align: center;
+	border: 2px solid var(--ink);
+	border-radius: 8px;
+	box-shadow: var(--shadow-hard-sm);
+	cursor: pointer;
+	transition: background-color 0.25s, transform 0.12s, box-shadow 0.12s;
+	-webkit-tap-highlight-color: transparent;
+}
+
+.controls select:hover,
+.controls select:focus,
+.free-clock-octave:hover,
+.free-clock-controls button:hover:not(:disabled) {
+	background-color: var(--mustard);
+}
+
+.controls select:active,
+.free-clock-controls button:active:not(:disabled) {
+	transform: translate(2px, 2px);
+	box-shadow: 0 0 0 var(--ink);
+}
+
+.controls select:focus-visible,
+.free-clock-octave:focus-visible,
+.free-clock-controls button:focus-visible {
+	outline: 3px solid var(--orange);
+	outline-offset: 2px;
+}
+
+.free-clock-controls button:disabled {
+	opacity: 0.45;
+	cursor: not-allowed;
+}
+
+.keyboard-hint {
+	font-size: 0.78rem;
+	text-align: center;
+	opacity: 0.85;
+	margin: 0;
+}
+.keyboard-hint span {
+	font-family: var(--font-display);
+	font-weight: 600;
+	letter-spacing: 0.15em;
+}
+@media (hover: none) {
+	.keyboard-hint {
+		display: none;
+	}
+}

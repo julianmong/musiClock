@@ -1,0 +1,28 @@
+.roadmap {
+	padding: 2rem 1rem 1rem;
+	display: flex;
+	flex-direction: column;
+	gap: 2rem;
+	width: 100%;
+	max-width: 760px;
+	margin: 0 auto;
+}
+.roadmap-desc {
+	font-size: 1.1rem;
+	line-height: 1.6;
+	text-align: center;
+	padding: 1.25rem;
+	background: var(--paper-light);
+	border: 3px solid var(--ink);
+	border-radius: 10px;
+	box-shadow: var(--shadow-hard);
+}
+.conventions {
+	font-size: 0.95rem;
+	padding: 1rem 1.25rem;
+	border-left: 6px solid var(--teal);
+	background: rgba(251, 243, 221, 0.7);
+}
+.conventions p {
+	margin-bottom: 4px;
+}

@@ -1,0 +1,7 @@
+.interval-card {
+	padding: 1em 0.65em;
+	background-color: var(--teal);
+	color: var(--paper-light);
+	border: 3px solid var(--ink);
+	border-radius: 8px;
+}
