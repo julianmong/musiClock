@@ -4,6 +4,7 @@ import { useStore } from "../store";
 import { makeChord, getIntervalShortLabel } from "../utils/musicFunctions";
 import { drawAChord } from "../utils/polygonsFunctions";
 import { chords, chordNames } from "../constants/constants";
+import { selectableCardProps, selectableCardClass } from "../utils/selectableCard";
 import ClockWrapper from "../components/ClockWrapper";
 import TopicQuiz from "../components/TopicQuiz";
 import "../styles/cards/structure-card.css";
@@ -65,6 +66,11 @@ function normalizeChordKey(key) {
 function getChordIndices(key) {
 	return chords[normalizeChordKey(key)];
 }
+function getChordNotes(key, notes) {
+	return getChordIndices(key)
+		.map(index => notes[index])
+		.join(" - ");
+}
 function getChordName(key) {
 	return chordNames[normalizeChordKey(key)];
 }
@@ -84,13 +90,19 @@ const Acordes = () => {
 	const [selectedChord, setSelectedChord] = useState("major");
 	const newChord = makeChord(baseNotes[0], baseAccidental, selectedChord);
 	const newPolygonChord = drawAChord(selectedChord);
+	const [openSignal, setOpenSignal] = useState(0);
 	function handleSelectedChord(e) {
 		setSelectedChord(e.target.value);
+	}
+	// Al elegir una tarjeta se muestra esa estructura en el reloj (y en móvil se abre el panel).
+	function selectFromCard(key) {
+		setSelectedChord(key);
+		setOpenSignal(count => count + 1);
 	}
 
 	return (
 		<section className="topic-page chords">
-			<ClockWrapper>
+			<ClockWrapper openSignal={openSignal}>
 				<Clock polygon={newPolygonChord} notesAvailable={newChord} />
 				<div className="controls">
 					<select name="scale" id="scale" onChange={handleSelectedChord} value={selectedChord}>
@@ -126,17 +138,25 @@ const Acordes = () => {
 					<p>
 						A continuación tienes las 15 estructuras que puedes construir y escuchar en el reloj cromático de
 						esta sección, con la fórmula de intervalos (medida siempre desde la fundamental) y una breve
-						descripción de su sonoridad y su uso más habitual.
+						descripción de su sonoridad y su uso más habitual. Haz click en una tarjeta para ver esa
+						estructura en el reloj.
 					</p>
 				</div>
 				<div className="structure-grid">
 					{chordOrder.map(key => (
-						<div key={key} className="structure-card">
+						<div
+							key={key}
+							className={`structure-card ${selectableCardClass(key === selectedChord)}`}
+							{...selectableCardProps(key === selectedChord, () => selectFromCard(key))}
+						>
 							<h3>{getChordName(key)}</h3>
 							<span className="structure-formula">
 								{getChordIndices(key)
 									.map(index => getIntervalShortLabel(index))
 									.join(" · ")}
+							</span>
+							<span className="structure-notes">
+								<strong>Notas:</strong> {getChordNotes(key, baseNotes)}
 							</span>
 							<p>{chordDescriptions[key]}</p>
 						</div>

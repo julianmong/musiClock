@@ -1,6 +1,7 @@
 import Clock from "../components/Clock";
 import { intervalsNames } from "../constants/constants";
 import { makeAnInterval } from "../utils/musicFunctions";
+import { selectableCardProps, selectableCardClass } from "../utils/selectableCard";
 import ClockWrapper from "../components/ClockWrapper";
 import TopicQuiz from "../components/TopicQuiz";
 import { useStore } from "../store";
@@ -101,6 +102,13 @@ const Intervalos = () => {
 	const baseNotes = useStore(store => store.baseNotes);
 	const baseAccidental = useStore(store => store.baseAccidental);
 
+	const [openSignal, setOpenSignal] = useState(0);
+	// Al elegir una tarjeta se muestra ese intervalo en el reloj (y en móvil se abre el panel).
+	function selectFromCard(semitones) {
+		setIntervalSelection(semitones);
+		setOpenSignal(count => count + 1);
+	}
+
 	function handleIntervalSelection(e) {
 		setIntervalSelection(parseInt(e.target.value));
 	}
@@ -113,7 +121,7 @@ const Intervalos = () => {
 
 	return (
 		<section className="topic-page intervals">
-			<ClockWrapper>
+			<ClockWrapper openSignal={openSignal}>
 				<Clock intervalSemitones={intervalSelection} />
 				<div className="controls">
 					<select name="intervals" id="intervals" onChange={handleIntervalSelection} value={intervalSelection}>
@@ -169,11 +177,15 @@ const Intervalos = () => {
 					<h3>Los 13 intervalos simples</h3>
 					<p className="section-hint">
 						Cada tarjeta indica la distancia en semitonos, las notas que forma con la raíz que tengas
-						seleccionada y una canción de referencia (intervalo melódico ascendente).
+						seleccionada y una canción de referencia (intervalo melódico ascendente). Haz click en una tarjeta para ver ese intervalo en el reloj.
 					</p>
 					<div className="structure-grid">
 						{intervalInfo.map((info, semitones) => (
-							<div key={semitones} className={`structure-card is-${info.category}`}>
+							<div
+								key={semitones}
+								className={`structure-card is-${info.category} ${selectableCardClass(semitones === intervalSelection)}`}
+								{...selectableCardProps(semitones === intervalSelection, () => selectFromCard(semitones))}
+							>
 								<h3>{intervalsNames[semitones]}</h3>
 								<span className="structure-formula">
 									{formatSemitones(semitones)} · {getNotesLabel(semitones)}

@@ -62,3 +62,44 @@
 		grid-template-columns: repeat(3, 1fr);
 	}
 }
+
+/* Notas que forman la estructura, según la raíz elegida en el reloj */
+.structure-card .structure-notes {
+	font-family: var(--font-display);
+	font-size: 0.95rem;
+	letter-spacing: 0.06em;
+	color: var(--ink);
+	overflow-wrap: anywhere;
+}
+.structure-card .structure-notes strong {
+	color: var(--red);
+	text-transform: uppercase;
+	font-size: 0.78rem;
+	letter-spacing: 0.15em;
+}
+
+/* Tarjetas que al pulsarlas muestran su estructura en el reloj */
+.structure-card.is-selectable {
+	cursor: pointer;
+	transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.25s;
+}
+.structure-card.is-selectable:hover {
+	transform: translate(-2px, -2px);
+	box-shadow: 6px 6px 0 var(--ink);
+}
+.structure-card.is-selectable:focus-visible {
+	outline: 3px solid var(--orange);
+	outline-offset: 3px;
+}
+.structure-card.is-active {
+	background-color: #fff3c9;
+	box-shadow: 0 0 0 4px var(--mustard), var(--shadow-hard-sm);
+}
+.structure-card.is-active h3::after {
+	content: " ▸ en el reloj";
+	font-family: var(--font-display);
+	font-size: 0.7rem;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	color: var(--red);
+}

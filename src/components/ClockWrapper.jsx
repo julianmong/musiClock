@@ -10,8 +10,13 @@ import "../App.css";
  * - Móvil/tablet: se muestra como un cajón inferior que el usuario abre y
  *   cierra con un interruptor (switch) cuya perilla es el logo de Musiclock.
  */
-const ClockWrapper = ({ children }) => {
+const ClockWrapper = ({ children, openSignal = 0 }) => {
 	const [isOpen, setIsOpen] = useState(false);
+
+	// Cada vez que cambia `openSignal` (p. ej. al elegir una tarjeta) se abre el panel.
+	useEffect(() => {
+		if (openSignal > 0) setIsOpen(true);
+	}, [openSignal]);
 
 	useEffect(() => {
 		if (!isOpen) return;

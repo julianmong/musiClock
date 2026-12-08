@@ -4,6 +4,7 @@ import { useStore } from "../store";
 import { makeScale, getStepPattern } from "../utils/musicFunctions";
 import { drawAScale } from "../utils/polygonsFunctions";
 import { scales, scaleNames } from "../constants/constants";
+import { selectableCardProps, selectableCardClass } from "../utils/selectableCard";
 import ClockWrapper from "../components/ClockWrapper";
 import TopicQuiz from "../components/TopicQuiz";
 import "../styles/cards/structure-card.css";
@@ -75,13 +76,19 @@ const Escalas = () => {
 	const [selectedScale, setSelectedScale] = useState("chromatic");
 	const newScale = makeScale(baseNotes[0], baseAccidental, selectedScale);
 	const newPolygonScale = drawAScale(selectedScale);
+	const [openSignal, setOpenSignal] = useState(0);
 	function handleSelectedScale(e) {
 		setSelectedScale(e.target.value);
+	}
+	// Al elegir una tarjeta se muestra esa escala en el reloj (y en móvil se abre el panel).
+	function selectFromCard(key) {
+		setSelectedScale(key);
+		setOpenSignal(count => count + 1);
 	}
 
 	return (
 		<section className="topic-page scales">
-			<ClockWrapper>
+			<ClockWrapper openSignal={openSignal}>
 				<Clock polygon={newPolygonScale} notesAvailable={newScale} />
 				<div className="controls">
 					<select name="scale" id="scale" onChange={handleSelectedScale} value={selectedScale}>
@@ -111,14 +118,24 @@ const Escalas = () => {
 					</p>
 					<p>
 						A continuación tienes las 11 escalas disponibles en el reloj cromático de esta sección, con su patrón
-						de tonos y semitonos y una descripción de su sonoridad y su uso más habitual.
+						de tonos y semitonos y una descripción de su sonoridad y su uso más habitual. Haz click en una tarjeta para ver esa escala en el reloj.
 					</p>
 				</div>
 				<div className="structure-grid">
 					{scaleOrder.map(key => (
-						<div key={key} className="structure-card">
+						<div
+							key={key}
+							className={`structure-card ${selectableCardClass(key === selectedScale)}`}
+							{...selectableCardProps(key === selectedScale, () => selectFromCard(key))}
+						>
 							<h3>{getScaleName(key)}</h3>
 							<span className="structure-formula">{getStepPattern(getScaleIndices(key))}</span>
+							<span className="structure-notes">
+								<strong>Notas:</strong>{" "}
+								{getScaleIndices(key)
+									.map(index => baseNotes[index])
+									.join(" - ")}
+							</span>
 							<p>{scaleDescriptions[key]}</p>
 						</div>
 					))}

@@ -165,6 +165,8 @@ export function makeScale(note, accidental = "#/b", scale) {
  * (p.ej. "3M - Tercera Mayor" -> "3M").
  */
 export function getIntervalShortLabel(semitones) {
+	// En fórmulas de acordes, el grado 0 es la fundamental (raíz), no un "unísono".
+	if (semitones === 0) return "R";
 	const label = intervalsNames[semitones];
 	if (!label) return "";
 	return label.includes(" - ") ? label.split(" - ")[0] : label;
