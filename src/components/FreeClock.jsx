@@ -1,7 +1,10 @@
-import { useState } from "react";
-import * as Tone from "tone";
-import { getPointPosition, buildPolygonFromIndices, ROOT_OFFSET_DEGREES } from "../utils/geometryFunctions";
+import { useEffect, useState } from "react";
+import { playNote, playChord, playSequence, getPitch, stopAll } from "../utils/audioEngine";
+import { getPointPosition, getPointCoords, buildPolygonFromIndices, ROOT_OFFSET_DEGREES } from "../utils/geometryFunctions";
+import FlowLayer from "./FlowLayer";
+import PetalFigure from "./PetalFigure";
 import { useKeyboardPiano } from "../hooks/useKeyboardPiano";
+import { useNoteGlow } from "../hooks/useNoteGlow";
 import "../styles/dial.css";
 import "../styles/freeClock.css";
 
@@ -18,13 +21,10 @@ const FreeClock = ({ notes, onSelectionChange }) => {
 	const [selected, setSelected] = useState([]);
 	const [octave, setOctave] = useState(4);
 	const total = notes.length;
+	const { isGlowing, flash, flashChord, flashSequence } = useNoteGlow();
 
 	const playIndex = index => {
-		const note = notes[index];
-		if (!note) return;
-		const playableNote = note.length > 1 ? note[0] + note[1] : note;
-		const synth = new Tone.Synth().toDestination();
-		synth.triggerAttackRelease(`${playableNote}${octave}`, "8n", Tone.now());
+		if (playNote(getPitch(notes, index, octave))) flash(index);
 	};
 
 	const togglePoint = index => {
@@ -45,24 +45,23 @@ const FreeClock = ({ notes, onSelectionChange }) => {
 
 	const playSelection = mode => {
 		if (selected.length === 0) return;
-		const synth = new Tone.PolySynth(Tone.Synth).toDestination();
-		const now = Tone.now();
-		const notesToPlay = selected.map(index => {
-			const note = notes[index];
-			const playableNote = note.length > 1 ? note[0] + note[1] : note;
-			return `${playableNote}${octave}`;
-		});
-
+		// En exploración libre se respeta el orden en que el usuario tocó las notas.
+		const pitches = selected.map(index => getPitch(notes, index, octave));
 		if (mode === "chord") {
-			synth.triggerAttackRelease(notesToPlay, "4n", now);
-		} else {
-			notesToPlay.forEach((note, index) => {
-				synth.triggerAttackRelease(note, "8n", now + index * 0.3);
-			});
+			if (playChord(pitches)) flashChord(selected);
+		} else if (playSequence(pitches)) {
+			flashSequence(selected);
 		}
 	};
 
+	useEffect(() => stopAll, []);
+
 	const polygon = buildPolygonFromIndices(selected, total, ROOT_OFFSET_DEGREES);
+	// El destello sigue el mismo orden en que el usuario fue tocando las notas.
+	const flowPoints = selected.map(index => {
+		const { x, y } = getPointCoords(index, total, ROOT_OFFSET_DEGREES);
+		return [x, y];
+	});
 
 	return (
 		<section className="free-clock-container">
@@ -70,7 +69,9 @@ const FreeClock = ({ notes, onSelectionChange }) => {
 				<div
 					className="free-clock-figure"
 					style={{ clipPath: selected.length >= 2 ? polygon : "polygon(0% 0%, 0% 0%)" }}
-				></div>
+				>
+					<FlowLayer points={flowPoints} />
+				</div>
 
 				{notes.map((note, index) => {
 					const { top, left } = getPointPosition(index, total, ROOT_OFFSET_DEGREES);
@@ -79,7 +80,7 @@ const FreeClock = ({ notes, onSelectionChange }) => {
 					return (
 						<button
 							key={`${note}-${index}`}
-							className={`free-note-point${isSelected ? " selected" : ""}`}
+							className={`free-note-point${isSelected ? " selected" : ""}${isGlowing(index) ? " is-glowing" : ""}`}
 							style={{ top, left }}
 							onClick={() => togglePoint(index)}
 						>
@@ -92,10 +93,10 @@ const FreeClock = ({ notes, onSelectionChange }) => {
 
 			<div className="free-clock-controls">
 				<button onClick={() => playSelection("arpeggio")} disabled={selected.length === 0}>
-					▶ Arpegio
+					▶ Melódico
 				</button>
 				<button onClick={() => playSelection("chord")} disabled={selected.length < 2}>
-					▶ Simultáneo
+					▶ Armónico
 				</button>
 				<button onClick={reset} disabled={selected.length === 0}>
 					↺ Reiniciar

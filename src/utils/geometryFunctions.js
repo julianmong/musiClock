@@ -35,6 +35,15 @@ export function getPointPosition(index, total, offsetDegrees = 0) {
 }
 
 /**
+ * Igual que getPointPosition, pero devuelve números {x, y} (0-100) en vez de
+ * strings con "%". Útil para dibujar en SVG con viewBox="0 0 100 100".
+ */
+export function getPointCoords(index, total, offsetDegrees = 0) {
+	const { top, left } = getPointPosition(index, total, offsetDegrees);
+	return { x: parseFloat(left), y: parseFloat(top) };
+}
+
+/**
  * Construye el string para `clip-path: polygon(...)` uniendo, en el orden
  * dado, las posiciones de los índices seleccionados sobre un círculo de
  * `total` puntos. Con menos de 2 puntos no hay figura que dibujar.

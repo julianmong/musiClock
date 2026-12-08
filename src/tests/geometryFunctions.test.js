@@ -1,4 +1,4 @@
-import { getPointPosition, buildPolygonFromIndices, buildPetalPath, ROOT_OFFSET_DEGREES } from "../utils/geometryFunctions";
+import { getPointPosition, getPointCoords, buildPolygonFromIndices, buildPetalPath, ROOT_OFFSET_DEGREES } from "../utils/geometryFunctions";
 import { describe, expect, it } from "vitest";
 
 describe("getPointPosition", () => {
@@ -24,6 +24,15 @@ describe("getPointPosition", () => {
 		const { top, left } = getPointPosition(0, 12, ROOT_OFFSET_DEGREES);
 		expect(parseFloat(top)).toBeCloseTo(25, 1);
 		expect(parseFloat(left)).toBeCloseTo(6.7, 1);
+	});
+});
+
+describe("getPointCoords", () => {
+	it("devuelve los mismos valores que getPointPosition, pero como números", () => {
+		const { top, left } = getPointPosition(5, 12, ROOT_OFFSET_DEGREES);
+		const { x, y } = getPointCoords(5, 12, ROOT_OFFSET_DEGREES);
+		expect(x).toBeCloseTo(parseFloat(left), 8);
+		expect(y).toBeCloseTo(parseFloat(top), 8);
 	});
 });
 

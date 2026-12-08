@@ -1,10 +1,29 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useStore } from "../store";
-import { getPointPosition, buildPolygonFromIndices, ROOT_OFFSET_DEGREES } from "../utils/geometryFunctions";
+import { getPointPosition, getPointCoords, buildPolygonFromIndices, ROOT_OFFSET_DEGREES } from "../utils/geometryFunctions";
+import FlowLayer from "./FlowLayer";
+import PetalFigure from "./PetalFigure";
+import { useNoteGlow } from "../hooks/useNoteGlow";
+import { makeChromaticScale } from "../utils/musicFunctions";
+import { playNote, playChord, playSequence, getPitch, getPitches, stopAll } from "../utils/audioEngine";
 import "../styles/dial.css";
 import "../styles/quiz.css";
 
 const TOTAL_NOTES = 12;
+const QUIZ_OCTAVE = 3;
+const REFERENCE_SCALE = makeChromaticScale("C", "#/b"); // C, C#/Db, D, ...
+
+/** Clase de altura (0 = C ... 11 = B) de un nombre como "C#/Db", "C#" o "Db". */
+function pitchClassOf(noteName) {
+	const first = noteName.split("/")[0];
+	return REFERENCE_SCALE.findIndex(entry => entry.split("/").includes(first));
+}
+
+/** Raíz al azar (0-11) que no coincida con ninguna de las clases a evitar. */
+function pickRandomRoot(avoid) {
+	const candidates = Array.from({ length: TOTAL_NOTES }, (_, pc) => pc).filter(pc => !avoid.includes(pc));
+	return candidates[Math.floor(Math.random() * candidates.length)];
+}
 
 function shuffle(array) {
 	const copy = [...array];
@@ -24,14 +43,22 @@ function sameIndices(a, b) {
 /**
  * Cuestionario interactivo genérico: cada pregunta pide construir una
  * figura (intervalo/acorde/escala) sobre el reloj cromático, tocando las
- * notas correctas. La nota raíz (index 0, "baseNotes[0]") siempre viene
- * preseleccionada, ya que todas las estructuras de esta app se definen
- * en relación a ella.
+ * notas correctas. La raíz (index 0 de este reloj) siempre viene
+ * preseleccionada y se sortea en cada pregunta, siempre distinta de la
+ * raíz que el usuario tenga elegida en la herramienta.
+ *
+ * Sonido: solo suena al pulsar ▶ Melódico / ▶ Armónico o al tocar una
+ * nota que ya está seleccionada (que además la quita de la figura).
  *
  * `questions`: [{ prompt, answerIndices: number[], explanation? }]
  */
 const TopicQuiz = ({ title, questions }) => {
-	const baseNotes = useStore(store => store.baseNotes);
+	const { isGlowing, flash, flashChord, flashSequence } = useNoteGlow();
+	const toolNotes = useStore(store => store.baseNotes);
+	const baseAccidental = useStore(store => store.baseAccidental);
+	const toolRootPc = pitchClassOf(toolNotes[0]);
+	const [rootPc, setRootPc] = useState(() => pickRandomRoot([toolRootPc]));
+	const baseNotes = makeChromaticScale(REFERENCE_SCALE[rootPc], baseAccidental);
 	const [order, setOrder] = useState(() => shuffle(questions.map((_, index) => index)));
 	const [step, setStep] = useState(0);
 	const [selected, setSelected] = useState([0]);
@@ -40,8 +67,31 @@ const TopicQuiz = ({ title, questions }) => {
 
 	const currentQuestion = questions[order[step]];
 
+	// Si el usuario cambia la raíz de la herramienta y coincide con la de la
+	// pregunta, se sortea otra distinta.
+	useEffect(() => {
+		if (rootPc === toolRootPc) setRootPc(pickRandomRoot([toolRootPc]));
+	}, [rootPc, toolRootPc]);
+
+	// Al salir de la página no debe quedar nada sonando.
+	useEffect(() => stopAll, []);
+
+	const figureIndices = feedback ? currentQuestion.answerIndices : selected;
+
+	const pitchesToPlay = () => getPitches(baseNotes, figureIndices, QUIZ_OCTAVE);
+	const playMelodic = () => {
+		if (playSequence(pitchesToPlay())) flashSequence([...figureIndices].sort((a, b) => a - b));
+	};
+	const playHarmonic = () => {
+		if (playChord(pitchesToPlay())) flashChord(figureIndices);
+	};
+
 	const togglePoint = index => {
-		if (index === 0 || feedback) return;
+		// Tocar una nota ya seleccionada la hace sonar (la raíz solo suena).
+		if (selected.includes(index) || feedback) {
+			if (figureIndices.includes(index) && playNote(getPitch(baseNotes, index, QUIZ_OCTAVE))) flash(index);
+			if (index === 0 || feedback) return;
+		}
 		setSelected(prev => (prev.includes(index) ? prev.filter(item => item !== index) : [...prev, index]));
 	};
 
@@ -62,11 +112,15 @@ const TopicQuiz = ({ title, questions }) => {
 		}
 		setSelected([0]);
 		setFeedback(null);
+		stopAll();
+		setRootPc(previous => pickRandomRoot([toolRootPc, previous]));
 	};
 
-	const revealAnswer = () => currentQuestion.answerIndices;
-	const figureIndices = feedback ? revealAnswer() : selected;
 	const polygon = buildPolygonFromIndices(figureIndices, TOTAL_NOTES, ROOT_OFFSET_DEGREES);
+	const flowPoints = figureIndices.map(index => {
+		const { x, y } = getPointCoords(index, TOTAL_NOTES, ROOT_OFFSET_DEGREES);
+		return [x, y];
+	});
 
 	return (
 		<section className="topic-quiz">
@@ -75,12 +129,17 @@ const TopicQuiz = ({ title, questions }) => {
 				Aciertos: {score} / {order.length}
 			</p>
 			<p className="quiz-prompt">{currentQuestion.prompt}</p>
+			<p className="quiz-root">
+				Raíz de esta pregunta: <strong>{baseNotes[0]}</strong>
+			</p>
 
 			<div className="quiz-clock">
 				<div
 					className="quiz-clock-figure"
 					style={{ clipPath: figureIndices.length >= 2 ? polygon : "polygon(0% 0%, 0% 0%)" }}
-				></div>
+				>
+					<FlowLayer points={flowPoints} />
+				</div>
 				{baseNotes.map((note, index) => {
 					const { top, left } = getPointPosition(index, TOTAL_NOTES, ROOT_OFFSET_DEGREES);
 					const isSelected = selected.includes(index);
@@ -106,6 +165,15 @@ const TopicQuiz = ({ title, questions }) => {
 				})}
 			</div>
 
+			<div className="play-controls">
+				<button type="button" onClick={playMelodic} disabled={figureIndices.length < 2}>
+					▶ Melódico
+				</button>
+				<button type="button" onClick={playHarmonic} disabled={figureIndices.length < 2}>
+					▶ Armónico
+				</button>
+			</div>
+
 			{!feedback && (
 				<button className="quiz-check-button" onClick={checkAnswer} disabled={selected.length < 2}>
 					Comprobar
@@ -115,7 +183,10 @@ const TopicQuiz = ({ title, questions }) => {
 			{feedback && (
 				<div className={`quiz-feedback ${feedback}`}>
 					<p className="quiz-feedback-title">{feedback === "correct" ? "¡Correcto! 🎉" : "No es correcto."}</p>
-					{currentQuestion.explanation && <p className="quiz-explanation">{currentQuestion.explanation}</p>}
+					<p className="quiz-explanation">
+							Notas de la respuesta: {currentQuestion.answerIndices.map(index => baseNotes[index]).join(" · ")}
+						</p>
+						{currentQuestion.explanation && <p className="quiz-explanation">{currentQuestion.explanation}</p>}
 					<button className="quiz-next-button" onClick={nextQuestion}>
 						{step + 1 >= order.length ? "Reiniciar cuestionario" : "Siguiente pregunta"}
 					</button>

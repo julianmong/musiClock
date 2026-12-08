@@ -1,10 +1,13 @@
 import { useStore } from "../store";
 import "../styles/dial.css";
 import "../styles/clock.css";
-import * as Tone from "tone";
-import { getPointPosition, buildPetalPath, ROOT_OFFSET_DEGREES } from "../utils/geometryFunctions";
+import { playNote, playChord, playSequence, getPitch, getPitches, stopAll } from "../utils/audioEngine";
+import { getPointPosition, getPointCoords, ROOT_OFFSET_DEGREES } from "../utils/geometryFunctions";
+import FlowLayer from "./FlowLayer";
+import PetalFigure from "./PetalFigure";
 import { useKeyboardPiano } from "../hooks/useKeyboardPiano";
-import { useState } from "react";
+import { useNoteGlow } from "../hooks/useNoteGlow";
+import { useEffect, useState } from "react";
 
 const OCTAVE_OPTIONS = [2, 3, 4, 5, 6];
 const TOTAL_NOTES = 12;
@@ -24,9 +27,21 @@ const Clock = ({ polygon, notesAvailable, intervalSemitones }) => {
 	const baseAccidental = useStore(store => store.baseAccidental);
 	const setBaseNotes = useStore(store => store.setBaseNotes);
 	const setBaseAccidental = useStore(store => store.setBaseAccidental);
-	const indexOfC = baseNotes.indexOf("C");
 	const [octave, setOctave] = useState(3);
+	const { isGlowing, flash, flashChord, flashSequence } = useNoteGlow();
 	const isIntervalMode = intervalSemitones !== undefined && intervalSemitones !== null;
+
+	// Puntos que recorre la animación en escalas y acordes: las notas de la estructura.
+	const flowPoints =
+		!isIntervalMode && polygon && notesAvailable
+			? baseNotes
+					.map((note, index) => (notesAvailable.includes(note) ? index : -1))
+					.filter(index => index >= 0)
+					.map(index => {
+						const { x, y } = getPointCoords(index, TOTAL_NOTES, ROOT_OFFSET_DEGREES);
+						return [x, y];
+					})
+			: [];
 
 	const handleAccidental = e => {
 		setBaseAccidental(e.target.value);
@@ -51,13 +66,27 @@ const Clock = ({ polygon, notesAvailable, intervalSemitones }) => {
 	};
 
 	const playNoteAtIndex = index => {
-		const note = baseNotes[index];
-		if (!note || isNoteDisabled(index)) return;
-		const playThisNote = note.length > 1 ? note[0] + note[1] : note;
-		const noteOctave = baseNotes[0] !== "C" && index >= indexOfC ? octave + 1 : octave;
-		const synth = new Tone.Synth().toDestination();
-		synth.triggerAttackRelease(`${playThisNote}${noteOctave}`, "8n", Tone.now());
+		if (!baseNotes[index] || isNoteDisabled(index)) return;
+		if (playNote(getPitch(baseNotes, index, octave))) flash(index);
 	};
+
+	// Notas que forman la figura actual: raíz + destino (intervalo) o las
+	// notas de la escala/acorde. La octava justa se cierra una octava arriba.
+	const structureIndices = isIntervalMode
+		? [...new Set([0, intervalTargetIndex])]
+		: baseNotes.map((note, index) => (notesAvailable?.includes(note) || index === 0 ? index : -1)).filter(i => i >= 0);
+	const closesWithOctave = isIntervalMode && parseInt(intervalSemitones) === 12;
+	const structurePitches = () => getPitches(baseNotes, structureIndices, octave, { closeWithOctave: closesWithOctave });
+	const sequenceIndices = [...structureIndices].sort((a, b) => a - b).concat(closesWithOctave ? [0] : []);
+	const playMelodic = () => {
+		if (playSequence(structurePitches())) flashSequence(sequenceIndices);
+	};
+	const playHarmonic = () => {
+		if (playChord(structurePitches())) flashChord(structureIndices);
+	};
+
+	// Al salir de la página no debe quedar nada sonando.
+	useEffect(() => stopAll, []);
 
 	useKeyboardPiano(playNoteAtIndex);
 
@@ -81,17 +110,7 @@ const Clock = ({ polygon, notesAvailable, intervalSemitones }) => {
 			);
 		}
 
-		const targetIndex = ((semitones % 12) + 12) % 12;
-		const petalPath = buildPetalPath(0, targetIndex, TOTAL_NOTES, ROOT_OFFSET_DEGREES, 0.4);
-		const p1 = getPointPosition(0, TOTAL_NOTES, ROOT_OFFSET_DEGREES);
-		const p2 = getPointPosition(targetIndex, TOTAL_NOTES, ROOT_OFFSET_DEGREES);
-		return (
-			<svg className="interval-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
-				<path d={petalPath} className="interval-petal" />
-				<circle cx={parseFloat(p1.left)} cy={parseFloat(p1.top)} r="2.4" className="interval-dot" />
-				<circle cx={parseFloat(p2.left)} cy={parseFloat(p2.top)} r="2.4" className="interval-dot" />
-			</svg>
-		);
+		return <PetalFigure indexA={0} indexB={intervalTargetIndex} />;
 	};
 
 	return (
@@ -103,7 +122,9 @@ const Clock = ({ polygon, notesAvailable, intervalSemitones }) => {
 					<div
 						className="music-scale-figure"
 						style={{ clipPath: polygon ? polygon : "polygon(0% 0%, 0% 0%)" }}
-					></div>
+					>
+						<FlowLayer points={flowPoints} />
+					</div>
 				)}
 
 				{baseNotes.map((note, index) => {
@@ -112,7 +133,7 @@ const Clock = ({ polygon, notesAvailable, intervalSemitones }) => {
 					return (
 						<button
 							key={note}
-							className={`note-point${index === 0 ? " is-root" : ""}${disabled && index !== 0 ? " is-disabled" : ""}`}
+							className={`note-point${index === 0 ? " is-root" : ""}${disabled && index !== 0 ? " is-disabled" : ""}${isGlowing(index) ? " is-glowing" : ""}`}
 							onClick={() => playNoteAtIndex(index)}
 							disabled={index === 0 ? false : disabled}
 							style={{ top, left }}
@@ -142,6 +163,14 @@ const Clock = ({ polygon, notesAvailable, intervalSemitones }) => {
 					))}
 				</select>
 			</section>
+			<div className="play-controls">
+				<button type="button" onClick={playMelodic}>
+					▶ Melódico
+				</button>
+				<button type="button" onClick={playHarmonic}>
+					▶ Armónico
+				</button>
+			</div>
 			<p className="keyboard-hint">
 				🎹 También puedes tocar con el teclado: <span>A W S E D F T G Y H U J</span>
 			</p>

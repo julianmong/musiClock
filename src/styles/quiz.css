@@ -131,3 +131,12 @@
 		--clock-size: 230px;
 	}
 }
+
+.quiz-root {
+	font-size: 0.95rem;
+}
+.quiz-root strong {
+	font-family: var(--font-display);
+	letter-spacing: 0.08em;
+	color: var(--red);
+}

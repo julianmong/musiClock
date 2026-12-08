@@ -1,0 +1,60 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ARPEGGIO_STEP_MS } from "../utils/audioEngine";
+
+const GLOW_MS = 380;
+
+/**
+ * Hace "brillar" las notas del reloj mientras suenan.
+ *  - flash(index): una nota.
+ *  - flashChord(indices): todas a la vez.
+ *  - flashSequence(indices): una tras otra, al mismo ritmo del audio.
+ * `isGlowing(index)` indica si esa nota debe llevar la clase de brillo.
+ */
+export function useNoteGlow() {
+	const [active, setActive] = useState([]);
+	const offTimers = useRef(new Map()); // index -> timeout que apaga el brillo
+	const pendingOn = useRef([]); // brillos programados de una secuencia
+
+	const flash = useCallback(index => {
+		clearTimeout(offTimers.current.get(index));
+		setActive(previous => (previous.includes(index) ? previous : [...previous, index]));
+		offTimers.current.set(
+			index,
+			setTimeout(() => setActive(previous => previous.filter(item => item !== index)), GLOW_MS)
+		);
+	}, []);
+
+	const cancelPending = () => {
+		pendingOn.current.forEach(clearTimeout);
+		pendingOn.current = [];
+	};
+
+	const flashChord = useCallback(
+		indices => {
+			cancelPending();
+			indices.forEach(flash);
+		},
+		[flash]
+	);
+
+	const flashSequence = useCallback(
+		indices => {
+			cancelPending();
+			indices.forEach((index, step) => {
+				pendingOn.current.push(setTimeout(() => flash(index), step * ARPEGGIO_STEP_MS));
+			});
+		},
+		[flash]
+	);
+
+	useEffect(() => {
+		const timers = offTimers.current;
+		return () => {
+			cancelPending();
+			timers.forEach(clearTimeout);
+		};
+	}, []);
+
+	const isGlowing = useCallback(index => active.includes(index), [active]);
+	return { isGlowing, flash, flashChord, flashSequence };
+}
