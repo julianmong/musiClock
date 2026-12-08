@@ -1,14 +1,87 @@
 import Clock from "../components/Clock";
 import { intervalsNames } from "../constants/constants";
 import { makeAnInterval } from "../utils/musicFunctions";
-import IntevalCard from "../components/cards/intervals/IntervalCard";
 import ClockWrapper from "../components/ClockWrapper";
 import TopicQuiz from "../components/TopicQuiz";
 import { useStore } from "../store";
-import "../styles/intervalos.css";
-import "../styles/clock.css";
 import { useState } from "react";
-import intervalsExamples from '../../intervals.json'
+import intervalsExamples from "../../intervals.json";
+import "../styles/clock.css";
+import "../styles/cards/structure-card.css";
+import "../styles/intervalos.css";
+
+const categories = {
+	perfect: {
+		label: "Consonancia perfecta",
+		description:
+			"Son los intervalos más estables: suenan firmes y casi sin tensión, porque sus notas comparten muchos armónicos.",
+	},
+	imperfect: {
+		label: "Consonancia imperfecta",
+		description:
+			"Suenan agradables pero con más color y movimiento. Son los que definen si un acorde es mayor o menor.",
+	},
+	dissonance: {
+		label: "Disonancia",
+		description: "Generan tensión y «piden» resolver hacia un intervalo más estable. Comparten pocos armónicos.",
+	},
+};
+
+// Un elemento por intervalo, en el mismo orden que intervalsNames (0 a 12 semitonos).
+const intervalInfo = [
+	{
+		category: "perfect",
+		desc: "Dos notas idénticas: no hay distancia entre ellas. Es el punto de referencia desde el que se miden todos los demás intervalos.",
+	},
+	{
+		category: "dissonance",
+		desc: "El intervalo más pequeño de la música occidental: notas contiguas en el reloj. Suena tenso y muy cercano, ideal para crear suspenso.",
+	},
+	{
+		category: "dissonance",
+		desc: "Dos semitonos, es decir, un tono entero. Suena abierto y con movimiento natural, como los primeros pasos de una escala mayor.",
+	},
+	{
+		category: "imperfect",
+		desc: "Define el color menor: suena oscuro y melancólico. Es la base de los acordes menores.",
+	},
+	{
+		category: "imperfect",
+		desc: "Define el color mayor: suena luminoso y estable. Es la base de los acordes mayores.",
+	},
+	{
+		category: "perfect",
+		desc: "Suena estable y de «apertura», como el inicio de una marcha. Junto a la quinta justa completa la octava (5 + 7 = 12 semitonos).",
+	},
+	{
+		category: "dissonance",
+		desc: "Divide la octava exactamente por la mitad: queda en el punto opuesto del reloj. Es el intervalo más inestable y pide resolver.",
+	},
+	{
+		category: "perfect",
+		desc: "El intervalo más estable después de la octava. Suena firme y sin tensión, y es el pilar de casi todos los acordes.",
+	},
+	{
+		category: "imperfect",
+		desc: "Suena nostálgico y dramático. Es la inversión de la tercera mayor (4 + 8 = 12 semitonos).",
+	},
+	{
+		category: "imperfect",
+		desc: "Suena dulce y brillante. Es la inversión de la tercera menor (3 + 9 = 12 semitonos).",
+	},
+	{
+		category: "dissonance",
+		desc: "Suena inconcluso y con aire de blues. Es el intervalo característico de los acordes dominantes.",
+	},
+	{
+		category: "dissonance",
+		desc: "Está a solo un semitono de la octava, de ahí su tensión aguda y expectante. Es el color de los acordes maj7.",
+	},
+	{
+		category: "perfect",
+		desc: "La misma nota con el doble de frecuencia: suena igual pero más aguda. Cierra el círculo del reloj y completa el recorrido.",
+	},
+];
 
 const intervalQuizQuestions = Array.from({ length: 11 }, (_, i) => {
 	const semitones = i + 1;
@@ -19,21 +92,28 @@ const intervalQuizQuestions = Array.from({ length: 11 }, (_, i) => {
 	};
 });
 
+function formatSemitones(semitones) {
+	return `${semitones} semitono${semitones === 1 ? "" : "s"}`;
+}
+
 const Intervalos = () => {
 	const [intervalSelection, setIntervalSelection] = useState(0);
 	const baseNotes = useStore(store => store.baseNotes);
 	const baseAccidental = useStore(store => store.baseAccidental);
-	const intervalNotes = makeAnInterval(baseNotes[0], baseAccidental, intervalSelection);
+
 	function handleIntervalSelection(e) {
 		setIntervalSelection(parseInt(e.target.value));
+	}
+
+	// La octava justa (12) vuelve a la misma nota, una octava más arriba.
+	function getNotesLabel(semitones) {
+		const notes = makeAnInterval(baseNotes[0], baseAccidental, semitones);
+		return semitones === 12 ? `${notes[0]} - ${notes[0]}'` : notes.join(" - ");
 	}
 
 	return (
 		<section className="topic-page intervals">
 			<ClockWrapper>
-
-
-				{/* <div className="clock-wrapper"> */}
 				<Clock intervalSemitones={intervalSelection} />
 				<div className="controls">
 					<select name="intervals" id="intervals" onChange={handleIntervalSelection} value={intervalSelection}>
@@ -46,107 +126,69 @@ const Intervalos = () => {
 				</div>
 				<div className="result-container">
 					<h3>
-						{intervalNotes.join(" - ")}{" "}
-						<span className="semitones">{!parseInt(intervalSelection) ? "0" : intervalSelection} Semitonos</span>
+						{getNotesLabel(intervalSelection)}{" "}
+						<span className="semitones">{formatSemitones(intervalSelection)}</span>
 					</h3>
 				</div>
-				{/* </div> */}
 			</ClockWrapper>
+
 			<div className="topic-body">
-			<section className="topic-content">
-				<div className="topic-introduction">
-					<h2>Intervalos</h2>
-					<p>
-						En música, un intervalo es la distancia que existe entre dos notas determinadas. Un intervalo puede ser
-						armónico (cuando los sonidos se reproducen simultáneamente) o melódico (cuando los sonidos se reproducen
-						sucesivamente). Podemos analizar los intervalos de manera ascendente (de grave a agudo) y descendente (de
-						agudo a grave). Existen a su vez intervalos simples e intervalos compuestos. Los primeros son aquellos cuya
-						distancia no sobrepasa la octava justa. Es decir, que la distancia entre las dos notas no es mayor de 12
-						semitonos y los segundos son aquellos cuya distancia es mayor a una octava justa.
-					</p>
-					<p>
-						En esta sección, abordaremos todo lo relacionado con los intervalos simples y veremos cada uno representado
-						en el reloj cromático. En el podemos ver las 12 notas que dividen una octava representadas como horas del
-						reloj, pero en este caso, nuestro punto de partida (y de llegada) lo indica la nota resaltada en amarillo y
-						en el sentido de las manecillas del reloj podemos ver cómo se construye una escala por semitonos de manera
-						ascendente y en el sentido contrario a las manecillas del reloj de forma descendente. Por lo tanto, desde
-						nuestro punto de partida a la nota inmediatamente siguiente en el sentido de las manecillas del reloj existe
-						1 semitono de distancia y esta es la distancia más pequeña que podemos encontrar y será la que nos servirá
-						como unidad de medida para definir los demás intervalos.
-					</p>
-					<p></p>
-				</div>
-			</section>
-			<section className="topic-explanation">
-				<div>
-					<h3>Intervalos Simples</h3>
-					<p>
-						Como ya mencionamos, los intervalos simples son aquellos cuya distancia no excede la octava y es en base a
-						estos que se definen los intervalos compuestos puesto que se aplica la misma lógica, solo que en un rango
-						más amplio. Los intervalos podemos clasificarlos en dos categorías: consonancias y disonancias.
-					</p>
-				</div>
-				<section className="interval-categories">
-					<div className="consonances">
-						<h2>Consonancias</h2>
+				<section className="topic-content">
+					<div className="topic-introduction">
+						<h2>Intervalos</h2>
 						<p>
-							Son intervalos que generan menor tensión ya que comparten una mayor cantidad de armónicos dentro de su
-							serie. Estos a su vez, se clasifican en consonancias perfectas y consonancias imperfectas siendo las
-							primeras las menos tensas.
+							Un intervalo es la distancia entre dos notas, y se mide en <strong>semitonos</strong>. En el reloj
+							cromático, cada paso hacia la nota contigua (en el sentido de las manecillas) equivale a 1
+							semitono: es la unidad con la que se miden todos los demás intervalos.
 						</p>
-						<div className="types-of-consonances">
-							<div>
-								<h4>Consonancias perfectas</h4>
-								<ul className="perfect-consonances">
-									<li>Unísono</li>
-									<li>4J - Cuarta Justa</li>
-									<li>5J - Quinta Justa</li>
-									<li>8J - Octava Justa</li>
-								</ul>
-							</div>
-							<div>
-								<h4>Consonancias imperfectas</h4>
-								<ul className="imperfect-consonances">
-									<li>3m - Tercera menor</li>
-									<li>3M - Tercera mayor</li>
-									<li>6m - Sexta menor</li>
-									<li>6M - Sexta mayor</li>
-								</ul>
-							</div>
-						</div>
-					</div>
-					<div className="dissonances">
-						<h3>Disonancias</h3>
 						<p>
-							Son intervalos que generan mayor tensión ya que comparten una menor cantidad de armónicos dentro de su
-							serie.
+							Si las dos notas suenan a la vez, el intervalo es <strong>armónico</strong>; si suenan una tras
+							otra, es <strong>melódico</strong>. Aquí trabajamos los intervalos simples, que no superan la
+							octava (12 semitonos).
 						</p>
-						<h4>Disonancias</h4>
-						<ul className="imperfect-consonances">
-							<li>2m - Segunda menor</li>
-							<li>2M - Segunda mayor</li>
-							<li>7m - Séptima menor</li>
-							<li>7M - Séptima mayor</li>
-						</ul>
+						<p>
+							La nota amarilla es el punto de partida. Elige un intervalo en el selector del reloj y verás la
+							curva que une ambas notas.
+						</p>
 					</div>
 				</section>
-				<p>A continuación veremos algunas referencias musicales de estos intervalos de forma melódica ascendente.</p>
-				{/* ---------------------------------------------- */}
-				<div className="interval-slider">
-					<IntevalCard interval={intervalsExamples[0]} />
-				</div>
-				<div className="interval-examples">
-					{intervalsExamples.map((interval, index) => (
-						<div key={interval.name} className="interval-example">
-							<h3>{interval.intervalName}</h3>
-							<h4>{makeAnInterval(baseNotes[0], baseAccidental, index).join(" - ")}</h4>
-							<p>{interval.desc}</p>
-						</div>
-					))}
-				</div>
-				<h3></h3>
-			</section>
-			<TopicQuiz title="Intervalos" questions={intervalQuizQuestions} />
+
+				<section className="topic-explanation">
+					<h3>¿Cómo se clasifican?</h3>
+					<div className="structure-grid">
+						{Object.entries(categories).map(([key, category]) => (
+							<div key={key} className={`structure-card is-${key}`}>
+								<h3>{category.label}</h3>
+								<p>{category.description}</p>
+							</div>
+						))}
+					</div>
+				</section>
+
+				<section className="topic-explanation">
+					<h3>Los 13 intervalos simples</h3>
+					<p className="section-hint">
+						Cada tarjeta indica la distancia en semitonos, las notas que forma con la raíz que tengas
+						seleccionada y una canción de referencia (intervalo melódico ascendente).
+					</p>
+					<div className="structure-grid">
+						{intervalInfo.map((info, semitones) => (
+							<div key={semitones} className={`structure-card is-${info.category}`}>
+								<h3>{intervalsNames[semitones]}</h3>
+								<span className="structure-formula">
+									{formatSemitones(semitones)} · {getNotesLabel(semitones)}
+								</span>
+								<span className="interval-tag">{categories[info.category].label}</span>
+								<p>{info.desc}</p>
+								<p className="interval-reference">
+									<strong>Referencia:</strong> {intervalsExamples[semitones].song}
+								</p>
+							</div>
+						))}
+					</div>
+				</section>
+
+				<TopicQuiz title="Intervalos" questions={intervalQuizQuestions} />
 			</div>
 		</section>
 	);

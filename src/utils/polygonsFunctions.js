@@ -1,45 +1,5 @@
-import { polygonIntervals, polygonScales, polygonChords } from "../constants/constants";
+import { polygonScales, polygonChords } from "../constants/constants";
 
-export function drawAnInterval(interval) {
-	switch (interval) {
-		case 0:
-			return polygonIntervals.unison;
-		case 1:
-			return polygonIntervals.min2;
-
-		case 2:
-			return polygonIntervals.maj2;
-
-		case 3:
-			return polygonIntervals.min3;
-
-		case 4:
-			return polygonIntervals.maj3;
-
-		case 5:
-			return polygonIntervals.perfect4;
-
-		case 6:
-			return polygonIntervals.tritonus;
-
-		case 7:
-			return polygonIntervals.perfect5;
-
-		case 8:
-			return polygonIntervals.min6;
-
-		case 9:
-			return polygonIntervals.maj6;
-
-		case 10:
-			return polygonIntervals.min7;
-
-		case 11:
-			return polygonIntervals.maj7;
-		case 12:
-			return polygonIntervals.perfect8;
-	}
-}
 export function drawAScale(scale) {
 	switch (scale) {
 		case "major":

@@ -1,79 +1,33 @@
-.interval-categories {
-	display: grid;
-	grid-template-columns: 1fr;
-	gap: 1.5rem;
-	width: 100%;
-}
-.consonances,
-.dissonances {
-	padding: 1.25rem;
-	background: var(--paper-light);
-	border: 3px solid var(--ink);
-	border-radius: 10px;
-	box-shadow: var(--shadow-hard-sm);
-}
-.consonances h2,
-.dissonances h3 {
-	font-size: 1.5rem;
-}
-.dissonances h3,
-.dissonances h4 {
-	margin-top: 0;
-}
-.types-of-consonances {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 1.5rem 3rem;
-	margin-top: 1rem;
-}
-.types-of-consonances h4,
-.dissonances h4 {
-	margin: 0.75rem 0 0.25rem;
-	color: var(--red);
-	font-size: 1.05rem;
-}
-.types-of-consonances ul,
-.dissonances ul {
-	list-style: none;
-	margin-top: 0.5rem;
-}
-.types-of-consonances li,
-.dissonances li {
-	padding: 0.15rem 0;
-}
-.interval-examples {
-	display: grid;
-	grid-template-columns: 1fr;
-	gap: 1.25rem;
-	width: 100%;
-}
-.interval-example {
-	display: flex;
-	flex-direction: column;
-	gap: 0.4rem;
-	padding: 1.25rem;
-	background: var(--paper-light);
-	border: 3px solid var(--ink);
-	border-left: 10px solid var(--teal);
-	border-radius: 8px;
-	box-shadow: var(--shadow-hard-sm);
-}
-.interval-example h4 {
-	color: var(--red);
-	font-size: 1.1rem;
-}
-.interval-example p {
-	margin-top: 0 !important;
+.section-hint {
 	font-size: 1rem !important;
+	opacity: 0.85;
 }
-.interval-slider {
-	width: 100%;
+
+/* El color del borde superior indica la categoría del intervalo */
+.structure-grid .structure-card.is-perfect {
+	border-top-color: var(--teal);
 }
-@media (min-width: 720px) {
-	.interval-categories {
-		grid-template-columns: 1.4fr 1fr;
-	}
-	.interval-examples {
-		grid-template-columns: repeat(2, 1fr);
-	}
+.structure-grid .structure-card.is-imperfect {
+	border-top-color: var(--mustard);
+}
+.structure-grid .structure-card.is-dissonance {
+	border-top-color: var(--red);
+}
+
+.interval-tag {
+	display: inline-block;
+	width: fit-content;
+	font-family: var(--font-display);
+	font-size: 0.75rem;
+	letter-spacing: 0.15em;
+	text-transform: uppercase;
+	color: var(--red);
+}
+
+.structure-card .interval-reference {
+	font-size: 0.9rem !important;
+	opacity: 0.85;
+	margin-top: auto !important;
+	padding-top: 0.6rem;
+	border-top: 1px dashed rgba(27, 26, 31, 0.4);
 }
