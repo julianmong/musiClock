@@ -17,7 +17,7 @@ const Home = () => {
 			/>
 
 			<section className="intro-section">
-				<h1>Musiclock</h1>
+				<h1>Chromaclock</h1>
 				<Link className="start-link" to="/learn">
 					Click para comenzar
 				</Link>

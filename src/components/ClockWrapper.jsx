@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import logo from "../assets/musiclock.png";
+import logo from "../assets/chromaclock.png";
 import "../App.css";
 
 /**
@@ -8,7 +8,7 @@ import "../App.css";
  * - Escritorio (>= 960px): queda fijo (sticky) a un costado de la página,
  *   siempre visible, sin tapar el contenido.
  * - Móvil/tablet: se muestra como un cajón inferior que el usuario abre y
- *   cierra con un interruptor (switch) cuya perilla es el logo de Musiclock.
+ *   cierra con un interruptor (switch) cuya perilla es el logo de Chromaclock.
  */
 const ClockWrapper = ({ children, openSignal = 0 }) => {
 	const [isOpen, setIsOpen] = useState(false);
