@@ -31,3 +31,20 @@ export function getPitches(notes, indices, baseOctave, { closeWithOctave = false
 	if (closeWithOctave) pitches.push(`${toPlayableName(notes[0])}${baseOctave + 1}`);
 	return pitches;
 }
+
+/**
+ * Alturas de un acorde dado en orden de apilamiento (fundamental, 3ª, 5ª...):
+ * cada nota se coloca por encima de la anterior, aunque su índice "dé la
+ * vuelta" al reloj (p. ej. La-Do-Mi en una escala de Do: 9, 0, 4).
+ */
+export function getAscendingPitches(notes, indices, baseOctave) {
+	const pitches = [];
+	let previous = -1;
+	indices.forEach(index => {
+		let semitone = index;
+		while (semitone <= previous) semitone += 12;
+		previous = semitone;
+		pitches.push(getPitch(notes, semitone % 12, baseOctave + Math.floor(semitone / 12)));
+	});
+	return pitches;
+}

@@ -1,0 +1,314 @@
+/* ===== Reloj de la sección Relación Escala-Acorde ===== */
+.degree-svg {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+}
+.scale-outline {
+	fill: none;
+	stroke: var(--mustard);
+	stroke-width: 1.1;
+	stroke-linejoin: round;
+}
+.degree-polygon {
+	stroke: var(--paper-light);
+	stroke-opacity: 0.85;
+	stroke-width: 0.7;
+	stroke-linejoin: round;
+	transition: fill-opacity 0.25s;
+}
+.music-scale-figure.is-ink {
+	background-color: #15121a;
+}
+
+/* Notas del acorde elegido: aro del color del grado */
+.note-point.is-chord {
+	box-shadow: 0 0 0 3px var(--degree-color, var(--orange)), 0 0 0 5px var(--ink);
+}
+
+/* Numeral del grado: insignia grande por fuera del círculo de la fundamental */
+.degree-badge {
+	position: absolute;
+	left: calc(50% + var(--bx, 0) * 62%);
+	top: calc(50% + var(--by, -1) * 62%);
+	transform: translate(-50%, -50%);
+	z-index: 4;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 2.1em;
+	height: 2.1em;
+	padding: 0 0.35em;
+	box-sizing: border-box;
+	border: 2.5px solid var(--ink);
+	border-radius: 999px;
+	font-family: var(--font-display);
+	font-size: 1.35em;
+	font-weight: 700;
+	line-height: 1;
+	letter-spacing: 0.02em;
+	color: var(--ink);
+	box-shadow: 0 0 0 2px var(--paper-light), 2px 3px 0 2px rgba(0, 0, 0, 0.35);
+	pointer-events: none;
+}
+
+/* Margen extra en el panel para que las insignias exteriores no se recorten */
+.scale-chord .tool-panel {
+	--clock-size: min(270px, 68vw);
+	padding-top: 2.6rem;
+	padding-inline: 1.6rem;
+}
+@media (min-width: 960px) {
+	.scale-chord .tool-panel {
+		--clock-size: clamp(230px, 26vw, 300px);
+		padding-bottom: 2.6rem;
+	}
+}
+
+.degree-caption {
+	width: 100%;
+	min-height: 3.2rem;
+	text-align: center;
+	font-size: 0.95rem;
+}
+.degree-detail {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.4rem;
+}
+.degree-title {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.15rem;
+}
+.degree-title strong {
+	font-family: var(--font-display);
+	font-size: 1.25rem;
+	letter-spacing: 0.06em;
+	color: var(--ink);
+	border-bottom: 4px solid var(--degree-color, var(--orange));
+	padding: 0 0.35rem;
+}
+
+/* Etiquetas pequeñas «Acorde» y «Notas», para no confundir el cifrado con las notas */
+.degree-fields {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 0.5rem 1.25rem;
+	margin: 0;
+}
+.degree-fields > div {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.1rem;
+}
+.degree-fields dt {
+	font-family: var(--font-display);
+	font-size: 0.62rem;
+	letter-spacing: 0.18em;
+	text-transform: uppercase;
+	color: var(--ink);
+	opacity: 0.65;
+}
+.degree-fields dd {
+	margin: 0;
+	font-family: var(--font-display);
+	font-size: 1rem;
+	letter-spacing: 0.06em;
+	color: var(--red);
+}
+
+.degree-legend {
+	list-style: none;
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 0.35rem;
+}
+.degree-legend button {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	padding: 0.2rem 0.55rem;
+	border: 2px solid var(--ink);
+	border-radius: 999px;
+	background: var(--paper-light);
+	color: var(--ink);
+	font-family: var(--font-display);
+	font-size: 0.85rem;
+	letter-spacing: 0.04em;
+	cursor: pointer;
+}
+.degree-legend button:hover {
+	background: var(--mustard);
+}
+.degree-legend i {
+	width: 0.85rem;
+	height: 0.85rem;
+	border: 2px solid var(--ink);
+	border-radius: 50%;
+}
+.degree-legend span {
+	font-family: var(--font-body);
+	font-weight: 600;
+	opacity: 0.8;
+}
+
+/* ===== Página ===== */
+.chord-size-toggle {
+	display: inline-flex;
+	border: 2px solid var(--ink);
+	border-radius: 999px;
+	overflow: hidden;
+	box-shadow: var(--shadow-hard-sm);
+}
+.chord-size-toggle button {
+	padding: 0.4rem 1rem;
+	border: 0;
+	background: var(--paper-light);
+	color: var(--ink);
+	font-family: var(--font-display);
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	cursor: pointer;
+}
+.chord-size-toggle button + button {
+	border-left: 2px solid var(--ink);
+}
+.chord-size-toggle button[aria-pressed="true"] {
+	background: var(--ink);
+	color: var(--mustard);
+}
+.chord-size-toggle button:focus-visible {
+	outline: 3px solid var(--orange);
+	outline-offset: -3px;
+}
+.size-toggle-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.75rem;
+	margin: 0.5rem 0 1rem;
+}
+
+.scale-chord-card {
+	display: flex;
+	flex-direction: column;
+	gap: 0.6rem;
+}
+.scale-chord-card.is-active {
+	background-color: #fff3c9;
+	box-shadow: 0 0 0 4px var(--mustard), var(--shadow-hard-sm);
+}
+.scale-card-title {
+	all: unset;
+	box-sizing: border-box;
+	cursor: pointer;
+	display: block;
+}
+.scale-card-title:hover h3,
+.scale-card-title:focus-visible h3 {
+	text-decoration: underline;
+	text-decoration-thickness: 3px;
+	text-decoration-color: var(--orange);
+}
+.scale-card-title:focus-visible {
+	outline: 3px solid var(--orange);
+	outline-offset: 3px;
+}
+
+.degree-list {
+	list-style: none;
+	display: flex;
+	flex-direction: column;
+	gap: 0.45rem;
+}
+.degree-row {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	column-gap: 0.7rem;
+	row-gap: 0.15rem;
+	width: 100%;
+	padding: 0.55rem 0.7rem;
+	border: 2px solid var(--ink);
+	border-left: 8px solid var(--degree-color);
+	border-radius: 6px;
+	background: var(--paper-light);
+	color: var(--ink);
+	text-align: left;
+	font: inherit;
+	cursor: pointer;
+	transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.degree-row:hover {
+	transform: translate(-2px, -2px);
+	box-shadow: 4px 4px 0 var(--ink);
+}
+.degree-row:focus-visible {
+	outline: 3px solid var(--orange);
+	outline-offset: 2px;
+}
+.degree-row.is-active {
+	background: #fff3c9;
+	box-shadow: 0 0 0 3px var(--mustard);
+}
+.degree-row .degree-numeral {
+	grid-row: 1 / span 3;
+	align-self: center;
+	min-width: 3.2rem;
+	text-align: center;
+	font-family: var(--font-display);
+	font-size: 1.35rem;
+	letter-spacing: 0.04em;
+}
+.degree-row .degree-quality {
+	font-family: var(--font-display);
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
+	font-size: 0.85rem;
+}
+.degree-row .degree-fields {
+	justify-content: flex-start;
+	margin: 0.15rem 0;
+}
+.degree-row .degree-fields > div {
+	align-items: flex-start;
+}
+.degree-row .degree-description {
+	font-size: 0.88rem;
+	line-height: 1.4;
+}
+.degree-all-button {
+	padding: 0.55rem 0.9rem;
+	border: 2px solid var(--ink);
+	border-radius: 6px;
+	background: var(--ink);
+	color: var(--mustard);
+	font-family: var(--font-display);
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	cursor: pointer;
+	box-shadow: var(--shadow-hard-sm);
+}
+.degree-all-button:hover {
+	background: var(--navy-soft);
+}
+.degree-all-button.is-active {
+	background: var(--mustard);
+	color: var(--ink);
+}
+.degree-all-button:focus-visible {
+	outline: 3px solid var(--orange);
+	outline-offset: 3px;
+}
+
+/* Una tarjeta por fila: cada una lleva los siete grados */
+.structure-grid.scale-chord-grid {
+	grid-template-columns: 1fr;
+}

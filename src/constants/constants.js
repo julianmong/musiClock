@@ -26,6 +26,11 @@ const topics = [
 		subtitle: "Aprende las estructuras básicas de los acordes de 3 y 4 notas",
 	},
 	{
+		title: "Relación Escala-Acorde",
+		subtitle: "Descubre qué acordes nacen de cada grado de una escala, en tríadas y con séptima",
+		path: "escala-acorde",
+	},
+	{
 		title: "Exploración libre",
 		subtitle: "Une los puntos del reloj como quieras y descubre qué estructura formaste",
 		path: "exploracion",

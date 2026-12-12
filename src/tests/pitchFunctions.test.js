@@ -1,4 +1,4 @@
-import { toPlayableName, getPitch, getPitches } from "../utils/pitchFunctions";
+import { toPlayableName, getPitch, getPitches, getAscendingPitches } from "../utils/pitchFunctions";
 import { makeChromaticScale } from "../utils/musicFunctions";
 import { describe, expect, it } from "vitest";
 
@@ -28,5 +28,17 @@ describe("getPitch / getPitches", () => {
 
 	it("getPitch devuelve null para índices fuera del reloj", () => {
 		expect(getPitch(makeChromaticScale("C", "#"), 20, 3)).toBeNull();
+	});
+});
+
+describe("getAscendingPitches", () => {
+	it("coloca cada nota del acorde por encima de la anterior", () => {
+		const notes = makeChromaticScale("C", "#");
+		expect(getAscendingPitches(notes, [9, 0, 4], 3)).toEqual(["A3", "C4", "E4"]);
+		expect(getAscendingPitches(notes, [7, 11, 2, 5], 3)).toEqual(["G3", "B3", "D4", "F4"]);
+	});
+	it("con otra raíz sigue ascendiendo", () => {
+		const notes = makeChromaticScale("D", "#");
+		expect(getAscendingPitches(notes, [10, 1, 5], 3)).toEqual(["C4", "D#4", "G4"]);
 	});
 });

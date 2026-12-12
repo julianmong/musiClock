@@ -1,5 +1,5 @@
 import * as Tone from "tone";
-export { toPlayableName, getPitch, getPitches } from "./pitchFunctions";
+export { toPlayableName, getPitch, getPitches, getAscendingPitches } from "./pitchFunctions";
 
 /**
  * Motor de audio compartido por todos los relojes de la app.
@@ -26,6 +26,7 @@ const MIN_GESTURE_GAP_MS = 150; // entre dos secuencias/acordes
 const NOTE_SECONDS = 0.45;
 const CHORD_SECONDS = 1.4;
 export const ARPEGGIO_STEP_MS = 320;
+export const CHORD_STEP_MS = 950;
 
 let synth = null;
 const lastPlayedAt = new Map(); // pitch -> timestamp
@@ -126,6 +127,24 @@ export function playSequence(pitches) {
 				registerNote(pitch, performance.now());
 				instrument.triggerAttackRelease(pitch, NOTE_SECONDS * 1.4, Tone.now());
 			}, step * ARPEGGIO_STEP_MS);
+			sequenceTimers.push(timer);
+		});
+	});
+	return true;
+}
+
+/** Varios acordes seguidos (una progresión). Devuelve true si empezó a sonar. */
+export function playChordSequence(chords) {
+	if (!chords?.length || !startGesture()) return false;
+	whenAudioReady(() => {
+		const instrument = getSynth();
+		instrument.releaseAll();
+		chords.forEach((pitches, step) => {
+			const timer = setTimeout(() => {
+				const now = performance.now();
+				pitches.forEach(pitch => registerNote(pitch, now));
+				instrument.triggerAttackRelease(pitches, CHORD_STEP_MS / 1000 - 0.1, Tone.now());
+			}, step * CHORD_STEP_MS);
 			sequenceTimers.push(timer);
 		});
 	});

@@ -4,5 +4,6 @@ import Home from "./Home";
 import RoadMap from "./RoadMap";
 import Intervals from "./Intervals";
 import FreeExploration from "./FreeExploration";
+import ScaleChordRelation from "./ScaleChordRelation";
 
-export { Chords, Scales, Home, Intervals, RoadMap, FreeExploration };
+export { Chords, Scales, Home, Intervals, RoadMap, FreeExploration, ScaleChordRelation };

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ARPEGGIO_STEP_MS } from "../utils/audioEngine";
+import { ARPEGGIO_STEP_MS, CHORD_STEP_MS } from "../utils/audioEngine";
 
 const GLOW_MS = 380;
 
@@ -47,6 +47,17 @@ export function useNoteGlow() {
 		[flash]
 	);
 
+	// Varios acordes seguidos: cada paso ilumina todas las notas de un acorde.
+	const flashChordSequence = useCallback(
+		(groups, stepMs = CHORD_STEP_MS) => {
+			cancelPending();
+			groups.forEach((indices, step) => {
+				pendingOn.current.push(setTimeout(() => indices.forEach(flash), step * stepMs));
+			});
+		},
+		[flash]
+	);
+
 	useEffect(() => {
 		const timers = offTimers.current;
 		return () => {
@@ -56,5 +67,5 @@ export function useNoteGlow() {
 	}, []);
 
 	const isGlowing = useCallback(index => active.includes(index), [active]);
-	return { isGlowing, flash, flashChord, flashSequence };
+	return { isGlowing, flash, flashChord, flashSequence, flashChordSequence };
 }
