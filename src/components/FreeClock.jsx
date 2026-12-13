@@ -5,7 +5,9 @@ import FlowLayer from "./FlowLayer";
 import KeyCaps from "./KeyCaps";
 import KeyHint from "./KeyHint";
 import PetalFigure from "./PetalFigure";
-import { useKeyboardPiano, useOctaveKeys } from "../hooks/useKeyboardPiano";
+import { useOctaveKeys } from "../hooks/useKeyboardPiano";
+import { useSustainedPiano } from "../hooks/useSustainedPiano";
+import { getNoteColor } from "../utils/noteColors";
 import { useNoteGlow } from "../hooks/useNoteGlow";
 import "../styles/dial.css";
 import "../styles/freeClock.css";
@@ -23,14 +25,13 @@ const FreeClock = ({ notes, onSelectionChange }) => {
 	const [selected, setSelected] = useState([]);
 	const [octave, setOctave] = useState(4);
 	const total = notes.length;
-	const { isGlowing, flash, flashChord, flashSequence } = useNoteGlow();
+	const { isGlowing, flash, press, release, flashChord, flashSequence } = useNoteGlow();
 
 	const playIndex = index => {
 		if (playNote(getPitch(notes, index, octave))) flash(index);
 	};
 
-	const togglePoint = index => {
-		playIndex(index);
+	const toggleSelection = index => {
 		setSelected(prev => {
 			const next = prev.includes(index) ? prev.filter(item => item !== index) : [...prev, index];
 			onSelectionChange?.(next);
@@ -38,7 +39,17 @@ const FreeClock = ({ notes, onSelectionChange }) => {
 		});
 	};
 
-	useKeyboardPiano(togglePoint);
+	const togglePoint = index => {
+		playIndex(index);
+		toggleSelection(index);
+	};
+
+	// Teclado: marca/desmarca el punto y la nota suena mientras la tecla está pulsada (acordes de hasta 7 notas).
+	useSustainedPiano({
+		resolvePitch: index => getPitch(notes, index, octave),
+		onPress: toggleSelection,
+		glow: { press, release },
+	});
 	useOctaveKeys(setOctave, OCTAVE_OPTIONS[0], OCTAVE_OPTIONS[OCTAVE_OPTIONS.length - 1]);
 
 	const reset = () => {
@@ -84,7 +95,7 @@ const FreeClock = ({ notes, onSelectionChange }) => {
 						<button
 							key={`${note}-${index}`}
 							className={`free-note-point${isSelected ? " selected" : ""}${isGlowing(index) ? " is-glowing" : ""}`}
-							style={{ top, left }}
+							style={{ top, left, "--note-color": getNoteColor(note) }}
 							onClick={() => togglePoint(index)}
 						>
 							{note}
@@ -92,7 +103,7 @@ const FreeClock = ({ notes, onSelectionChange }) => {
 						</button>
 					);
 				})}
-				<KeyCaps isPressed={isGlowing} />
+				<KeyCaps isPressed={isGlowing} noteColor={index => getNoteColor(notes[index])} />
 			</div>
 
 			<div className="free-clock-controls">

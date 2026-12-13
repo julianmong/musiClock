@@ -5,6 +5,7 @@ import FlowLayer from "./FlowLayer";
 import PetalFigure from "./PetalFigure";
 import { useNoteGlow } from "../hooks/useNoteGlow";
 import { makeChromaticScale } from "../utils/musicFunctions";
+import { getNoteColor } from "../utils/noteColors";
 import { playNote, playChord, playSequence, getPitch, getPitches, stopAll } from "../utils/audioEngine";
 import "../styles/dial.css";
 import "../styles/quiz.css";
@@ -155,7 +156,7 @@ const TopicQuiz = ({ title, questions }) => {
 						<button
 							key={note}
 							className={classNames.join(" ")}
-							style={{ top, left }}
+							style={{ top, left, "--note-color": getNoteColor(note) }}
 							onClick={() => togglePoint(index)}
 							disabled={!!feedback}
 						>

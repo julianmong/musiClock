@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 /**
  * Mapeo clásico de "piano de una fila" sobre el teclado QWERTY: 12 teclas
@@ -38,20 +38,46 @@ export const SHARP_INDICES = [1, 3, 6, 8, 10];
  * si `enabled` es false (útil para no capturar teclas cuando el
  * componente no está visible, p.ej. dentro de ClockWrapper colapsado).
  */
-export function useKeyboardPiano(onPlayIndex, enabled = true) {
+export function useKeyboardPiano(onPlayIndex, enabled = true, onReleaseIndex) {
+	const pressed = useRef(new Set()); // teclas que están pulsadas ahora mismo
+
 	useEffect(() => {
 		if (!enabled || !onPlayIndex) return;
 
 		const handleKeyDown = event => {
-			if (event.repeat) return;
+			if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
 			const index = KEY_TO_INDEX[event.key.toLowerCase()];
 			if (index === undefined) return;
+			pressed.current.add(index);
 			onPlayIndex(index);
 		};
 
+		const handleKeyUp = event => {
+			const index = KEY_TO_INDEX[event.key.toLowerCase()];
+			if (index === undefined || !pressed.current.delete(index)) return;
+			onReleaseIndex?.(index);
+		};
+
+		// Si la ventana pierde el foco no llegan los "keyup": se sueltan todas las teclas para que no queden notas pegadas.
+		const releaseAll = () => {
+			pressed.current.forEach(index => onReleaseIndex?.(index));
+			pressed.current.clear();
+		};
+		const handleVisibility = () => {
+			if (document.hidden) releaseAll();
+		};
+
 		window.addEventListener("keydown", handleKeyDown);
-		return () => window.removeEventListener("keydown", handleKeyDown);
-	}, [onPlayIndex, enabled]);
+		window.addEventListener("keyup", handleKeyUp);
+		window.addEventListener("blur", releaseAll);
+		document.addEventListener("visibilitychange", handleVisibility);
+		return () => {
+			window.removeEventListener("keydown", handleKeyDown);
+			window.removeEventListener("keyup", handleKeyUp);
+			window.removeEventListener("blur", releaseAll);
+			document.removeEventListener("visibilitychange", handleVisibility);
+		};
+	}, [onPlayIndex, onReleaseIndex, enabled]);
 }
 
 /**

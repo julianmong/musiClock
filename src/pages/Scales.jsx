@@ -89,7 +89,7 @@ const Escalas = () => {
 	return (
 		<section className="topic-page scales">
 			<ClockWrapper openSignal={openSignal}>
-				<Clock polygon={newPolygonScale} notesAvailable={newScale} />
+				<Clock polygon={newPolygonScale} notesAvailable={newScale} showHarmonic={false} />
 				<div className="controls">
 					<select name="scale" id="scale" onChange={handleSelectedScale} value={selectedScale}>
 						<option value="chromatic">Escala cromática</option>

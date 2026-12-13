@@ -9,10 +9,11 @@ import { getPointCoords, ROOT_OFFSET_DEGREES } from "../utils/geometryFunctions"
  *
  * - `isPressed(index)`: true mientras la nota suena, para hundir la tecla.
  * - `isMuted(index)`: true si esa nota no se puede tocar ahora (p. ej. fuera de la escala).
+ * - `noteColor(index)`: color de esa nota, que toma la tecla al hundirse.
  */
 const TOTAL_NOTES = 12;
 
-const KeyCaps = ({ isPressed, isMuted }) => (
+const KeyCaps = ({ isPressed, isMuted, noteColor }) => (
 	<div className="key-caps" aria-hidden="true">
 		{PIANO_KEYS.map((key, index) => {
 			// Misma dirección que la nota, pero más lejos del centro (--key-ring, en % del reloj).
@@ -30,6 +31,7 @@ const KeyCaps = ({ isPressed, isMuted }) => (
 					style={{
 						left: `calc(50% + ${ux} * var(--key-ring, 63%))`,
 						top: `calc(50% + ${uy} * var(--key-ring, 63%))`,
+						"--note-color": noteColor?.(index),
 					}}
 				>
 					{key}

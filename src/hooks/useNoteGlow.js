@@ -2,10 +2,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ARPEGGIO_STEP_MS, CHORD_STEP_MS } from "../utils/audioEngine";
 
 const GLOW_MS = 380;
+const HOLD_RELEASE_MS = 140;
 
 /**
  * Hace "brillar" las notas del reloj mientras suenan.
  *  - flash(index): una nota.
+ *  - press(index) / release(index): la nota brilla mientras la tecla está pulsada.
  *  - flashChord(indices): todas a la vez.
  *  - flashSequence(indices): una tras otra, al mismo ritmo del audio.
  * `isGlowing(index)` indica si esa nota debe llevar la clase de brillo.
@@ -21,6 +23,20 @@ export function useNoteGlow() {
 		offTimers.current.set(
 			index,
 			setTimeout(() => setActive(previous => previous.filter(item => item !== index)), GLOW_MS)
+		);
+	}, []);
+
+	// Nota sostenida con el teclado: brilla hasta que se suelta (con un mínimo para que se alcance a ver).
+	const press = useCallback(index => {
+		clearTimeout(offTimers.current.get(index));
+		setActive(previous => (previous.includes(index) ? previous : [...previous, index]));
+	}, []);
+
+	const release = useCallback(index => {
+		clearTimeout(offTimers.current.get(index));
+		offTimers.current.set(
+			index,
+			setTimeout(() => setActive(previous => previous.filter(item => item !== index)), HOLD_RELEASE_MS)
 		);
 	}, []);
 
@@ -67,5 +83,5 @@ export function useNoteGlow() {
 	}, []);
 
 	const isGlowing = useCallback(index => active.includes(index), [active]);
-	return { isGlowing, flash, flashChord, flashSequence, flashChordSequence };
+	return { isGlowing, flash, press, release, flashChord, flashSequence, flashChordSequence };
 }

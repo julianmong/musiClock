@@ -193,16 +193,18 @@
 	stroke-dasharray: 3 2.2;
 }
 
-/* Brillo de la nota mientras suena (teclado, click o reproducción) */
+/* Brillo de la nota mientras suena (teclado, click o reproducción): cada nota brilla con su propio color */
 .note-point.is-glowing,
+.note-point.is-root.is-glowing,
+.note-point.is-chord.is-glowing,
 .free-note-point.is-glowing,
 .quiz-note-point.is-glowing {
-	background-color: var(--paper-light);
+	background-color: var(--note-color, var(--mustard));
 	color: var(--ink);
-	border-color: var(--mustard);
+	border-color: var(--paper-light);
 	transform: translate(-50%, -50%) scale(1.18);
-	box-shadow: 0 0 0 3px rgba(232, 178, 48, 0.75), 0 0 18px 8px rgba(251, 243, 221, 0.95),
-		0 0 34px 14px rgba(232, 178, 48, 0.7);
+	box-shadow: 0 0 0 3px var(--note-color, var(--mustard)), 0 0 18px 8px var(--note-color, var(--mustard)),
+		0 0 34px 14px color-mix(in srgb, var(--note-color, var(--mustard)) 55%, transparent);
 	z-index: 3;
 }
 .note-point,
@@ -231,6 +233,7 @@
 		display: block;
 		position: absolute;
 		inset: 0;
+		z-index: 4;
 		pointer-events: none;
 	}
 
@@ -270,7 +273,7 @@
 		transform: translate(-50%, calc(-50% + 2px));
 		border-bottom-width: 2px;
 		color: var(--ink);
-		background: var(--mustard);
+		background: var(--note-color, var(--mustard));
 		border-color: var(--ink);
 	}
 	.key-cap.is-muted {

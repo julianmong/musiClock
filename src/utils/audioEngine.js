@@ -14,14 +14,17 @@ export { toPlayableName, getPitch, getPitches, getAscendingPitches } from "./pit
  *     más rápido que eso se ignora.
  *  3. Hay un tope global de notas por ventana de tiempo (MAX_NOTES_PER_WINDOW):
  *     si alguien aplasta el teclado, el exceso simplemente no suena.
- *  4. Las secuencias (melódico/armónico) no se pueden apilar: iniciar una
+ *  4. Notas sostenidas (teclado): se mantienen sonando mientras la tecla está pulsada, hasta
+ *     MAX_HELD_NOTES a la vez, para poder tocar acordes.
+ *  5. Las secuencias (melódico/armónico) no se pueden apilar: iniciar una
  *     nueva corta la anterior, y se ignoran las órdenes que llegan casi a la vez.
  */
 
-const MAX_POLYPHONY = 12;
+const MAX_POLYPHONY = 16;
+const MAX_HELD_NOTES = 7; // notas que se pueden mantener a la vez con el teclado
 const MIN_REPEAT_MS = 70; // misma nota: mínimo entre disparos
 const WINDOW_MS = 500;
-const MAX_NOTES_PER_WINDOW = 10; // notas sueltas permitidas por ventana
+const MAX_NOTES_PER_WINDOW = 24; // notas sueltas permitidas por ventana (da para repetir acordes de 7)
 const MIN_GESTURE_GAP_MS = 150; // entre dos secuencias/acordes
 const NOTE_SECONDS = 0.45;
 const CHORD_SECONDS = 1.4;
@@ -33,6 +36,7 @@ const lastPlayedAt = new Map(); // pitch -> timestamp
 let recentNotes = []; // timestamps de las últimas notas disparadas
 let lastGestureAt = 0;
 let sequenceTimers = [];
+const heldPitches = new Set(); // notas que se están sosteniendo con el teclado
 
 function getSynth() {
 	if (!synth) {
@@ -79,6 +83,7 @@ function clearSequence() {
 /** Corta cualquier sonido o secuencia en curso (p. ej. al salir de la página). */
 export function stopAll() {
 	clearSequence();
+	heldPitches.clear();
 	if (synth) synth.releaseAll();
 }
 
@@ -93,6 +98,29 @@ export function playNote(pitch) {
 	registerNote(pitch, now);
 	whenAudioReady(() => getSynth().triggerAttackRelease(pitch, NOTE_SECONDS, Tone.now()));
 	return true;
+}
+
+/**
+ * Empieza una nota y la mantiene sonando hasta `stopNote` (tecla pulsada). Se pueden sostener
+ * hasta MAX_HELD_NOTES a la vez. Devuelve true si la nota empezó a sonar.
+ */
+export function startNote(pitch) {
+	if (!pitch || heldPitches.has(pitch) || heldPitches.size >= MAX_HELD_NOTES) return false;
+	const now = performance.now();
+	if (!isNoteAllowed(pitch, now)) return false;
+	registerNote(pitch, now);
+	heldPitches.add(pitch);
+	whenAudioReady(() => {
+		// Si la tecla ya se soltó mientras arrancaba el audio, no suena.
+		if (heldPitches.has(pitch)) getSynth().triggerAttack(pitch, Tone.now());
+	});
+	return true;
+}
+
+/** Suelta una nota empezada con `startNote`. */
+export function stopNote(pitch) {
+	if (!heldPitches.delete(pitch)) return;
+	if (synth) synth.triggerRelease(pitch, Tone.now());
 }
 
 function startGesture() {

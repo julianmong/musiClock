@@ -5,7 +5,9 @@ import { playNote, playChord, playSequence, getPitch, getPitches, stopAll } from
 import { getPointPosition, getPointCoords, ROOT_OFFSET_DEGREES } from "../utils/geometryFunctions";
 import FlowLayer from "./FlowLayer";
 import PetalFigure from "./PetalFigure";
-import { useKeyboardPiano, useOctaveKeys } from "../hooks/useKeyboardPiano";
+import { useOctaveKeys } from "../hooks/useKeyboardPiano";
+import { useSustainedPiano } from "../hooks/useSustainedPiano";
+import { getNoteColor } from "../utils/noteColors";
 import { useNoteGlow } from "../hooks/useNoteGlow";
 import { useEffect, useState } from "react";
 import KeyCaps from "./KeyCaps";
@@ -30,7 +32,7 @@ const Clock = ({ polygon, notesAvailable, intervalSemitones, showHarmonic = true
 	const setBaseNotes = useStore(store => store.setBaseNotes);
 	const setBaseAccidental = useStore(store => store.setBaseAccidental);
 	const [octave, setOctave] = useState(3);
-	const { isGlowing, flash, flashChord, flashSequence } = useNoteGlow();
+	const { isGlowing, flash, press, release, flashChord, flashSequence } = useNoteGlow();
 	const isIntervalMode = intervalSemitones !== undefined && intervalSemitones !== null;
 
 	// Puntos que recorre la animación en escalas y acordes: las notas de la estructura.
@@ -90,7 +92,11 @@ const Clock = ({ polygon, notesAvailable, intervalSemitones, showHarmonic = true
 	// Al salir de la página no debe quedar nada sonando.
 	useEffect(() => stopAll, []);
 
-	useKeyboardPiano(playNoteAtIndex);
+	// Teclado: la nota suena mientras la tecla está pulsada (acordes de hasta 7 notas).
+	useSustainedPiano({
+		resolvePitch: index => (!baseNotes[index] || isNoteDisabled(index) ? null : getPitch(baseNotes, index, octave)),
+		glow: { press, release },
+	});
 	useOctaveKeys(setOctave, OCTAVE_OPTIONS[0], OCTAVE_OPTIONS[OCTAVE_OPTIONS.length - 1]);
 
 	const renderIntervalFigure = () => {
@@ -139,13 +145,17 @@ const Clock = ({ polygon, notesAvailable, intervalSemitones, showHarmonic = true
 							className={`note-point${index === 0 ? " is-root" : ""}${disabled && index !== 0 ? " is-disabled" : ""}${isGlowing(index) ? " is-glowing" : ""}`}
 							onClick={() => playNoteAtIndex(index)}
 							disabled={index === 0 ? false : disabled}
-							style={{ top, left }}
+							style={{ top, left, "--note-color": getNoteColor(note) }}
 						>
 							{note}
 						</button>
 					);
 				})}
-				<KeyCaps isPressed={isGlowing} isMuted={index => index !== 0 && isNoteDisabled(index)} />
+				<KeyCaps
+					isPressed={isGlowing}
+					isMuted={index => index !== 0 && isNoteDisabled(index)}
+					noteColor={index => getNoteColor(baseNotes[index])}
+				/>
 			</div>
 
 			<section className="controls">

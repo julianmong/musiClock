@@ -15,7 +15,9 @@ import {
 	CHORD_STEP_MS,
 } from "../utils/audioEngine";
 import FlowLayer from "./FlowLayer";
-import { useKeyboardPiano, useOctaveKeys } from "../hooks/useKeyboardPiano";
+import { useOctaveKeys } from "../hooks/useKeyboardPiano";
+import { useSustainedPiano } from "../hooks/useSustainedPiano";
+import { getNoteColor } from "../utils/noteColors";
 import KeyCaps from "./KeyCaps";
 import KeyHint from "./KeyHint";
 import { useNoteGlow } from "../hooks/useNoteGlow";
@@ -49,7 +51,7 @@ const ScaleChordClock = ({ scaleKey, degree, size, onSelectDegree }) => {
 	const setBaseNotes = useStore(store => store.setBaseNotes);
 	const setBaseAccidental = useStore(store => store.setBaseAccidental);
 	const [octave, setOctave] = useState(3);
-	const { isGlowing, flash, flashChord, flashSequence, flashChordSequence } = useNoteGlow();
+	const { isGlowing, press, release, flash, flashChord, flashSequence, flashChordSequence } = useNoteGlow();
 
 	const scaleIndices = scales[scaleKey];
 	const chords = getScaleDegrees(scaleKey, size);
@@ -82,7 +84,11 @@ const ScaleChordClock = ({ scaleKey, degree, size, onSelectDegree }) => {
 		if (!baseNotes[index] || isNoteDisabled(index)) return;
 		if (playNote(getPitch(baseNotes, index, octave))) flash(index);
 	};
-	useKeyboardPiano(playNoteAtIndex);
+	// Teclado: la nota suena mientras la tecla está pulsada (acordes de hasta 7 notas).
+	useSustainedPiano({
+		resolvePitch: index => (!baseNotes[index] || isNoteDisabled(index) ? null : getPitch(baseNotes, index, octave)),
+		glow: { press, release },
+	});
 	useOctaveKeys(setOctave, OCTAVE_OPTIONS[0], OCTAVE_OPTIONS[OCTAVE_OPTIONS.length - 1]);
 
 	// Al salir de la página no debe quedar nada sonando.
@@ -161,7 +167,12 @@ const ScaleChordClock = ({ scaleKey, degree, size, onSelectDegree }) => {
 							className={classNames.join(" ")}
 							onClick={() => playNoteAtIndex(index)}
 							disabled={index === 0 ? false : disabled}
-							style={{ top, left, "--degree-color": chordHere ? DEGREE_COLORS[chordHere.degree] : undefined }}
+							style={{
+								top,
+								left,
+								"--degree-color": chordHere ? DEGREE_COLORS[chordHere.degree] : undefined,
+								"--note-color": getNoteColor(note),
+							}}
 						>
 							{note}
 							{badgeChord && (
@@ -175,7 +186,11 @@ const ScaleChordClock = ({ scaleKey, degree, size, onSelectDegree }) => {
 						</button>
 					);
 				})}
-				<KeyCaps isPressed={isGlowing} isMuted={index => index !== 0 && isNoteDisabled(index)} />
+				<KeyCaps
+					isPressed={isGlowing}
+					isMuted={index => index !== 0 && isNoteDisabled(index)}
+					noteColor={index => getNoteColor(baseNotes[index])}
+				/>
 			</div>
 
 			<div className="degree-caption" aria-live="polite">
