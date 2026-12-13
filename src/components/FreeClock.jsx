@@ -2,8 +2,10 @@ import { useEffect, useState } from "react";
 import { playNote, playChord, playSequence, getPitch, stopAll } from "../utils/audioEngine";
 import { getPointPosition, getPointCoords, buildPolygonFromIndices, ROOT_OFFSET_DEGREES } from "../utils/geometryFunctions";
 import FlowLayer from "./FlowLayer";
+import KeyCaps from "./KeyCaps";
+import KeyHint from "./KeyHint";
 import PetalFigure from "./PetalFigure";
-import { useKeyboardPiano } from "../hooks/useKeyboardPiano";
+import { useKeyboardPiano, useOctaveKeys } from "../hooks/useKeyboardPiano";
 import { useNoteGlow } from "../hooks/useNoteGlow";
 import "../styles/dial.css";
 import "../styles/freeClock.css";
@@ -37,6 +39,7 @@ const FreeClock = ({ notes, onSelectionChange }) => {
 	};
 
 	useKeyboardPiano(togglePoint);
+	useOctaveKeys(setOctave, OCTAVE_OPTIONS[0], OCTAVE_OPTIONS[OCTAVE_OPTIONS.length - 1]);
 
 	const reset = () => {
 		setSelected([]);
@@ -65,7 +68,7 @@ const FreeClock = ({ notes, onSelectionChange }) => {
 
 	return (
 		<section className="free-clock-container">
-			<div className="free-clock">
+			<div className="free-clock has-key-caps">
 				<div
 					className="free-clock-figure"
 					style={{ clipPath: selected.length >= 2 ? polygon : "polygon(0% 0%, 0% 0%)" }}
@@ -89,6 +92,7 @@ const FreeClock = ({ notes, onSelectionChange }) => {
 						</button>
 					);
 				})}
+				<KeyCaps isPressed={isGlowing} />
 			</div>
 
 			<div className="free-clock-controls">
@@ -113,9 +117,7 @@ const FreeClock = ({ notes, onSelectionChange }) => {
 					))}
 				</select>
 			</div>
-			<p className="keyboard-hint">
-				🎹 También puedes tocar con el teclado: <span>A W S E D F T G Y H U J</span>
-			</p>
+			<KeyHint />
 		</section>
 	);
 };

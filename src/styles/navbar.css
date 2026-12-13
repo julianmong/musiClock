@@ -36,3 +36,34 @@
 .navbar a img {
 	height: 70%;
 }
+
+/* Botón "Apoyar" a la derecha de la barra */
+.navbar {
+	position: relative;
+}
+.navbar a.navbar-support {
+	position: absolute;
+	right: 1rem;
+	top: 50%;
+	transform: translateY(-50%);
+	height: auto;
+	gap: 0.4rem;
+	padding: 0.35rem 0.8rem;
+	border: 2px solid var(--mustard);
+	border-radius: 999px;
+	color: var(--mustard);
+	font-family: var(--font-display);
+	font-size: 0.85rem;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	transition: background-color 0.2s, color 0.2s;
+}
+.navbar a.navbar-support:hover {
+	background: var(--mustard);
+	color: var(--ink);
+}
+@media (max-width: 560px) {
+	.navbar-support-text {
+		display: none;
+	}
+}

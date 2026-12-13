@@ -5,9 +5,11 @@ import { playNote, playChord, playSequence, getPitch, getPitches, stopAll } from
 import { getPointPosition, getPointCoords, ROOT_OFFSET_DEGREES } from "../utils/geometryFunctions";
 import FlowLayer from "./FlowLayer";
 import PetalFigure from "./PetalFigure";
-import { useKeyboardPiano } from "../hooks/useKeyboardPiano";
+import { useKeyboardPiano, useOctaveKeys } from "../hooks/useKeyboardPiano";
 import { useNoteGlow } from "../hooks/useNoteGlow";
 import { useEffect, useState } from "react";
+import KeyCaps from "./KeyCaps";
+import KeyHint from "./KeyHint";
 
 const OCTAVE_OPTIONS = [2, 3, 4, 5, 6];
 const TOTAL_NOTES = 12;
@@ -22,7 +24,7 @@ const TOTAL_NOTES = 12;
  * - Si no, se usa el modo clásico de `polygon` (clip-path), para escalas
  *   y acordes de 3+ notas.
  */
-const Clock = ({ polygon, notesAvailable, intervalSemitones }) => {
+const Clock = ({ polygon, notesAvailable, intervalSemitones, showHarmonic = true }) => {
 	const baseNotes = useStore(store => store.baseNotes);
 	const baseAccidental = useStore(store => store.baseAccidental);
 	const setBaseNotes = useStore(store => store.setBaseNotes);
@@ -89,6 +91,7 @@ const Clock = ({ polygon, notesAvailable, intervalSemitones }) => {
 	useEffect(() => stopAll, []);
 
 	useKeyboardPiano(playNoteAtIndex);
+	useOctaveKeys(setOctave, OCTAVE_OPTIONS[0], OCTAVE_OPTIONS[OCTAVE_OPTIONS.length - 1]);
 
 	const renderIntervalFigure = () => {
 		const semitones = parseInt(intervalSemitones);
@@ -115,7 +118,7 @@ const Clock = ({ polygon, notesAvailable, intervalSemitones }) => {
 
 	return (
 		<section className="clock-container">
-			<div className="clock">
+			<div className="clock has-key-caps">
 				{isIntervalMode ? (
 					renderIntervalFigure()
 				) : (
@@ -142,6 +145,7 @@ const Clock = ({ polygon, notesAvailable, intervalSemitones }) => {
 						</button>
 					);
 				})}
+				<KeyCaps isPressed={isGlowing} isMuted={index => index !== 0 && isNoteDisabled(index)} />
 			</div>
 
 			<section className="controls">
@@ -167,13 +171,13 @@ const Clock = ({ polygon, notesAvailable, intervalSemitones }) => {
 				<button type="button" onClick={playMelodic}>
 					▶ Melódico
 				</button>
-				<button type="button" onClick={playHarmonic}>
-					▶ Armónico
-				</button>
+				{showHarmonic && (
+					<button type="button" onClick={playHarmonic}>
+						▶ Armónico
+					</button>
+				)}
 			</div>
-			<p className="keyboard-hint">
-				🎹 También puedes tocar con el teclado: <span>A W S E D F T G Y H U J</span>
-			</p>
+			<KeyHint />
 		</section>
 	);
 };

@@ -210,3 +210,183 @@
 .quiz-note-point {
 	transition: background-color 0.25s, color 0.25s, transform 0.18s ease-out, box-shadow 0.35s ease-out;
 }
+
+/* ===== Teclas del computador alrededor del reloj y pista del teclado ===== */
+/* Solo en equipos con ratón: en pantallas táctiles no hay teclado que mostrar. */
+.key-caps,
+.key-hint {
+	display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+	/* El reloj se achica un poco para que las teclas quepan a su alrededor */
+	.clock.has-key-caps,
+	.free-clock.has-key-caps {
+		--clock-size: clamp(200px, 21vw, 255px);
+		--key-ring: 63%;
+		margin: calc(var(--clock-size) * 0.145) auto;
+	}
+
+	.key-caps {
+		display: block;
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+	}
+
+	.key-cap {
+		position: absolute;
+		transform: translate(-50%, -50%);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		box-sizing: border-box;
+		width: calc(var(--clock-size) * 0.082);
+		height: calc(var(--clock-size) * 0.082);
+		min-width: 18px;
+		min-height: 18px;
+		font-family: var(--font-display);
+		font-size: max(10px, calc(var(--clock-size) * 0.036));
+		font-weight: 700;
+		line-height: 1;
+		text-transform: uppercase;
+		color: var(--ink);
+		background: var(--paper-light);
+		border: 2px solid var(--ink);
+		border-bottom-width: 4px;
+		border-radius: 6px;
+		box-shadow: 0 2px 0 rgba(27, 26, 31, 0.25);
+		transition: transform 0.12s ease-out, background-color 0.2s, border-bottom-width 0.12s, opacity 0.2s;
+	}
+	/* Las teclas "negras" del piano: w e t y u */
+	.key-cap.is-sharp {
+		color: var(--paper-light);
+		background: var(--ink);
+		border-color: var(--ink);
+		border-bottom-color: #4a4752;
+	}
+	/* Tecla hundida mientras suena la nota */
+	.key-cap.is-pressed {
+		transform: translate(-50%, calc(-50% + 2px));
+		border-bottom-width: 2px;
+		color: var(--ink);
+		background: var(--mustard);
+		border-color: var(--ink);
+	}
+	.key-cap.is-muted {
+		opacity: 0.35;
+	}
+
+	.key-hint {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.35rem;
+	}
+}
+
+.key-hint-icon {
+	width: 112px;
+	height: auto;
+}
+.kh-board {
+	fill: var(--paper-light);
+	stroke: var(--ink);
+	stroke-width: 2;
+}
+.kh-line {
+	stroke: var(--ink);
+	stroke-width: 1;
+	opacity: 0.55;
+}
+.kh-black {
+	fill: var(--ink);
+}
+.kh-hand rect {
+	fill: var(--mustard);
+	stroke: var(--ink);
+	stroke-width: 1.8;
+}
+.key-hint-keys {
+	font-family: var(--font-display);
+	font-size: 0.78rem;
+	font-weight: 600;
+	letter-spacing: 0.22em;
+	padding: 0.25em 0.9em;
+	background: var(--paper-light);
+	border: 2px solid var(--ink);
+	border-radius: 999px;
+	box-shadow: var(--shadow-hard-sm);
+	word-spacing: 0.1em;
+}
+
+/* ===== Panel compacto: menos espacio vertical en el reloj y sus controles ===== */
+.tool-panel {
+	gap: 0.6rem;
+}
+.tool-panel .clock-container,
+.Home .clock-container {
+	gap: 0.55rem;
+}
+
+/* Los selectores van en una sola fila (y bajan solo si no caben) */
+.tool-panel .controls,
+.tool-panel .free-clock-controls,
+.Home .controls,
+.tool-panel .play-controls {
+	gap: 0.4rem;
+}
+.tool-panel .controls select,
+.Home .controls select,
+.tool-panel .free-clock-octave {
+	flex: 1 1 auto;
+	min-width: 0;
+	padding: 0.4em 0.65em;
+	font-size: 0.85rem;
+}
+.tool-panel .controls #music-notes,
+.Home .controls #music-notes {
+	flex: 0 0 auto;
+}
+.tool-panel .play-controls button,
+.tool-panel .free-clock-controls button {
+	padding: 0.4em 0.85em;
+	font-size: 0.85rem;
+}
+
+/* Pista del teclado en una sola línea: icono a la izquierda y viñeta a la derecha */
+@media (hover: hover) and (pointer: fine) {
+	.key-hint {
+		gap: 0.3rem;
+	}
+	.key-hint-row {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+	}
+	.key-hint-octave {
+		margin: 0;
+		font-size: 0.72rem;
+		text-align: center;
+	}
+	.key-hint-octave kbd {
+		display: inline-block;
+		min-width: 1.4em;
+		padding: 0 0.3em;
+		font-family: var(--font-display);
+		font-weight: 700;
+		text-align: center;
+		background: var(--paper-light);
+		border: 2px solid var(--ink);
+		border-bottom-width: 3px;
+		border-radius: 5px;
+	}
+	.key-hint-icon {
+		width: 62px;
+	}
+	.key-hint-keys {
+		font-size: 0.7rem;
+		letter-spacing: 0.16em;
+		padding: 0.2em 0.75em;
+	}
+}

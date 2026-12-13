@@ -2,6 +2,7 @@ import Clock from "../components/Clock";
 import { Link } from "react-router-dom";
 import "../styles/home.css";
 import { useStore } from "../store";
+import SupportBanner from "../components/SupportBanner";
 import { makeScale } from "../utils/musicFunctions";
 import { drawAScale } from "../utils/polygonsFunctions";
 const Home = () => {
@@ -14,6 +15,7 @@ const Home = () => {
 			<Clock
 				polygon={newPolygonScale}
 				notesAvailable={newMajorScale}
+				showHarmonic={false}
 			/>
 
 			<section className="intro-section">
@@ -22,6 +24,8 @@ const Home = () => {
 					Click para comenzar
 				</Link>
 			</section>
+
+			<SupportBanner />
 		</div>
 	);
 };

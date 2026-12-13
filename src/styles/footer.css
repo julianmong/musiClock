@@ -8,6 +8,14 @@
 	font-size: 0.9rem;
 	letter-spacing: 0.05em;
 }
+.footer {
+	flex-direction: column;
+	align-items: center;
+	gap: 0.4rem;
+}
+.footer-support a {
+	color: var(--ink);
+}
 .footer a {
 	color: var(--red);
 	text-decoration: none;

@@ -69,7 +69,7 @@
 
 .degree-caption {
 	width: 100%;
-	min-height: 3.2rem;
+	min-height: 2.6rem;
 	text-align: center;
 	font-size: 0.95rem;
 }
@@ -311,4 +311,12 @@
 /* Una tarjeta por fila: cada una lleva los siete grados */
 .structure-grid.scale-chord-grid {
 	grid-template-columns: 1fr;
+}
+
+/* Las teclas van más afuera para no chocar con las insignias de grado */
+@media (hover: hover) and (pointer: fine) {
+	.scale-chord .clock.has-key-caps {
+		--clock-size: clamp(190px, 17vw, 225px);
+		--key-ring: 74%;
+	}
 }

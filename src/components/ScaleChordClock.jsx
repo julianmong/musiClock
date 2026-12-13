@@ -15,7 +15,9 @@ import {
 	CHORD_STEP_MS,
 } from "../utils/audioEngine";
 import FlowLayer from "./FlowLayer";
-import { useKeyboardPiano } from "../hooks/useKeyboardPiano";
+import { useKeyboardPiano, useOctaveKeys } from "../hooks/useKeyboardPiano";
+import KeyCaps from "./KeyCaps";
+import KeyHint from "./KeyHint";
 import { useNoteGlow } from "../hooks/useNoteGlow";
 import "../styles/dial.css";
 import "../styles/clock.css";
@@ -81,6 +83,7 @@ const ScaleChordClock = ({ scaleKey, degree, size, onSelectDegree }) => {
 		if (playNote(getPitch(baseNotes, index, octave))) flash(index);
 	};
 	useKeyboardPiano(playNoteAtIndex);
+	useOctaveKeys(setOctave, OCTAVE_OPTIONS[0], OCTAVE_OPTIONS[OCTAVE_OPTIONS.length - 1]);
 
 	// Al salir de la página no debe quedar nada sonando.
 	useEffect(() => stopAll, []);
@@ -124,7 +127,7 @@ const ScaleChordClock = ({ scaleKey, degree, size, onSelectDegree }) => {
 
 	return (
 		<section className="clock-container scale-chord-clock">
-			<div className="clock">
+			<div className="clock has-key-caps">
 				<div className="music-scale-figure is-ink" style={{ clipPath: scalePolygon }}>
 					<FlowLayer points={flowPoints} palette="ink" />
 				</div>
@@ -172,6 +175,7 @@ const ScaleChordClock = ({ scaleKey, degree, size, onSelectDegree }) => {
 						</button>
 					);
 				})}
+				<KeyCaps isPressed={isGlowing} isMuted={index => index !== 0 && isNoteDisabled(index)} />
 			</div>
 
 			<div className="degree-caption" aria-live="polite">
@@ -229,17 +233,14 @@ const ScaleChordClock = ({ scaleKey, degree, size, onSelectDegree }) => {
 				</select>
 			</section>
 			<div className="play-controls">
-				<button type="button" onClick={playMelodic}>
+				<button type="button" onClick={playMelodic} title={hint}>
 					▶ Melódico
 				</button>
-				<button type="button" onClick={playHarmonic}>
+				<button type="button" onClick={playHarmonic} title={hint}>
 					▶ Armónico
 				</button>
 			</div>
-			<p className="keyboard-hint">{hint}</p>
-			<p className="keyboard-hint">
-				🎹 También puedes tocar con el teclado: <span>A W S E D F T G Y H U J</span>
-			</p>
+			<KeyHint />
 		</section>
 	);
 };

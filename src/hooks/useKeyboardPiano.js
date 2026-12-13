@@ -23,6 +23,14 @@ const KEY_TO_INDEX = {
 	j: 11,
 };
 
+/** Teclas en el orden de las notas del reloj (índice 0 a 11): a w s e d f t g y h u j. */
+export const PIANO_KEYS = Object.entries(KEY_TO_INDEX)
+	.sort(([, a], [, b]) => a - b)
+	.map(([key]) => key);
+
+/** Índices del reloj que en un piano serían teclas negras (w, e, t, y, u). */
+export const SHARP_INDICES = [1, 3, 6, 8, 10];
+
 /**
  * Convierte el teclado del computador en un "piano": cada tecla dispara
  * `onPlayIndex(index)` con el índice de nota correspondiente (0-11).
@@ -44,6 +52,30 @@ export function useKeyboardPiano(onPlayIndex, enabled = true) {
 		window.addEventListener("keydown", handleKeyDown);
 		return () => window.removeEventListener("keydown", handleKeyDown);
 	}, [onPlayIndex, enabled]);
+}
+
+/**
+ * Cambia de octava con el teclado: "-" baja a una octava más grave y "+" sube a una más aguda
+ * (también sirve "=", que comparte tecla con "+" en muchos teclados). Respeta los límites
+ * [min, max] y no interfiere con los atajos del navegador (Ctrl/Cmd/Alt + "+" o "-" para el zoom).
+ */
+export function useOctaveKeys(setOctave, min, max, enabled = true) {
+	useEffect(() => {
+		if (!enabled || !setOctave) return;
+
+		const handleKeyDown = event => {
+			if (event.ctrlKey || event.metaKey || event.altKey) return;
+			let delta = 0;
+			if (event.key === "-" || event.key === "_") delta = -1;
+			else if (event.key === "+" || event.key === "=") delta = 1;
+			if (delta === 0) return;
+			event.preventDefault();
+			setOctave(current => Math.min(max, Math.max(min, current + delta)));
+		};
+
+		window.addEventListener("keydown", handleKeyDown);
+		return () => window.removeEventListener("keydown", handleKeyDown);
+	}, [setOctave, min, max, enabled]);
 }
 
 export { KEY_TO_INDEX };

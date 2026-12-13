@@ -55,3 +55,10 @@
 		min-height: calc(100vh - var(--header-h) - 6rem);
 	}
 }
+
+/* Las teclas alrededor del reloj necesitan un poco más de aire dentro de la tarjeta */
+@media (hover: hover) and (pointer: fine) {
+	.Home .clock-container {
+		padding: 1.5rem 3.2rem;
+	}
+}

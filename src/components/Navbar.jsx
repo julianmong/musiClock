@@ -9,6 +9,10 @@ const Navbar = () => {
 					<img src={logo} alt="chromaclock logo" />
 					<h4>Chromaclock</h4>
 				</Link>
+				<Link className="navbar-support" to="/apoyar" aria-label="Apoyar Chromaclock">
+					<span aria-hidden="true">♥</span>
+					<span className="navbar-support-text">Apoyar</span>
+				</Link>
 			</nav>
 		</header>
 	);

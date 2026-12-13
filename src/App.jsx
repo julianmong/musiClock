@@ -1,6 +1,6 @@
 import { BrowserRouter as Router, Routes, Route, Link } from "react-router-dom";
 import "./App.css";
-import { Home, RoadMap, Intervals, Scales, Chords, FreeExploration, ScaleChordRelation } from "./pages";
+import { Home, RoadMap, Intervals, Scales, Chords, FreeExploration, ScaleChordRelation, Support } from "./pages";
 import Navbar from "./components/Navbar";
 import { Footer } from "./components/Footer";
 const App = () => {
@@ -17,6 +17,7 @@ const App = () => {
 						<Route path="/learn/acordes" element={<Chords />}></Route>
 						<Route path="/learn/escala-acorde" element={<ScaleChordRelation />}></Route>
 					<Route path="/learn/exploracion" element={<FreeExploration />}></Route>
+						<Route path="/apoyar" element={<Support />}></Route>
 					</Routes>
 				<Footer />
 				</div>
