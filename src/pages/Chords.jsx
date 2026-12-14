@@ -103,26 +103,27 @@ const Acordes = () => {
 	return (
 		<section className="topic-page chords">
 			<ClockWrapper openSignal={openSignal}>
-				<Clock polygon={newPolygonChord} notesAvailable={newChord} />
-				<div className="controls">
-					<select name="scale" id="scale" onChange={handleSelectedChord} value={selectedChord}>
-						<option value="major">Acorde mayor</option>
-						<option value="minor">Acorde menor</option>
-						<option value="major6">Acorde mayor 6</option>
-						<option value="sus2">Acorde sus2</option>
-						<option value="sus4">Acorde sus4</option>
-						<option value="sus4sus2">Acorde sus4 sus2</option>
-						<option value="diminished">Acorde disminuido</option>
-						<option value="augmented">Acorde aumentado</option>
-						<option value="major7">Acorde maj7</option>
-						<option value="dominant7">Acorde dominante7</option>
-						<option value="minor7">Acorde menor7</option>
-						<option value="minor7b5">Acorde menor7 bemol5</option>
-						<option value="diminished7">Acorde disminuido7</option>
-						<option value="augmented-maj7">Acorde aumentado maj7</option>
-						<option value="augmented7">Acorde aumentado7</option>
-					</select>
-				</div>
+				<Clock polygon={newPolygonChord} notesAvailable={newChord}>
+					<div className="controls">
+						<select name="scale" id="scale" onChange={handleSelectedChord} value={selectedChord}>
+							<option value="major">Acorde mayor</option>
+							<option value="minor">Acorde menor</option>
+							<option value="major6">Acorde mayor 6</option>
+							<option value="sus2">Acorde sus2</option>
+							<option value="sus4">Acorde sus4</option>
+							<option value="sus4sus2">Acorde sus4 sus2</option>
+							<option value="diminished">Acorde disminuido</option>
+							<option value="augmented">Acorde aumentado</option>
+							<option value="major7">Acorde maj7</option>
+							<option value="dominant7">Acorde dominante7</option>
+							<option value="minor7">Acorde menor7</option>
+							<option value="minor7b5">Acorde menor7 bemol5</option>
+							<option value="diminished7">Acorde disminuido7</option>
+							<option value="augmented-maj7">Acorde aumentado maj7</option>
+							<option value="augmented7">Acorde aumentado7</option>
+						</select>
+					</div>
+				</Clock>
 			</ClockWrapper>
 			<div className="topic-body">
 			<div className="topic-content">

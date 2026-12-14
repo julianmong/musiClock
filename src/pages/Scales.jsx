@@ -89,22 +89,23 @@ const Escalas = () => {
 	return (
 		<section className="topic-page scales">
 			<ClockWrapper openSignal={openSignal}>
-				<Clock polygon={newPolygonScale} notesAvailable={newScale} showHarmonic={false} />
-				<div className="controls">
-					<select name="scale" id="scale" onChange={handleSelectedScale} value={selectedScale}>
-						<option value="chromatic">Escala cromática</option>
-						<option value="major">Escala mayor natural</option>
-						<option value="minor">Escala menor natural</option>
-						<option value="melodic-minor">Escala menor melódica</option>
-						<option value="armonic-minor">Escala menor armónica</option>
-						<option value="armonic-major">Escala mayor armónica</option>
-						<option value="pentatonic-major">Escala pentatonica mayor</option>
-						<option value="pentatonic-minor">Escala pentatónica menor</option>
-						<option value="st">Escala simétrica dim(1s+2s) </option>
-						<option value="ts">Escala simétrica dim(2s+1s)</option>
-						<option value="augmented">Escala simétrica aumentada</option>
-					</select>
-				</div>
+				<Clock polygon={newPolygonScale} notesAvailable={newScale} showHarmonic={false}>
+					<div className="controls">
+						<select name="scale" id="scale" onChange={handleSelectedScale} value={selectedScale}>
+							<option value="chromatic">Escala cromática</option>
+							<option value="major">Escala mayor natural</option>
+							<option value="minor">Escala menor natural</option>
+							<option value="melodic-minor">Escala menor melódica</option>
+							<option value="armonic-minor">Escala menor armónica</option>
+							<option value="armonic-major">Escala mayor armónica</option>
+							<option value="pentatonic-major">Escala pentatonica mayor</option>
+							<option value="pentatonic-minor">Escala pentatónica menor</option>
+							<option value="st">Escala simétrica dim(1s+2s) </option>
+							<option value="ts">Escala simétrica dim(2s+1s)</option>
+							<option value="augmented">Escala simétrica aumentada</option>
+						</select>
+					</div>
+				</Clock>
 			</ClockWrapper>
 			<div className="topic-body">
 			<div className="topic-content">

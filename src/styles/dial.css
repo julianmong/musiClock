@@ -441,3 +441,50 @@ button.play-button:active:not(:disabled) {
 button.play-button:hover:not(:disabled) .play-icon::before {
 	border-left-color: var(--orange);
 }
+
+/* ===== Distribución del reloj y sus controles (todas las secciones) =====
+   Pantalla pequeña y escritorio: todo en una columna. Tamaño mediano (el cajón ocupa todo el
+   ancho): el reloj a la izquierda y los controles a la derecha, para que no quede apretado. */
+.clock-layout,
+.clock-side {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.6rem;
+	width: 100%;
+}
+.clock-side .controls {
+	width: 100%;
+}
+
+@media (min-width: 640px) and (max-width: 959.98px) {
+	.clock-layout {
+		--clock-size: clamp(220px, 34vw, 300px);
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		align-items: center;
+		justify-items: center;
+		gap: 2rem;
+	}
+	.clock-side {
+		max-width: 480px;
+	}
+	/* Aire a los lados del reloj para insignias de grado y notas que sobresalen */
+	.clock-layout .clock,
+	.clock-layout .free-clock {
+		margin-inline: calc(var(--clock-size) * 0.17);
+	}
+	.tool-panel {
+		padding-inline: 2rem;
+	}
+}
+@media (min-width: 640px) and (max-width: 959.98px) and (hover: hover) and (pointer: fine) {
+	.clock-layout .clock.has-key-caps,
+	.clock-layout .free-clock.has-key-caps {
+		--clock-size: clamp(200px, 27vw, 250px);
+		margin-inline: calc(var(--clock-size) * 0.32);
+	}
+	.Home .clock-container {
+		padding: 1.5rem;
+	}
+}

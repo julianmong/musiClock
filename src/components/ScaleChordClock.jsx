@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useStore } from "../store";
 import { scales } from "../constants/constants";
 import { getPointPosition, getPointCoords, buildPolygonFromIndices, ROOT_OFFSET_DEGREES } from "../utils/geometryFunctions";
-import { getScaleDegrees, getChordSymbol, getChordNotesLabel } from "../utils/harmonyFunctions";
+import { getScaleDegrees, getChordSymbol, getChordNotesLabel, HARMONIC_SCALES } from "../utils/harmonyFunctions";
 import {
 	playNote,
 	playChord,
@@ -17,7 +17,7 @@ import {
 import FlowLayer from "./FlowLayer";
 import { useOctaveKeys } from "../hooks/useKeyboardPiano";
 import { useSustainedPiano } from "../hooks/useSustainedPiano";
-import { getNoteColor } from "../utils/noteColors";
+import { getNoteColor, isAccidental } from "../utils/noteColors";
 import KeyCaps from "./KeyCaps";
 import KeyHint from "./KeyHint";
 import { useNoteGlow } from "../hooks/useNoteGlow";
@@ -44,8 +44,12 @@ const frame = value => 2.5 + 0.95 * value;
  *  - `scaleKey`: escala pintada en el reloj (major, armonicMinor...).
  *  - `degree`: "none" (solo la escala), 0-6 (un grado) o "all" (los siete a la vez).
  *  - `size`: 3 (tríadas) o 4 (séptimas).
+ *  - `onSelectDegree(valor)`: "none", 0-6 o "all" (botones de grados bajo el reloj).
+ *  - `onSelectScale(clave)` / `onChangeSize(3 | 4)`: selector de escala y botones Tríadas / Séptimas.
+ *
+ * Todo el panel (tipo de acorde, reloj, grados, selectores y reproducción) vive aquí.
  */
-const ScaleChordClock = ({ scaleKey, degree, size, onSelectDegree }) => {
+const ScaleChordClock = ({ scaleKey, degree, size, onSelectDegree, onSelectScale, onChangeSize }) => {
 	const baseNotes = useStore(store => store.baseNotes);
 	const baseAccidental = useStore(store => store.baseAccidental);
 	const setBaseNotes = useStore(store => store.setBaseNotes);
@@ -110,17 +114,17 @@ const ScaleChordClock = ({ scaleKey, degree, size, onSelectDegree }) => {
 			if (playChord(chordPitches(singleChord))) flashChord(singleChord.indices);
 		} else if (degree === "all") {
 			if (playChordSequence(chords.map(chordPitches))) flashChordSequence(chords.map(chord => chord.indices), CHORD_STEP_MS);
-		} else if (playChord(getPitches(baseNotes, sortedScale, octave))) {
-			flashChord(sortedScale);
 		}
 	};
+	// Armónico solo tiene sentido cuando hay un acorde (un grado o todos los grados).
+	const canPlayHarmonic = degree !== "none";
 
 	const hint =
 		degree === "all"
 			? "Melódico: la escala nota a nota · Armónico: los siete acordes en orden."
 			: singleChord
 				? "Melódico: el acorde nota a nota · Armónico: el acorde completo."
-				: "Melódico: la escala nota a nota · Armónico: todas sus notas a la vez.";
+				: "Melódico: la escala nota a nota · Armónico: se activa al elegir un grado.";
 
 	const handleAccidental = e => {
 		setBaseAccidental(e.target.value);
@@ -133,129 +137,192 @@ const ScaleChordClock = ({ scaleKey, degree, size, onSelectDegree }) => {
 
 	return (
 		<section className="clock-container scale-chord-clock">
-			<div className="clock has-key-caps">
-				<div className="music-scale-figure is-ink" style={{ clipPath: scalePolygon }}>
-					<FlowLayer points={flowPoints} palette="ink" />
-				</div>
+			<div className="chord-size-toggle" role="group" aria-label="Tipo de acorde">
+				<button type="button" aria-pressed={size === 3} onClick={() => onChangeSize?.(3)}>
+					Tríadas
+				</button>
+				<button type="button" aria-pressed={size === 4} onClick={() => onChangeSize?.(4)}>
+					Séptimas
+				</button>
+			</div>
 
-				<svg className="degree-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-					<polygon className="scale-outline" points={outlinePoints} />
-					{visibleChords.map(chord => (
-						<polygon
-							key={`${scaleKey}-${size}-${chord.degree}`}
-							className="degree-polygon"
-							points={chordPoints(chord)}
-							fill={DEGREE_COLORS[chord.degree]}
-							fillOpacity={degree === "all" ? 0.6 : 0.92}
-						/>
+			<div className="clock-layout">
+				<div className="clock has-key-caps">
+					<div className="music-scale-figure is-pastel" style={{ clipPath: scalePolygon }}>
+						<FlowLayer points={flowPoints} palette="pastel" />
+					</div>
+
+					<svg className="degree-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+						<polygon className="scale-outline" points={outlinePoints} />
+						{visibleChords.map(chord => (
+						<g key={`${scaleKey}-${size}-${chord.degree}`}>
+							{/* contorno oscuro fino debajo del borde de color, para distinguir cada figura */}
+							<polygon className="degree-halo" points={chordPoints(chord)} />
+							<polygon
+								className="degree-polygon"
+								points={chordPoints(chord)}
+								fill={DEGREE_COLORS[chord.degree]}
+								fillOpacity={degree === "all" ? 0.3 : 0.5}
+								stroke={DEGREE_COLORS[chord.degree]}
+							/>
+						</g>
 					))}
 				</svg>
 
-				{baseNotes.map((note, index) => {
-					const disabled = isNoteDisabled(index);
-					const { top, left } = getPointPosition(index, TOTAL_NOTES, ROOT_OFFSET_DEGREES);
-					const chordHere = singleChord && singleChord.indices.includes(index) ? singleChord : null;
-					const badgeChord = visibleChords.find(chord => chord.rootIndex === index);
-					const classNames = ["note-point"];
-					if (index === 0) classNames.push("is-root");
-					if (disabled && index !== 0) classNames.push("is-disabled");
-					if (chordHere) classNames.push("is-chord");
-					if (isGlowing(index)) classNames.push("is-glowing");
-					return (
-						<button
-							key={note}
-							className={classNames.join(" ")}
-							onClick={() => playNoteAtIndex(index)}
-							disabled={index === 0 ? false : disabled}
-							style={{
-								top,
-								left,
-								"--degree-color": chordHere ? DEGREE_COLORS[chordHere.degree] : undefined,
-								"--note-color": getNoteColor(note),
-							}}
-						>
-							{note}
-							{badgeChord && (
-								<span
-									className="degree-badge"
-									style={{ ...outwardOf(index), background: DEGREE_COLORS[badgeChord.degree] }}
-								>
-									{badgeChord.base}
-								</span>
-							)}
-						</button>
-					);
-				})}
-				<KeyCaps
-					isPressed={isGlowing}
-					isMuted={index => index !== 0 && isNoteDisabled(index)}
-					noteColor={index => getNoteColor(baseNotes[index])}
-				/>
-			</div>
+					{baseNotes.map((note, index) => {
+						const disabled = isNoteDisabled(index);
+						const { top, left } = getPointPosition(index, TOTAL_NOTES, ROOT_OFFSET_DEGREES);
+						const chordHere = singleChord && singleChord.indices.includes(index) ? singleChord : null;
+						const badgeChord = visibleChords.find(chord => chord.rootIndex === index);
+						const classNames = ["note-point"];
+						if (index === 0) classNames.push("is-root");
+						if (disabled && index !== 0) classNames.push("is-disabled");
+						if (chordHere) classNames.push("is-chord");
+						if (singleChord && singleChord.rootIndex === index) classNames.push("is-degree-root");
+						if (isGlowing(index)) classNames.push("is-glowing");
+						return (
+							<button
+								key={note}
+								className={classNames.join(" ")}
+								onClick={() => playNoteAtIndex(index)}
+								disabled={index === 0 ? false : disabled}
+								style={{
+									top,
+									left,
+									"--degree-color": chordHere ? DEGREE_COLORS[chordHere.degree] : undefined,
+									"--note-color": getNoteColor(note),
+								}}
+							>
+								{note}
+								{badgeChord && (
+									<span
+										className="degree-badge"
+										style={{
+										...outwardOf(index),
+										background: DEGREE_COLORS[badgeChord.degree],
+										"--badge-color": DEGREE_COLORS[badgeChord.degree],
+									}}
+									>
+										{badgeChord.base}
+									</span>
+								)}
+							</button>
+						);
+					})}
+					<KeyCaps
+						isPressed={isGlowing}
+						isMuted={index => index !== 0 && isNoteDisabled(index)}
+						isSharp={index => isAccidental(baseNotes[index])}
+						noteColor={index => getNoteColor(baseNotes[index])}
+					/>
+				</div>
 
-			<div className="degree-caption" aria-live="polite">
-				{singleChord && (
-					<div className="degree-detail">
-						<p className="degree-title">
-							<strong style={{ "--degree-color": DEGREE_COLORS[singleChord.degree] }}>{singleChord.numeral}</strong>
-							{singleChord.qualityName}
-						</p>
-						<dl className="degree-fields">
-							<div>
-								<dt>Acorde</dt>
-								<dd>{getChordSymbol(singleChord, baseNotes)}</dd>
+				<div className="clock-side">
+					<div className="degree-caption" aria-live="polite">
+						{singleChord && (
+							<div className="degree-detail">
+								<p className="degree-title">
+									<strong style={{ "--degree-color": DEGREE_COLORS[singleChord.degree] }}>{singleChord.numeral}</strong>
+									{singleChord.qualityName}
+								</p>
+								<dl className="degree-fields">
+									<div>
+										<dt>Acorde</dt>
+										<dd>{getChordSymbol(singleChord, baseNotes)}</dd>
+									</div>
+									<div>
+										<dt>Notas</dt>
+										<dd>{getChordNotesLabel(singleChord, baseNotes)}</dd>
+									</div>
+								</dl>
 							</div>
-							<div>
-								<dt>Notas</dt>
-								<dd>{getChordNotesLabel(singleChord, baseNotes)}</dd>
-							</div>
-						</dl>
+						)}
+						{degree === "none" && <p>Elige un grado para ver su acorde dentro de la figura.</p>}
+						{degree === "all" && <p>Los siete acordes a la vez, cada uno con su color.</p>}
 					</div>
-				)}
-				{degree === "none" && <p>Solo la escala. Elige un grado para ver su acorde dentro de la figura.</p>}
-				{degree === "all" && (
-					<ul className="degree-legend">
+
+					<ul className="degree-legend" aria-label="Grados de la escala">
+						<li>
+							<button
+								type="button"
+								className="legend-scale"
+								aria-pressed={degree === "none"}
+								onClick={() => onSelectDegree?.("none")}
+							>
+								<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+									<path d="M1.5 14.5h4v-4h4v-4h4v-4h1" />
+								</svg>
+								Escala
+							</button>
+						</li>
 						{chords.map(chord => (
 							<li key={chord.degree}>
-								<button type="button" onClick={() => onSelectDegree?.(chord.degree)}>
+								<button
+									type="button"
+									aria-pressed={degree === chord.degree}
+									onClick={() => onSelectDegree?.(chord.degree)}
+								>
 									<i style={{ background: DEGREE_COLORS[chord.degree] }} />
 									{chord.numeral}
 									<span>{getChordSymbol(chord, baseNotes)}</span>
 								</button>
 							</li>
 						))}
+						<li>
+							<button type="button" aria-pressed={degree === "all"} onClick={() => onSelectDegree?.("all")}>
+								<i className="legend-all" />
+								Todos
+							</button>
+						</li>
 					</ul>
-				)}
-			</div>
 
-			<section className="controls">
-				<select name="musicNotes" id="music-notes" onChange={handleRootNote} value={baseNotes[0]}>
-					{baseNotes.map(note => (
-						<option key={note}>{note}</option>
-					))}
-				</select>
-				<select name="accidentals" id="accidentals" onChange={handleAccidental} value={baseAccidental}>
-					<option value="#/b">Enarmónicos (#/b)</option>
-					<option value="#">Sostenidos (#)</option>
-					<option value="b">Bemoles (b)</option>
-				</select>
-				<select name="octave" id="octave" onChange={e => setOctave(Number(e.target.value))} value={octave}>
-					{OCTAVE_OPTIONS.map(opt => (
-						<option key={opt} value={opt}>
-							Octava {opt}
-						</option>
-					))}
-				</select>
-			</section>
-			<div className="play-controls">
-				<button type="button" className="play-button" onClick={playMelodic} title={hint}>
-					<span className="play-icon" aria-hidden="true" />Melódico
-				</button>
-				<button type="button" className="play-button" onClick={playHarmonic} title={hint}>
-					<span className="play-icon" aria-hidden="true" />Armónico
-				</button>
+					<section className="controls">
+						<select name="musicNotes" id="music-notes" onChange={handleRootNote} value={baseNotes[0]} aria-label="Nota raíz">
+							{baseNotes.map(note => (
+								<option key={note}>{note}</option>
+							))}
+						</select>
+						<select name="accidentals" id="accidentals" onChange={handleAccidental} value={baseAccidental} aria-label="Alteraciones">
+							<option value="#/b">Enarmónicos (#/b)</option>
+							<option value="#">Sostenidos (#)</option>
+							<option value="b">Bemoles (b)</option>
+						</select>
+						<select name="octave" id="octave" onChange={e => setOctave(Number(e.target.value))} value={octave} aria-label="Octava">
+							{OCTAVE_OPTIONS.map(opt => (
+								<option key={opt} value={opt}>
+									Octava {opt}
+								</option>
+							))}
+						</select>
+					</section>
+
+					<section className="controls">
+						<select name="scale" id="scale" onChange={e => onSelectScale?.(e.target.value)} value={scaleKey} aria-label="Escala">
+							{HARMONIC_SCALES.map(scale => (
+								<option key={scale.key} value={scale.key}>
+									{scale.name}
+								</option>
+							))}
+						</select>
+					</section>
+
+					<div className="play-controls">
+						<button type="button" className="play-button" onClick={playMelodic} title={hint}>
+							<span className="play-icon" aria-hidden="true" />Melódico
+						</button>
+						<button
+							type="button"
+							className="play-button"
+							onClick={playHarmonic}
+							disabled={!canPlayHarmonic}
+							title={hint}
+						>
+							<span className="play-icon" aria-hidden="true" />Armónico
+						</button>
+					</div>
+					<KeyHint />
+				</div>
 			</div>
-			<KeyHint />
 		</section>
 	);
 };

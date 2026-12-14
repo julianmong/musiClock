@@ -25,8 +25,6 @@ const ScaleChordRelation = () => {
 	const [size, setSize] = useState(3);
 	const [openSignal, setOpenSignal] = useState(0);
 
-	const chords = getScaleDegrees(scaleKey, size);
-
 	// Desde una tarjeta: se cambia la escala/grado y (en móvil) se abre el panel del reloj.
 	const selectFromCard = (key, newDegree) => {
 		setScaleKey(key);
@@ -34,60 +32,21 @@ const ScaleChordRelation = () => {
 		setOpenSignal(count => count + 1);
 	};
 
-	const handleScale = e => {
-		setScaleKey(e.target.value);
-	};
-	const handleDegree = e => {
-		const value = e.target.value;
-		setDegree(value === "none" || value === "all" ? value : Number(value));
-	};
-
 	return (
 		<section className="topic-page scale-chord">
 			<ClockWrapper openSignal={openSignal}>
-				<ScaleChordClock scaleKey={scaleKey} degree={degree} size={size} onSelectDegree={setDegree} />
-				<div className="controls">
-					<select name="scale" id="scale" onChange={handleScale} value={scaleKey} aria-label="Escala">
-						{HARMONIC_SCALES.map(scale => (
-							<option key={scale.key} value={scale.key}>
-								{scale.name}
-							</option>
-						))}
-					</select>
-					<select name="degree" id="degree" onChange={handleDegree} value={degree} aria-label="Grado">
-						<option value="none">Solo la escala</option>
-						{chords.map(chord => (
-							<option key={chord.degree} value={chord.degree}>
-								{chord.numeral} grado ({chord.qualityName.toLowerCase()})
-							</option>
-						))}
-						<option value="all">Mostrar todos los grados</option>
-					</select>
-					<div className="chord-size-toggle" role="group" aria-label="Tipo de acorde">
-						<button type="button" aria-pressed={size === 3} onClick={() => setSize(3)}>
-							Tríadas
-						</button>
-						<button type="button" aria-pressed={size === 4} onClick={() => setSize(4)}>
-							Séptimas
-						</button>
-					</div>
-				</div>
+				<ScaleChordClock
+					scaleKey={scaleKey}
+					degree={degree}
+					size={size}
+					onSelectDegree={setDegree}
+					onSelectScale={setScaleKey}
+					onChangeSize={setSize}
+				/>
 			</ClockWrapper>
 
 			<div className="topic-body">
 				<div className="topic-content">
-					{/* Solo en móvil: arriba del todo (en escritorio este control está en el panel del reloj). */}
-					<div className="size-toggle-row">
-						<div className="chord-size-toggle" role="group" aria-label="Tipo de acorde">
-							<button type="button" aria-pressed={size === 3} onClick={() => setSize(3)}>
-								Tríadas
-							</button>
-							<button type="button" aria-pressed={size === 4} onClick={() => setSize(4)}>
-								Séptimas
-							</button>
-						</div>
-					</div>
-
 					<div className="topic-introduction">
 						<h2>Relación Escala-Acorde</h2>
 						<p>

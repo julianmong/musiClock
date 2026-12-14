@@ -12,10 +12,9 @@ const NAVY = "#27355c";
 /**
  * Paletas de la animación:
  *  - "default": mostaza/naranja/verde azulado/crema, para el resto de la app.
- *  - "ink": negro y rojo, para la sección Relación Escala-Acorde: sobre un fondo
- *    oscuro, los acordes de colores vivos que se superponen a la escala resaltan.
+ *  - "pastel": crema, salvia y durazno apagados, para la sección Relación Escala-Acorde: un
+ *    fondo suave que no compite con los colores de los acordes que se dibujan encima.
  */
-const INK = "#15121a";
 const PALETTES = {
 	default: {
 		tint: ORANGE,
@@ -28,16 +27,16 @@ const PALETTES = {
 		coolOpacity: [0.95, 0.6, 0],
 		pulse: CREAM,
 	},
-	ink: {
-		tint: INK,
-		tintOpacity: 0.95,
-		tintValues: [INK, "#7d1a22", INK, "#a3232b", INK],
-		tintDuration: "10s",
-		warm: ["#ff5a45", "#d6281f", "#d6281f"],
-		warmOpacity: [1, 0.6, 0],
-		cool: ["#050407", INK, INK],
-		coolOpacity: [0.95, 0.6, 0],
-		pulse: "#ff8a75",
+	pastel: {
+		tint: "#efe3c4",
+		tintOpacity: 1,
+		tintValues: ["#efe3c4", "#e2e9d8", "#ecd9c6", "#e2e9d8", "#efe3c4"],
+		tintDuration: "14s",
+		warm: ["#fff8e6", "#fbf0d2", "#fbf0d2"],
+		warmOpacity: [0.95, 0.5, 0],
+		cool: ["#c9dfd9", "#d8e6df", "#d8e6df"],
+		coolOpacity: [0.85, 0.5, 0],
+		pulse: "#fffaf0",
 	},
 };
 

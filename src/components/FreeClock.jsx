@@ -7,7 +7,7 @@ import KeyHint from "./KeyHint";
 import PetalFigure from "./PetalFigure";
 import { useOctaveKeys } from "../hooks/useKeyboardPiano";
 import { useSustainedPiano } from "../hooks/useSustainedPiano";
-import { getNoteColor } from "../utils/noteColors";
+import { getNoteColor, isAccidental } from "../utils/noteColors";
 import { useNoteGlow } from "../hooks/useNoteGlow";
 import "../styles/dial.css";
 import "../styles/freeClock.css";
@@ -21,7 +21,7 @@ const OCTAVE_OPTIONS = [2, 3, 4, 5, 6];
  * Posición y polígono se calculan dinámicamente con geometryFunctions,
  * usando el mismo offset de -60° (raíz a las "10") que el resto de la app.
  */
-const FreeClock = ({ notes, onSelectionChange }) => {
+const FreeClock = ({ notes, onSelectionChange, children }) => {
 	const [selected, setSelected] = useState([]);
 	const [octave, setOctave] = useState(4);
 	const total = notes.length;
@@ -79,64 +79,73 @@ const FreeClock = ({ notes, onSelectionChange }) => {
 
 	return (
 		<section className="free-clock-container">
-			<div className="free-clock has-key-caps">
-				<div
-					className="free-clock-figure"
-					style={{ clipPath: selected.length >= 2 ? polygon : "polygon(0% 0%, 0% 0%)" }}
-				>
-					<FlowLayer points={flowPoints} />
+			<div className="clock-layout">
+				<div className="free-clock has-key-caps">
+					<div
+						className="free-clock-figure"
+						style={{ clipPath: selected.length >= 2 ? polygon : "polygon(0% 0%, 0% 0%)" }}
+					>
+						<FlowLayer points={flowPoints} />
+					</div>
+
+					{notes.map((note, index) => {
+						const { top, left } = getPointPosition(index, total, ROOT_OFFSET_DEGREES);
+						const order = selected.indexOf(index);
+						const isSelected = order !== -1;
+						return (
+							<button
+								key={`${note}-${index}`}
+								className={`free-note-point${isSelected ? " selected" : ""}${isGlowing(index) ? " is-glowing" : ""}`}
+								style={{ top, left, "--note-color": getNoteColor(note) }}
+								onClick={() => togglePoint(index)}
+							>
+								{note}
+								{isSelected && <span className="order-badge">{order + 1}</span>}
+							</button>
+						);
+					})}
+					<KeyCaps
+						isPressed={isGlowing}
+						isSharp={index => isAccidental(notes[index])}
+						noteColor={index => getNoteColor(notes[index])}
+					/>
 				</div>
 
-				{notes.map((note, index) => {
-					const { top, left } = getPointPosition(index, total, ROOT_OFFSET_DEGREES);
-					const order = selected.indexOf(index);
-					const isSelected = order !== -1;
-					return (
+				<div className="clock-side">
+					<div className="free-clock-controls">
 						<button
-							key={`${note}-${index}`}
-							className={`free-note-point${isSelected ? " selected" : ""}${isGlowing(index) ? " is-glowing" : ""}`}
-							style={{ top, left, "--note-color": getNoteColor(note) }}
-							onClick={() => togglePoint(index)}
+							className="play-button"
+							onClick={() => playSelection("arpeggio")}
+							disabled={selected.length === 0}
 						>
-							{note}
-							{isSelected && <span className="order-badge">{order + 1}</span>}
+							<span className="play-icon" aria-hidden="true" />Melódico
 						</button>
-					);
-				})}
-				<KeyCaps isPressed={isGlowing} noteColor={index => getNoteColor(notes[index])} />
+						<button
+							className="play-button"
+							onClick={() => playSelection("chord")}
+							disabled={selected.length < 2}
+						>
+							<span className="play-icon" aria-hidden="true" />Armónico
+						</button>
+						<button onClick={reset} disabled={selected.length === 0}>
+							↺ Reiniciar
+						</button>
+						<select
+							className="free-clock-octave"
+							value={octave}
+							onChange={e => setOctave(Number(e.target.value))}
+						>
+							{OCTAVE_OPTIONS.map(opt => (
+								<option key={opt} value={opt}>
+									Octava {opt}
+								</option>
+							))}
+						</select>
+					</div>
+					<KeyHint />
+					{children}
+				</div>
 			</div>
-
-			<div className="free-clock-controls">
-				<button
-					className="play-button"
-					onClick={() => playSelection("arpeggio")}
-					disabled={selected.length === 0}
-				>
-					<span className="play-icon" aria-hidden="true" />Melódico
-				</button>
-				<button
-					className="play-button"
-					onClick={() => playSelection("chord")}
-					disabled={selected.length < 2}
-				>
-					<span className="play-icon" aria-hidden="true" />Armónico
-				</button>
-				<button onClick={reset} disabled={selected.length === 0}>
-					↺ Reiniciar
-				</button>
-				<select
-					className="free-clock-octave"
-					value={octave}
-					onChange={e => setOctave(Number(e.target.value))}
-				>
-					{OCTAVE_OPTIONS.map(opt => (
-						<option key={opt} value={opt}>
-							Octava {opt}
-						</option>
-					))}
-				</select>
-			</div>
-			<KeyHint />
 		</section>
 	);
 };

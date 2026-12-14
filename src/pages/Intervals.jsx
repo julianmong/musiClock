@@ -122,22 +122,23 @@ const Intervalos = () => {
 	return (
 		<section className="topic-page intervals">
 			<ClockWrapper openSignal={openSignal}>
-				<Clock intervalSemitones={intervalSelection} />
-				<div className="controls">
-					<select name="intervals" id="intervals" onChange={handleIntervalSelection} value={intervalSelection}>
-						{intervalsNames.map((interval, index) => (
-							<option key={interval} value={index}>
-								{interval}
-							</option>
-						))}
-					</select>
-				</div>
-				<div className="result-container">
-					<h3>
-						{getNotesLabel(intervalSelection)}{" "}
-						<span className="semitones">{formatSemitones(intervalSelection)}</span>
-					</h3>
-				</div>
+				<Clock intervalSemitones={intervalSelection}>
+					<div className="controls">
+						<select name="intervals" id="intervals" onChange={handleIntervalSelection} value={intervalSelection}>
+							{intervalsNames.map((interval, index) => (
+								<option key={interval} value={index}>
+									{interval}
+								</option>
+							))}
+						</select>
+					</div>
+					<div className="result-container">
+						<h3>
+							{getNotesLabel(intervalSelection)}{" "}
+							<span className="semitones">{formatSemitones(intervalSelection)}</span>
+						</h3>
+					</div>
+				</Clock>
 			</ClockWrapper>
 
 			<div className="topic-body">

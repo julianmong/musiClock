@@ -7,7 +7,7 @@ import FlowLayer from "./FlowLayer";
 import PetalFigure from "./PetalFigure";
 import { useOctaveKeys } from "../hooks/useKeyboardPiano";
 import { useSustainedPiano } from "../hooks/useSustainedPiano";
-import { getNoteColor } from "../utils/noteColors";
+import { getNoteColor, isAccidental } from "../utils/noteColors";
 import { useNoteGlow } from "../hooks/useNoteGlow";
 import { useEffect, useState } from "react";
 import KeyCaps from "./KeyCaps";
@@ -26,7 +26,7 @@ const TOTAL_NOTES = 12;
  * - Si no, se usa el modo clásico de `polygon` (clip-path), para escalas
  *   y acordes de 3+ notas.
  */
-const Clock = ({ polygon, notesAvailable, intervalSemitones, showHarmonic = true }) => {
+const Clock = ({ polygon, notesAvailable, intervalSemitones, showHarmonic = true, children }) => {
 	const baseNotes = useStore(store => store.baseNotes);
 	const baseAccidental = useStore(store => store.baseAccidental);
 	const setBaseNotes = useStore(store => store.setBaseNotes);
@@ -124,70 +124,76 @@ const Clock = ({ polygon, notesAvailable, intervalSemitones, showHarmonic = true
 
 	return (
 		<section className="clock-container">
-			<div className="clock has-key-caps">
-				{isIntervalMode ? (
-					renderIntervalFigure()
-				) : (
-					<div
-						className="music-scale-figure"
-						style={{ clipPath: polygon ? polygon : "polygon(0% 0%, 0% 0%)" }}
-					>
-						<FlowLayer points={flowPoints} />
-					</div>
-				)}
-
-				{baseNotes.map((note, index) => {
-					const disabled = isNoteDisabled(index);
-					const { top, left } = getPointPosition(index, TOTAL_NOTES, ROOT_OFFSET_DEGREES);
-					return (
-						<button
-							key={note}
-							className={`note-point${index === 0 ? " is-root" : ""}${disabled && index !== 0 ? " is-disabled" : ""}${isGlowing(index) ? " is-glowing" : ""}`}
-							onClick={() => playNoteAtIndex(index)}
-							disabled={index === 0 ? false : disabled}
-							style={{ top, left, "--note-color": getNoteColor(note) }}
+			<div className="clock-layout">
+				<div className="clock has-key-caps">
+					{isIntervalMode ? (
+						renderIntervalFigure()
+					) : (
+						<div
+							className="music-scale-figure"
+							style={{ clipPath: polygon ? polygon : "polygon(0% 0%, 0% 0%)" }}
 						>
-							{note}
-						</button>
-					);
-				})}
-				<KeyCaps
-					isPressed={isGlowing}
-					isMuted={index => index !== 0 && isNoteDisabled(index)}
-					noteColor={index => getNoteColor(baseNotes[index])}
-				/>
-			</div>
+							<FlowLayer points={flowPoints} />
+						</div>
+					)}
 
-			<section className="controls">
-				<select name="musicNotes" id="music-notes" onChange={handleRootNote} value={baseNotes[0]}>
-					{baseNotes.map(note => (
-						<option key={note}>{note}</option>
-					))}
-				</select>
-				<select name="accidentals" id="accidentals" onChange={handleAccidental} value={baseAccidental}>
-					<option value="#/b">Enarmónicos (#/b)</option>
-					<option value="#">Sostenidos (#)</option>
-					<option value="b">Bemoles (b)</option>
-				</select>
-				<select name="octave" id="octave" onChange={handleOctave} value={octave}>
-					{OCTAVE_OPTIONS.map(opt => (
-						<option key={opt} value={opt}>
-							Octava {opt}
-						</option>
-					))}
-				</select>
-			</section>
-			<div className="play-controls">
-				<button type="button" className="play-button" onClick={playMelodic}>
-					<span className="play-icon" aria-hidden="true" />Melódico
-				</button>
-				{showHarmonic && (
-					<button type="button" className="play-button" onClick={playHarmonic}>
-						<span className="play-icon" aria-hidden="true" />Armónico
-					</button>
-				)}
+					{baseNotes.map((note, index) => {
+						const disabled = isNoteDisabled(index);
+						const { top, left } = getPointPosition(index, TOTAL_NOTES, ROOT_OFFSET_DEGREES);
+						return (
+							<button
+								key={note}
+								className={`note-point${index === 0 ? " is-root" : ""}${disabled && index !== 0 ? " is-disabled" : ""}${isGlowing(index) ? " is-glowing" : ""}`}
+								onClick={() => playNoteAtIndex(index)}
+								disabled={index === 0 ? false : disabled}
+								style={{ top, left, "--note-color": getNoteColor(note) }}
+							>
+								{note}
+							</button>
+						);
+					})}
+					<KeyCaps
+						isPressed={isGlowing}
+						isMuted={index => index !== 0 && isNoteDisabled(index)}
+						isSharp={index => isAccidental(baseNotes[index])}
+						noteColor={index => getNoteColor(baseNotes[index])}
+					/>
+				</div>
+
+				<div className="clock-side">
+					<section className="controls">
+						<select name="musicNotes" id="music-notes" onChange={handleRootNote} value={baseNotes[0]}>
+							{baseNotes.map(note => (
+								<option key={note}>{note}</option>
+							))}
+						</select>
+						<select name="accidentals" id="accidentals" onChange={handleAccidental} value={baseAccidental}>
+							<option value="#/b">Enarmónicos (#/b)</option>
+							<option value="#">Sostenidos (#)</option>
+							<option value="b">Bemoles (b)</option>
+						</select>
+						<select name="octave" id="octave" onChange={handleOctave} value={octave}>
+							{OCTAVE_OPTIONS.map(opt => (
+								<option key={opt} value={opt}>
+									Octava {opt}
+								</option>
+							))}
+						</select>
+					</section>
+					<div className="play-controls">
+						<button type="button" className="play-button" onClick={playMelodic}>
+							<span className="play-icon" aria-hidden="true" />Melódico
+						</button>
+						{showHarmonic && (
+							<button type="button" className="play-button" onClick={playHarmonic}>
+								<span className="play-icon" aria-hidden="true" />Armónico
+							</button>
+						)}
+					</div>
+					<KeyHint />
+					{children}
+				</div>
 			</div>
-			<KeyHint />
 		</section>
 	);
 };

@@ -35,3 +35,14 @@ export function getNoteColor(note) {
 	const pitchClass = getPitchClass(note);
 	return pitchClass === null ? undefined : NOTE_COLORS[pitchClass];
 }
+
+const NATURAL_PITCH_CLASSES = [0, 2, 4, 5, 7, 9, 11];
+
+/**
+ * ¿La nota es una alteración (tecla negra del piano)? Depende del nombre de la nota, no de su
+ * posición en el reloj: en la raíz D, por ejemplo, la F# es alteración y la C no.
+ */
+export function isAccidental(note) {
+	const pitchClass = getPitchClass(note);
+	return pitchClass !== null && !NATURAL_PITCH_CLASSES.includes(pitchClass);
+}

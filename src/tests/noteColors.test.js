@@ -1,4 +1,4 @@
-import { NOTE_COLORS, getPitchClass, getNoteColor } from "../utils/noteColors";
+import { NOTE_COLORS, getPitchClass, getNoteColor, isAccidental } from "../utils/noteColors";
 import { makeChromaticScale } from "../utils/musicFunctions";
 import { describe, expect, it } from "vitest";
 
@@ -33,6 +33,21 @@ describe("getNoteColor", () => {
 		for (const accidental of ["#", "b", "#/b"]) {
 			const colors = makeChromaticScale("F", accidental).map(getNoteColor);
 			expect(new Set(colors).size).toBe(12);
+		}
+	});
+});
+
+describe("isAccidental", () => {
+	it("las notas naturales no son alteraciones", () => {
+		expect(["C", "D", "E", "F", "G", "A", "B"].map(isAccidental)).toEqual([false, false, false, false, false, false, false]);
+	});
+	it("sostenidos y bemoles sí lo son", () => {
+		expect(["C#", "Db", "C#/Db", "Bb", "A#"].map(isAccidental)).toEqual([true, true, true, true, true]);
+	});
+	it("en cualquier raíz hay siempre 5 alteraciones y 7 naturales", () => {
+		for (const root of ["C", "D", "F#", "Bb", "E"]) {
+			const flags = makeChromaticScale(root, "#/b").map(isAccidental);
+			expect(flags.filter(Boolean).length).toBe(5);
 		}
 	});
 });

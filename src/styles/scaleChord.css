@@ -8,24 +8,40 @@
 }
 .scale-outline {
 	fill: none;
-	stroke: var(--mustard);
+	stroke: #b98a2c;
 	stroke-width: 1.1;
 	stroke-linejoin: round;
 }
+/* Cada acorde: relleno translúcido, borde de su propio color y un contorno oscuro fino debajo */
+.degree-halo {
+	fill: none;
+	stroke: rgba(27, 26, 31, 0.5);
+	stroke-width: 2.4;
+	stroke-linejoin: round;
+}
 .degree-polygon {
-	stroke: var(--paper-light);
-	stroke-opacity: 0.85;
-	stroke-width: 0.7;
+	stroke-width: 1.2;
 	stroke-linejoin: round;
 	transition: fill-opacity 0.25s;
 }
-.music-scale-figure.is-ink {
-	background-color: #15121a;
+.music-scale-figure.is-pastel {
+	background-color: #efe3c4;
 }
 
 /* Notas del acorde elegido: aro del color del grado */
 .note-point.is-chord {
 	box-shadow: 0 0 0 3px var(--degree-color, var(--orange)), 0 0 0 5px var(--ink);
+}
+
+/* Al sonar un grado: la fundamental ilumina su círculo completo (aro del grado e insignia) y las demás
+   notas del acorde solo brillan con el color de su nota, sin el aro del grado. */
+.note-point.is-chord.is-degree-root.is-glowing {
+	box-shadow: 0 0 0 3px var(--degree-color, var(--orange)), 0 0 0 5px var(--ink),
+		0 0 18px 10px var(--note-color, var(--mustard)),
+		0 0 34px 16px color-mix(in srgb, var(--note-color, var(--mustard)) 55%, transparent);
+}
+.note-point.is-glowing .degree-badge {
+	box-shadow: 0 0 0 2px var(--paper-light), 0 0 16px 8px var(--badge-color, var(--mustard));
 }
 
 /* Numeral del grado: insignia grande por fuera del círculo de la fundamental */
@@ -148,6 +164,29 @@
 .degree-legend button:hover {
 	background: var(--mustard);
 }
+.degree-legend button[aria-pressed="true"] {
+	background: var(--ink);
+	color: var(--paper-light);
+	box-shadow: 0 0 0 2px var(--mustard);
+}
+.degree-legend button:focus-visible {
+	outline: 3px solid var(--orange);
+	outline-offset: 2px;
+}
+/* Botón "Escala": dibujo de unas escaleras */
+.degree-legend .legend-scale svg {
+	width: 1.05em;
+	height: 1.05em;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2.2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+/* Botón "Todos": disco con los colores de los siete grados */
+.degree-legend .legend-all {
+	background: conic-gradient(#f2c14e 0 14.3%, #ec8468 0 28.6%, #7fcdbb 0 42.9%, #8fb6e6 0 57.2%, #c7a2de 0 71.5%, #b9cc6e 0 85.8%, #f2a7ba 0);
+}
 .degree-legend i {
 	width: 0.85rem;
 	height: 0.85rem;
@@ -189,23 +228,6 @@
 	outline: 3px solid var(--orange);
 	outline-offset: -3px;
 }
-/* Tríadas / Séptimas: arriba de la página solo en móvil; en escritorio van en el panel del reloj */
-.size-toggle-row {
-	display: flex;
-	justify-content: center;
-	margin: 0 0 1rem;
-}
-@media (min-width: 960px) {
-	.size-toggle-row {
-		display: none;
-	}
-}
-@media (max-width: 959.98px) {
-	.scale-chord .controls .chord-size-toggle {
-		display: none;
-	}
-}
-
 .scale-chord-card {
 	display: flex;
 	flex-direction: column;
@@ -327,5 +349,24 @@
 	.scale-chord .clock.has-key-caps {
 		--clock-size: clamp(190px, 17vw, 225px);
 		--key-ring: 74%;
+		/* Las teclas están más afuera (74 %): más espacio arriba y abajo para que no choquen con lo de al lado */
+		margin-block: calc(var(--clock-size) * 0.235);
+	}
+}
+
+/* ===== Distribución del panel ===== */
+.scale-chord-clock {
+	width: 100%;
+}
+
+@media (min-width: 640px) and (max-width: 959.98px) {
+	.scale-chord .tool-panel {
+		padding-inline: 2rem;
+	}
+}
+@media (min-width: 640px) and (max-width: 959.98px) and (hover: hover) and (pointer: fine) {
+	.scale-chord .clock-layout .clock.has-key-caps {
+		--clock-size: clamp(200px, 27vw, 250px);
+		margin-inline: calc(var(--clock-size) * 0.32);
 	}
 }

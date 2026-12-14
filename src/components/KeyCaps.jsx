@@ -9,11 +9,13 @@ import { getPointCoords, ROOT_OFFSET_DEGREES } from "../utils/geometryFunctions"
  *
  * - `isPressed(index)`: true mientras la nota suena, para hundir la tecla.
  * - `isMuted(index)`: true si esa nota no se puede tocar ahora (p. ej. fuera de la escala).
+ * - `isSharp(index)`: true si la nota de ese punto es una alteración (tecla negra); así el color
+ *   de la tecla sigue a la nota, sea cual sea la raíz del reloj.
  * - `noteColor(index)`: color de esa nota, que toma la tecla al hundirse.
  */
 const TOTAL_NOTES = 12;
 
-const KeyCaps = ({ isPressed, isMuted, noteColor }) => (
+const KeyCaps = ({ isPressed, isMuted, isSharp, noteColor }) => (
 	<div className="key-caps" aria-hidden="true">
 		{PIANO_KEYS.map((key, index) => {
 			// Misma dirección que la nota, pero más lejos del centro (--key-ring, en % del reloj).
@@ -21,7 +23,7 @@ const KeyCaps = ({ isPressed, isMuted, noteColor }) => (
 			const ux = (x - 50) / 50;
 			const uy = (y - 50) / 50;
 			const classNames = ["key-cap"];
-			if (SHARP_INDICES.includes(index)) classNames.push("is-sharp");
+			if (isSharp ? isSharp(index) : SHARP_INDICES.includes(index)) classNames.push("is-sharp");
 			if (isPressed?.(index)) classNames.push("is-pressed");
 			if (isMuted?.(index)) classNames.push("is-muted");
 			return (
