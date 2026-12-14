@@ -1,47 +1,30 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { BANNER_DELAY_MS, BANNER_SNOOZE_DAYS, BANNER_STORAGE_KEY } from "../constants/donations";
+import { Link, useLocation } from "react-router-dom";
+import { BANNER_DELAY_MS, BANNER_REPEAT_MS } from "../constants/donations";
 import "../styles/support.css";
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-/** ¿Se cerró el aviso hace menos de BANNER_SNOOZE_DAYS días? (el almacenamiento puede fallar) */
-const isSnoozed = () => {
-	try {
-		const closedAt = Number(localStorage.getItem(BANNER_STORAGE_KEY));
-		return closedAt > 0 && Date.now() - closedAt < BANNER_SNOOZE_DAYS * DAY_MS;
-	} catch {
-		return false;
-	}
-};
-
-const snooze = () => {
-	try {
-		localStorage.setItem(BANNER_STORAGE_KEY, String(Date.now()));
-	} catch {
-		/* sin almacenamiento: el aviso volverá en la próxima visita */
-	}
-};
-
 /**
- * Invitación a donar: aparece en la página principal tras unos segundos, sin bloquear nada.
- * Se puede cerrar ("Ahora no") y no vuelve a salir durante BANNER_SNOOZE_DAYS días.
+ * Invitación a donar. Aparece cada vez que se entra a la página (tras BANNER_DELAY_MS) y de nuevo
+ * cada BANNER_REPEAT_MS mientras se siga en ella, en cualquier sección. No bloquea nada: se cierra con
+ * "Ahora no" y no sale en la propia página /apoyar.
  */
 const SupportBanner = () => {
 	const [visible, setVisible] = useState(false);
+	const { pathname } = useLocation();
 
 	useEffect(() => {
-		if (isSnoozed()) return;
-		const timer = setTimeout(() => setVisible(true), BANNER_DELAY_MS);
-		return () => clearTimeout(timer);
+		const first = setTimeout(() => setVisible(true), BANNER_DELAY_MS);
+		const repeat = setInterval(() => setVisible(true), BANNER_REPEAT_MS);
+		return () => {
+			clearTimeout(first);
+			clearInterval(repeat);
+		};
 	}, []);
 
-	const dismiss = () => {
-		snooze();
-		setVisible(false);
-	};
+	const dismiss = () => setVisible(false);
 
-	if (!visible) return null;
+	if (!visible || pathname === "/apoyar") return null;
+
 
 	return (
 		<aside className="support-banner" role="region" aria-label="Apoya Chromaclock">
@@ -54,7 +37,7 @@ const SupportBanner = () => {
 				que lo necesiten.
 			</p>
 			<div className="support-banner-actions">
-				<Link to="/apoyar" className="support-banner-cta" onClick={snooze}>
+				<Link to="/apoyar" className="support-banner-cta" onClick={dismiss}>
 					Quiero apoyar
 				</Link>
 				<button type="button" className="support-banner-later" onClick={dismiss}>

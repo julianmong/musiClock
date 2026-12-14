@@ -3,6 +3,7 @@ import "./App.css";
 import { Home, RoadMap, Intervals, Scales, Chords, FreeExploration, ScaleChordRelation, Support } from "./pages";
 import Navbar from "./components/Navbar";
 import { Footer } from "./components/Footer";
+import SupportBanner from "./components/SupportBanner";
 const App = () => {
 	return (
 		<Router>
@@ -21,6 +22,7 @@ const App = () => {
 					</Routes>
 				<Footer />
 				</div>
+				<SupportBanner />
 			</div>
 		</Router>
 	);

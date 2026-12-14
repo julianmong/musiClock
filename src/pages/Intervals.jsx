@@ -6,7 +6,8 @@ import ClockWrapper from "../components/ClockWrapper";
 import TopicQuiz from "../components/TopicQuiz";
 import { useStore } from "../store";
 import { useState } from "react";
-import intervalsExamples from "../../intervals.json";
+import IntervalStaff from "../components/IntervalStaff";
+import { intervalExamples, getClipUrl } from "../constants/intervalExamples";
 import "../styles/clock.css";
 import "../styles/cards/structure-card.css";
 import "../styles/intervalos.css";
@@ -103,6 +104,16 @@ const Intervalos = () => {
 	const baseAccidental = useStore(store => store.baseAccidental);
 
 	const [openSignal, setOpenSignal] = useState(0);
+	// Tarjeta cuyo fragmento de la grabación está abierto (solo una a la vez) y un contador para reiniciarlo.
+	const [openClip, setOpenClip] = useState({ semitones: null, run: 0 });
+
+	function toggleClip(event, semitones) {
+		event.stopPropagation(); // no seleccionar la tarjeta
+		setOpenClip(current =>
+			current.semitones === semitones ? { semitones: null, run: current.run } : { semitones, run: current.run + 1 }
+		);
+	}
+
 	// Al elegir una tarjeta se muestra ese intervalo en el reloj (y en móvil se abre el panel).
 	function selectFromCard(semitones) {
 		setIntervalSelection(semitones);
@@ -178,7 +189,9 @@ const Intervalos = () => {
 					<h3>Los 13 intervalos simples</h3>
 					<p className="section-hint">
 						Cada tarjeta indica la distancia en semitonos, las notas que forma con la raíz que tengas
-						seleccionada y una canción de referencia (intervalo melódico ascendente). Haz click en una tarjeta para ver ese intervalo en el reloj.
+						seleccionada y un fragmento real de una grabación de jazz donde suena ese intervalo: lo escuchas
+						con el botón y ves en el pentagrama las dos notas que se oyen en la canción. Haz click en una tarjeta
+						para ver el intervalo en el reloj.
 					</p>
 					<div className="structure-grid">
 						{intervalInfo.map((info, semitones) => (
@@ -193,9 +206,45 @@ const Intervalos = () => {
 								</span>
 								<span className="interval-tag">{categories[info.category].label}</span>
 								<p>{info.desc}</p>
-								<p className="interval-reference">
-									<strong>Referencia:</strong> {intervalsExamples[semitones].song}
-								</p>
+								<div className="interval-reference">
+									<p>
+										<strong>Referencia:</strong> {intervalExamples[semitones].song}
+									</p>
+									<IntervalStaff
+										noteNames={intervalExamples[semitones].notes}
+										semitones={semitones}
+										direction={intervalExamples[semitones].direction}
+										firstOctave={intervalExamples[semitones].firstOctave}
+										label={`Notas del fragmento de ${intervalExamples[semitones].song}: ${intervalExamples[semitones].notes.join(" - ")}`}
+									/>
+									<p className="interval-notes-caption">
+										Las dos primeras notas {intervalExamples[semitones].by} son{" "}
+										<strong>{intervalExamples[semitones].notes.join(" → ")}</strong>
+										{intervalExamples[semitones].direction < 0 ? " (intervalo descendente)" : ""}: este es el
+										fragmento que suena como referencia.
+									</p>
+									<button
+										type="button"
+										className={`play-button example-play${openClip.semitones === semitones ? " is-playing" : ""}`}
+										onClick={event => toggleClip(event, semitones)}
+										onKeyDown={event => event.stopPropagation()}
+									>
+										<span className="play-icon" aria-hidden="true" />
+										{openClip.semitones === semitones ? "Cerrar fragmento" : "Escuchar fragmento"}
+									</button>
+									{openClip.semitones === semitones && (
+										<div className="clip-player" onClick={event => event.stopPropagation()}>
+											<iframe
+												key={openClip.run}
+												src={getClipUrl(intervalExamples[semitones])}
+												title={`Fragmento de ${intervalExamples[semitones].song}`}
+												allow="autoplay; encrypted-media; picture-in-picture"
+												allowFullScreen
+												loading="lazy"
+											/>
+										</div>
+									)}
+								</div>
 							</div>
 						))}
 					</div>
