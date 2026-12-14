@@ -5,7 +5,7 @@
  * - Para recibir donaciones del exterior, pega aquí tu enlace de Ko-fi o PayPal.me.
  *   Mientras esté vacío, esa opción no se muestra.
  */
-export const INTERNATIONAL_DONATION_URL = "";
+export const INTERNATIONAL_DONATION_URL = "https://ko-fi.com/julianmgonzalez";
 export const INTERNATIONAL_DONATION_LABEL = "Donar desde el exterior";
 
 /** Segundos que pasan en la página principal antes de mostrar el aviso. */

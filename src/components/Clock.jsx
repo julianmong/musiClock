@@ -178,12 +178,12 @@ const Clock = ({ polygon, notesAvailable, intervalSemitones, showHarmonic = true
 				</select>
 			</section>
 			<div className="play-controls">
-				<button type="button" onClick={playMelodic}>
-					▶ Melódico
+				<button type="button" className="play-button" onClick={playMelodic}>
+					<span className="play-icon" aria-hidden="true" />Melódico
 				</button>
 				{showHarmonic && (
-					<button type="button" onClick={playHarmonic}>
-						▶ Armónico
+					<button type="button" className="play-button" onClick={playHarmonic}>
+						<span className="play-icon" aria-hidden="true" />Armónico
 					</button>
 				)}
 			</div>

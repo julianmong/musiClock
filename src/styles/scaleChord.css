@@ -189,12 +189,21 @@
 	outline: 3px solid var(--orange);
 	outline-offset: -3px;
 }
+/* Tríadas / Séptimas: arriba de la página solo en móvil; en escritorio van en el panel del reloj */
 .size-toggle-row {
 	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 0.75rem;
-	margin: 0.5rem 0 1rem;
+	justify-content: center;
+	margin: 0 0 1rem;
+}
+@media (min-width: 960px) {
+	.size-toggle-row {
+		display: none;
+	}
+}
+@media (max-width: 959.98px) {
+	.scale-chord .controls .chord-size-toggle {
+		display: none;
+	}
 }
 
 .scale-chord-card {

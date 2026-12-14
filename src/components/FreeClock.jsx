@@ -107,11 +107,19 @@ const FreeClock = ({ notes, onSelectionChange }) => {
 			</div>
 
 			<div className="free-clock-controls">
-				<button onClick={() => playSelection("arpeggio")} disabled={selected.length === 0}>
-					▶ Melódico
+				<button
+					className="play-button"
+					onClick={() => playSelection("arpeggio")}
+					disabled={selected.length === 0}
+				>
+					<span className="play-icon" aria-hidden="true" />Melódico
 				</button>
-				<button onClick={() => playSelection("chord")} disabled={selected.length < 2}>
-					▶ Armónico
+				<button
+					className="play-button"
+					onClick={() => playSelection("chord")}
+					disabled={selected.length < 2}
+				>
+					<span className="play-icon" aria-hidden="true" />Armónico
 				</button>
 				<button onClick={reset} disabled={selected.length === 0}>
 					↺ Reiniciar

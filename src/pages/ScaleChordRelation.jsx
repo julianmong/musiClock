@@ -76,6 +76,18 @@ const ScaleChordRelation = () => {
 
 			<div className="topic-body">
 				<div className="topic-content">
+					{/* Solo en móvil: arriba del todo (en escritorio este control está en el panel del reloj). */}
+					<div className="size-toggle-row">
+						<div className="chord-size-toggle" role="group" aria-label="Tipo de acorde">
+							<button type="button" aria-pressed={size === 3} onClick={() => setSize(3)}>
+								Tríadas
+							</button>
+							<button type="button" aria-pressed={size === 4} onClick={() => setSize(4)}>
+								Séptimas
+							</button>
+						</div>
+					</div>
+
 					<div className="topic-introduction">
 						<h2>Relación Escala-Acorde</h2>
 						<p>
@@ -94,17 +106,6 @@ const ScaleChordRelation = () => {
 							(I, IV, V), <strong>minúscula</strong> para los de tercera menor (ii, iii, vi), el símbolo <strong>°</strong>
 							para disminuidos y <strong>+</strong> para aumentados.
 						</p>
-					</div>
-
-					<div className="size-toggle-row">
-						<div className="chord-size-toggle" role="group" aria-label="Tipo de acorde">
-							<button type="button" aria-pressed={size === 3} onClick={() => setSize(3)}>
-								Tríadas
-							</button>
-							<button type="button" aria-pressed={size === 4} onClick={() => setSize(4)}>
-								Séptimas
-							</button>
-						</div>
 					</div>
 
 					<div className="structure-grid scale-chord-grid">

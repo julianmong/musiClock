@@ -248,11 +248,11 @@ const ScaleChordClock = ({ scaleKey, degree, size, onSelectDegree }) => {
 				</select>
 			</section>
 			<div className="play-controls">
-				<button type="button" onClick={playMelodic} title={hint}>
-					▶ Melódico
+				<button type="button" className="play-button" onClick={playMelodic} title={hint}>
+					<span className="play-icon" aria-hidden="true" />Melódico
 				</button>
-				<button type="button" onClick={playHarmonic} title={hint}>
-					▶ Armónico
+				<button type="button" className="play-button" onClick={playHarmonic} title={hint}>
+					<span className="play-icon" aria-hidden="true" />Armónico
 				</button>
 			</div>
 			<KeyHint />

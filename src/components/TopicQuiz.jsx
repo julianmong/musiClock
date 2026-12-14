@@ -167,11 +167,11 @@ const TopicQuiz = ({ title, questions }) => {
 			</div>
 
 			<div className="play-controls">
-				<button type="button" onClick={playMelodic} disabled={figureIndices.length < 2}>
-					▶ Melódico
+				<button type="button" className="play-button" onClick={playMelodic} disabled={figureIndices.length < 2}>
+					<span className="play-icon" aria-hidden="true" />Melódico
 				</button>
-				<button type="button" onClick={playHarmonic} disabled={figureIndices.length < 2}>
-					▶ Armónico
+				<button type="button" className="play-button" onClick={playHarmonic} disabled={figureIndices.length < 2}>
+					<span className="play-icon" aria-hidden="true" />Armónico
 				</button>
 			</div>
 
