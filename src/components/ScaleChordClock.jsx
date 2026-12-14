@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useStore } from "../store";
 import { scales } from "../constants/constants";
 import { getPointPosition, getPointCoords, buildPolygonFromIndices, ROOT_OFFSET_DEGREES } from "../utils/geometryFunctions";
@@ -56,6 +56,24 @@ const ScaleChordClock = ({ scaleKey, degree, size, onSelectDegree, onSelectScale
 	const setBaseAccidental = useStore(store => store.setBaseAccidental);
 	const [octave, setOctave] = useState(3);
 	const { isGlowing, press, release, flash, flashChord, flashSequence, flashChordSequence } = useNoteGlow();
+	// Grado que está sonando en armónico: solo su insignia brilla y su numeral aparece en el centro.
+	const [playingDegree, setPlayingDegree] = useState(null);
+	const degreeTimers = useRef([]);
+	const clearDegreeTimers = () => {
+		degreeTimers.current.forEach(clearTimeout);
+		degreeTimers.current = [];
+		setPlayingDegree(null);
+	};
+	const showDegrees = degrees => {
+		clearDegreeTimers();
+		degrees.forEach((item, step) => {
+			degreeTimers.current.push(setTimeout(() => setPlayingDegree(item), step * CHORD_STEP_MS));
+		});
+		degreeTimers.current.push(setTimeout(() => setPlayingDegree(null), degrees.length * CHORD_STEP_MS));
+	};
+
+	// Si cambia la figura o el tipo de acorde, se corta lo que se estaba mostrando.
+	useEffect(() => clearDegreeTimers, [scaleKey, size, degree]);
 
 	const scaleIndices = scales[scaleKey];
 	const chords = getScaleDegrees(scaleKey, size);
@@ -96,7 +114,10 @@ const ScaleChordClock = ({ scaleKey, degree, size, onSelectDegree, onSelectScale
 	useOctaveKeys(setOctave, OCTAVE_OPTIONS[0], OCTAVE_OPTIONS[OCTAVE_OPTIONS.length - 1]);
 
 	// Al salir de la página no debe quedar nada sonando.
-	useEffect(() => stopAll, []);
+	useEffect(() => () => {
+		stopAll();
+		degreeTimers.current.forEach(clearTimeout);
+	}, []);
 
 	const chordPitches = chord => getAscendingPitches(baseNotes, chord.indices, octave);
 	const sortedScale = [...scaleIndices].sort((a, b) => a - b);
@@ -111,9 +132,15 @@ const ScaleChordClock = ({ scaleKey, degree, size, onSelectDegree, onSelectScale
 	};
 	const playHarmonic = () => {
 		if (singleChord) {
-			if (playChord(chordPitches(singleChord))) flashChord(singleChord.indices);
+			if (playChord(chordPitches(singleChord))) {
+				flashChord(singleChord.indices);
+				showDegrees([singleChord.degree]);
+			}
 		} else if (degree === "all") {
-			if (playChordSequence(chords.map(chordPitches))) flashChordSequence(chords.map(chord => chord.indices), CHORD_STEP_MS);
+			if (playChordSequence(chords.map(chordPitches))) {
+				flashChordSequence(chords.map(chord => chord.indices), CHORD_STEP_MS);
+				showDegrees(chords.map(chord => chord.degree));
+			}
 		}
 	};
 	// Armónico solo tiene sentido cuando hay un acorde (un grado o todos los grados).
@@ -174,6 +201,9 @@ const ScaleChordClock = ({ scaleKey, degree, size, onSelectDegree, onSelectScale
 						const { top, left } = getPointPosition(index, TOTAL_NOTES, ROOT_OFFSET_DEGREES);
 						const chordHere = singleChord && singleChord.indices.includes(index) ? singleChord : null;
 						const badgeChord = visibleChords.find(chord => chord.rootIndex === index);
+						const badgeActive =
+							!!badgeChord &&
+							(playingDegree === badgeChord.degree || (!!singleChord && isGlowing(index) && playingDegree === null));
 						const classNames = ["note-point"];
 						if (index === 0) classNames.push("is-root");
 						if (disabled && index !== 0) classNames.push("is-disabled");
@@ -196,7 +226,7 @@ const ScaleChordClock = ({ scaleKey, degree, size, onSelectDegree, onSelectScale
 								{note}
 								{badgeChord && (
 									<span
-										className="degree-badge"
+										className={`degree-badge${badgeActive ? " is-active" : ""}`}
 										style={{
 										...outwardOf(index),
 										background: DEGREE_COLORS[badgeChord.degree],
@@ -209,6 +239,16 @@ const ScaleChordClock = ({ scaleKey, degree, size, onSelectDegree, onSelectScale
 							</button>
 						);
 					})}
+					{playingDegree !== null && chords[playingDegree] && (
+						<span
+							key={playingDegree}
+							className="degree-center"
+							aria-hidden="true"
+							style={{ "--degree-color": DEGREE_COLORS[playingDegree], "--step-ms": `${CHORD_STEP_MS}ms` }}
+						>
+							{chords[playingDegree].numeral}
+						</span>
+					)}
 					<KeyCaps
 						isPressed={isGlowing}
 						isMuted={index => index !== 0 && isNoteDisabled(index)}

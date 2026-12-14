@@ -40,7 +40,7 @@
 		0 0 18px 10px var(--note-color, var(--mustard)),
 		0 0 34px 16px color-mix(in srgb, var(--note-color, var(--mustard)) 55%, transparent);
 }
-.note-point.is-glowing .degree-badge {
+.degree-badge.is-active {
 	box-shadow: 0 0 0 2px var(--paper-light), 0 0 16px 8px var(--badge-color, var(--mustard));
 }
 
@@ -369,4 +369,33 @@
 		--clock-size: clamp(200px, 27vw, 250px);
 		margin-inline: calc(var(--clock-size) * 0.32);
 	}
+}
+
+/* Numeral del grado que suena, en el centro del reloj: aparece y se difumina en cada acorde */
+.degree-center {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	z-index: 3;
+	pointer-events: none;
+	font-family: var(--font-display, inherit);
+	font-weight: 800;
+	font-size: calc(var(--clock-size) * 0.26);
+	line-height: 1;
+	color: var(--degree-color);
+	-webkit-text-stroke: 2px var(--ink);
+	paint-order: stroke fill;
+	text-shadow: 0 0 18px var(--degree-color);
+	opacity: 0;
+	animation: degree-center-fade var(--step-ms, 950ms) ease-in-out both;
+}
+@keyframes degree-center-fade {
+	0% { opacity: 0; filter: blur(8px); }
+	18% { opacity: 0.95; filter: blur(0); }
+	62% { opacity: 0.95; filter: blur(0); }
+	100% { opacity: 0; filter: blur(8px); }
+}
+@media (prefers-reduced-motion: reduce) {
+	.degree-center { animation: none; opacity: 0.9; }
 }
