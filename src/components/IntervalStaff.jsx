@@ -8,7 +8,7 @@ const yOf = step => LINE_BOTTOM_Y - (step - BOTTOM_STEP) * HALF_SPACE;
 
 // Clave de sol dibujada con trazos (no depende de ninguna fuente tipográfica).
 const CLEF_PATH =
-	"M16 66 C16 71 9 72 9 67.5 C9 64.5 13 64 14 67 C15.5 50 18.5 32 19 20 C19.5 11 15 9 13.5 14 C12 19 18 29 22 38 C26 47 25 56 17.5 56 C10 56 8 47 13 43 C18 39 24 43 22 48.5 C20.5 52 15.5 51 16 47";
+	"M12.6 66.6 C10.2 65.2 8 66.6 8.2 68.8 C8.4 71.4 12.8 71.4 14.4 68.2 C15.4 66 15.6 62 15.6 58 C16.4 52 19 38 20 24 C20.8 13 17.5 9 14.8 11.5 C12 14.5 16 27 22 37 C27.5 46 25 56.5 17 56.5 C10 56.5 8 47.5 13 43.5 C18 39.5 24 43 22 48.5 C20.5 52 16 51.5 16.2 47.5";
 
 const ledgerSteps = step => {
 	const steps = [];

@@ -6,6 +6,7 @@ import { scaleNames } from "../constants/constants";
 import {
 	HARMONIC_SCALES,
 	DEGREE_DESCRIPTIONS,
+	DEGREE_MODES,
 	getScaleDegrees,
 	getChordNotesLabel,
 	getChordSymbol,
@@ -98,7 +99,10 @@ const ScaleChordRelation = () => {
 														onClick={() => selectFromCard(scale.key, chord.degree)}
 													>
 														<span className="degree-numeral">{chord.numeral}</span>
-														<span className="degree-quality">{chord.qualityName}</span>
+														<span className="degree-quality">
+															{chord.qualityName}
+															<span className="degree-mode"> - {DEGREE_MODES[scale.key][chord.degree]}</span>
+														</span>
 														<dl className="degree-fields">
 															<div>
 																<dt>Acorde</dt>

@@ -4,6 +4,8 @@ import { Home, RoadMap, Intervals, Scales, Chords, FreeExploration, ScaleChordRe
 import Navbar from "./components/Navbar";
 import { Footer } from "./components/Footer";
 import SupportBanner from "./components/SupportBanner";
+import NotationCard from "./components/NotationCard";
+import "./styles/wide.css";
 const App = () => {
 	return (
 		<Router>
@@ -17,11 +19,12 @@ const App = () => {
 						<Route path="/learn/escalas" element={<Scales />}></Route>
 						<Route path="/learn/acordes" element={<Chords />}></Route>
 						<Route path="/learn/escala-acorde" element={<ScaleChordRelation />}></Route>
-					<Route path="/learn/exploracion" element={<FreeExploration />}></Route>
+						<Route path="/learn/exploracion" element={<FreeExploration />}></Route>
 						<Route path="/apoyar" element={<Support />}></Route>
 					</Routes>
-				<Footer />
 				</div>
+				<Footer />
+				<NotationCard />
 				<SupportBanner />
 			</div>
 		</Router>

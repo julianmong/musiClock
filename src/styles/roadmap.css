@@ -17,12 +17,3 @@
 	border-radius: 10px;
 	box-shadow: var(--shadow-hard);
 }
-.conventions {
-	font-size: 0.95rem;
-	padding: 1rem 1.25rem;
-	border-left: 6px solid var(--teal);
-	background: rgba(251, 243, 221, 0.7);
-}
-.conventions p {
-	margin-bottom: 4px;
-}

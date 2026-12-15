@@ -11,7 +11,7 @@ import "../styles/dial.css";
 import "../styles/quiz.css";
 
 const TOTAL_NOTES = 12;
-const QUIZ_OCTAVE = 3;
+const QUIZ_OCTAVE = 4;
 const REFERENCE_SCALE = makeChromaticScale("C", "#/b"); // C, C#/Db, D, ...
 
 /** Clase de altura (0 = C ... 11 = B) de un nombre como "C#/Db", "C#" o "Db". */
@@ -51,9 +51,13 @@ function sameIndices(a, b) {
  * Sonido: solo suena al pulsar ▶ Melódico / ▶ Armónico o al tocar una
  * nota que ya está seleccionada (que además la quita de la figura).
  *
- * `questions`: [{ prompt, answerIndices: number[], explanation? }]
+ * `questions`: [{ prompt, answerIndices: number[], answerOctave?: boolean, explanation? }]
+ *
+ * Con `octaveButton` aparece el botón "+8va", que sube la raíz una octava. Sirve para preguntar la
+ * octava justa, que en el reloj cae en el mismo punto que la raíz: la pregunta lleva
+ * `answerOctave: true` y se acierta pulsando "+8va". En las demás preguntas no debe estar pulsado.
  */
-const TopicQuiz = ({ title, questions }) => {
+const TopicQuiz = ({ title, questions, octaveButton = false }) => {
 	const { isGlowing, flash, flashChord, flashSequence } = useNoteGlow();
 	const toolNotes = useStore(store => store.baseNotes);
 	const baseAccidental = useStore(store => store.baseAccidental);
@@ -63,6 +67,7 @@ const TopicQuiz = ({ title, questions }) => {
 	const [order, setOrder] = useState(() => shuffle(questions.map((_, index) => index)));
 	const [step, setStep] = useState(0);
 	const [selected, setSelected] = useState([0]);
+	const [octaveUp, setOctaveUp] = useState(false);
 	const [feedback, setFeedback] = useState(null);
 	const [score, setScore] = useState(0);
 
@@ -78,13 +83,23 @@ const TopicQuiz = ({ title, questions }) => {
 	useEffect(() => stopAll, []);
 
 	const figureIndices = feedback ? currentQuestion.answerIndices : selected;
+	// Con "+8va" la raíz se repite una octava más arriba, al final de la figura.
+	const showsOctave = feedback ? !!currentQuestion.answerOctave : octaveUp;
+	const canPlay = figureIndices.length >= 2 || showsOctave;
 
-	const pitchesToPlay = () => getPitches(baseNotes, figureIndices, QUIZ_OCTAVE);
+	const pitchesToPlay = () => {
+		const pitches = getPitches(baseNotes, figureIndices, QUIZ_OCTAVE);
+		return showsOctave ? [...pitches, getPitch(baseNotes, 0, QUIZ_OCTAVE + 1)] : pitches;
+	};
+	const glowOrder = () => {
+		const ordered = [...figureIndices].sort((a, b) => a - b);
+		return showsOctave ? [...ordered, 0] : ordered;
+	};
 	const playMelodic = () => {
-		if (playSequence(pitchesToPlay())) flashSequence([...figureIndices].sort((a, b) => a - b));
+		if (playSequence(pitchesToPlay())) flashSequence(glowOrder());
 	};
 	const playHarmonic = () => {
-		if (playChord(pitchesToPlay())) flashChord(figureIndices);
+		if (playChord(pitchesToPlay())) flashChord(glowOrder());
 	};
 
 	const togglePoint = index => {
@@ -97,7 +112,7 @@ const TopicQuiz = ({ title, questions }) => {
 	};
 
 	const checkAnswer = () => {
-		const isCorrect = sameIndices(selected, currentQuestion.answerIndices);
+		const isCorrect = sameIndices(selected, currentQuestion.answerIndices) && octaveUp === !!currentQuestion.answerOctave;
 		setFeedback(isCorrect ? "correct" : "incorrect");
 		if (isCorrect) setScore(previous => previous + 1);
 	};
@@ -112,6 +127,7 @@ const TopicQuiz = ({ title, questions }) => {
 			setStep(previous => previous + 1);
 		}
 		setSelected([0]);
+		setOctaveUp(false);
 		setFeedback(null);
 		stopAll();
 		setRootPc(previous => pickRandomRoot([toolRootPc, previous]));
@@ -147,6 +163,7 @@ const TopicQuiz = ({ title, questions }) => {
 					const isPartOfAnswer = feedback && currentQuestion.answerIndices.includes(index);
 					const classNames = ["quiz-note-point"];
 					if (index === 0) classNames.push("root");
+					if (index === 0 && showsOctave) classNames.push("has-octave");
 					if (isSelected) classNames.push("selected");
 					if (feedback === "incorrect" && isSelected && !currentQuestion.answerIndices.includes(index)) {
 						classNames.push("wrong");
@@ -166,17 +183,29 @@ const TopicQuiz = ({ title, questions }) => {
 				})}
 			</div>
 
+			{octaveButton && (
+				<button
+					type="button"
+					className={`quiz-octave-button${octaveUp ? " is-on" : ""}`}
+					onClick={() => setOctaveUp(previous => !previous)}
+					aria-pressed={octaveUp}
+					disabled={!!feedback}
+				>
+					+8va
+				</button>
+			)}
+
 			<div className="play-controls">
-				<button type="button" className="play-button" onClick={playMelodic} disabled={figureIndices.length < 2}>
+				<button type="button" className="play-button" onClick={playMelodic} disabled={!canPlay}>
 					<span className="play-icon" aria-hidden="true" />Melódico
 				</button>
-				<button type="button" className="play-button" onClick={playHarmonic} disabled={figureIndices.length < 2}>
+				<button type="button" className="play-button" onClick={playHarmonic} disabled={!canPlay}>
 					<span className="play-icon" aria-hidden="true" />Armónico
 				</button>
 			</div>
 
 			{!feedback && (
-				<button className="quiz-check-button" onClick={checkAnswer} disabled={selected.length < 2}>
+				<button className="quiz-check-button" onClick={checkAnswer} disabled={selected.length < 2 && !octaveUp}>
 					Comprobar
 				</button>
 			)}
@@ -186,6 +215,7 @@ const TopicQuiz = ({ title, questions }) => {
 					<p className="quiz-feedback-title">{feedback === "correct" ? "¡Correcto! 🎉" : "No es correcto."}</p>
 					<p className="quiz-explanation">
 							Notas de la respuesta: {currentQuestion.answerIndices.map(index => baseNotes[index]).join(" · ")}
+							{currentQuestion.answerOctave ? ` · ${baseNotes[0]} (una octava arriba)` : ""}
 						</p>
 						{currentQuestion.explanation && <p className="quiz-explanation">{currentQuestion.explanation}</p>}
 					<button className="quiz-next-button" onClick={nextQuestion}>

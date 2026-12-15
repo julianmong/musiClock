@@ -11,10 +11,6 @@ const RoadMap = () => {
 				</p>
 			</div>
 			<Topics />
-			<div className="conventions">
-				<p>Debes tener en cuenta el cifrado americano para utilizar la herramienta del reloj cromático.</p>
-				<p>A = LA, B = SI, C = DO, D = RE, E = MI, F = FA, G = SOL</p>
-			</div>
 		</section>
 	);
 };

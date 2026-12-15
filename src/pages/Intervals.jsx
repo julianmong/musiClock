@@ -16,16 +16,16 @@ const categories = {
 	perfect: {
 		label: "Consonancia perfecta",
 		description:
-			"Son los intervalos más estables: suenan firmes y casi sin tensión, porque sus notas comparten muchos armónicos.",
+			"Unísono, cuarta, quinta y octava justas. Sus razones de frecuencia son las más simples, por lo que se clasifican como los intervalos más estables.",
 	},
 	imperfect: {
 		label: "Consonancia imperfecta",
 		description:
-			"Suenan agradables pero con más color y movimiento. Son los que definen si un acorde es mayor o menor.",
+			"Terceras y sextas. Sus razones de frecuencia son más complejas; las terceras determinan el modo mayor o menor de un acorde.",
 	},
 	dissonance: {
 		label: "Disonancia",
-		description: "Generan tensión y «piden» resolver hacia un intervalo más estable. Comparten pocos armónicos.",
+		description: "Segundas, séptimas y tritono. Presentan mayor inestabilidad y, en el contexto tonal, tienden a resolver hacia un intervalo consonante.",
 	},
 };
 
@@ -33,65 +33,73 @@ const categories = {
 const intervalInfo = [
 	{
 		category: "perfect",
-		desc: "Dos notas idénticas: no hay distancia entre ellas. Es el punto de referencia desde el que se miden todos los demás intervalos.",
+		desc: "Dos notas de igual altura (0 semitonos). Es el punto de referencia a partir del cual se miden los demás intervalos.",
 	},
 	{
 		category: "dissonance",
-		desc: "El intervalo más pequeño de la música occidental: notas contiguas en el reloj. Suena tenso y muy cercano, ideal para crear suspenso.",
+		desc: "Un semitono. La menor distancia entre dos notas en el sistema temperado occidental. Corresponde a dos notas contiguas en el reloj.",
 	},
 	{
 		category: "dissonance",
-		desc: "Dos semitonos, es decir, un tono entero. Suena abierto y con movimiento natural, como los primeros pasos de una escala mayor.",
+		desc: "Dos semitonos (un tono entero). Separa la mayoría de los grados consecutivos de la escala mayor, salvo entre el iii-IV y el vii-VIII.",
 	},
 	{
 		category: "imperfect",
-		desc: "Define el color menor: suena oscuro y melancólico. Es la base de los acordes menores.",
+		desc: "Tres semitonos. Es el intervalo base que da cualidad a los acordes menores. (Su inversión es la sexta mayor, 9 semitonos.)",
 	},
 	{
 		category: "imperfect",
-		desc: "Define el color mayor: suena luminoso y estable. Es la base de los acordes mayores.",
+		desc: "Cuatro semitonos. Es el intervalo base que da cualidad a los acordes mayores. (Su inversión es la sexta menor, 8 semitonos.)",
 	},
 	{
 		category: "perfect",
-		desc: "Suena estable y de «apertura», como el inicio de una marcha. Junto a la quinta justa completa la octava (5 + 7 = 12 semitonos).",
+		desc: "Cinco semitonos. Es la inversión de la quinta justa (5 + 7 = 12 semitonos).",
 	},
 	{
 		category: "dissonance",
-		desc: "Divide la octava exactamente por la mitad: queda en el punto opuesto del reloj. Es el intervalo más inestable y pide resolver.",
+		desc: "Seis semitonos. Divide la octava en dos partes iguales, por lo que sus notas son opuestas en el reloj. Es su propia inversión (6 + 6 = 12).",
 	},
 	{
 		category: "perfect",
-		desc: "El intervalo más estable después de la octava. Suena firme y sin tensión, y es el pilar de casi todos los acordes.",
+		desc: "Siete semitonos. Conforma, junto a la tercera, la estructura de la tríada.",
 	},
 	{
 		category: "imperfect",
-		desc: "Suena nostálgico y dramático. Es la inversión de la tercera mayor (4 + 8 = 12 semitonos).",
+		desc: "Ocho semitonos. Es la inversión de la tercera mayor (4 + 8 = 12 semitonos).",
 	},
 	{
 		category: "imperfect",
-		desc: "Suena dulce y brillante. Es la inversión de la tercera menor (3 + 9 = 12 semitonos).",
+		desc: "Nueve semitonos. Es la inversión de la tercera menor (3 + 9 = 12 semitonos).",
 	},
 	{
 		category: "dissonance",
-		desc: "Suena inconcluso y con aire de blues. Es el intervalo característico de los acordes dominantes.",
+		desc: "Diez semitonos. Es la séptima de los acordes de séptima de dominante y de los acordes menores con séptima. Invierte la segunda mayor.",
 	},
 	{
 		category: "dissonance",
-		desc: "Está a solo un semitono de la octava, de ahí su tensión aguda y expectante. Es el color de los acordes maj7.",
+		desc: "Once semitonos. Dista un semitono de la octava y es la inversión de la segunda menor. Corresponde a la séptima de los acordes maj7.",
 	},
 	{
 		category: "perfect",
-		desc: "La misma nota con el doble de frecuencia: suena igual pero más aguda. Cierra el círculo del reloj y completa el recorrido.",
+		desc: "Doce semitonos. Ambas notas tienen el mismo nombre y se ubican en el mismo punto del reloj. Sin embargo sus frecuencias difieren en un factor de 2: la nota más alta vibra al doble de la frecuencia de la raíz.",
 	},
 ];
 
 const intervalQuizQuestions = Array.from({ length: 11 }, (_, i) => {
 	const semitones = i + 1;
 	return {
-		prompt: `Toca la nota que forma un intervalo de "${intervalsNames[semitones]}" con la raíz (la nota amarilla).`,
+		prompt: `Toca la nota que forma un intervalo de "${intervalsNames[semitones]}" con la raíz (la nota naranja).`,
 		answerIndices: [0, semitones],
 		explanation: `La distancia entre ambas notas es de ${semitones} semitono${semitones === 1 ? "" : "s"}.`,
 	};
+});
+
+// La octava justa cae en el mismo punto del reloj que la raíz: se responde con el botón "+8va".
+intervalQuizQuestions.push({
+	prompt: `Forma una "${intervalsNames[12]}" con la raíz (la nota naranja): pulsa "+8va" para subirla una octava.`,
+	answerIndices: [0],
+	answerOctave: true,
+	explanation: "La octava es la misma nota con el doble de frecuencia: son 12 semitonos y por eso cae en el mismo punto del reloj.",
 });
 
 function formatSemitones(semitones) {
@@ -133,16 +141,15 @@ const Intervalos = () => {
 	return (
 		<section className="topic-page intervals">
 			<ClockWrapper openSignal={openSignal}>
-				<Clock intervalSemitones={intervalSelection}>
-					<div className="controls">
-						<select name="intervals" id="intervals" onChange={handleIntervalSelection} value={intervalSelection}>
+				<Clock intervalSemitones={intervalSelection}
+					selector={<select aria-label="Intervalo" name="intervals" id="intervals" onChange={handleIntervalSelection} value={intervalSelection}>
 							{intervalsNames.map((interval, index) => (
 								<option key={interval} value={index}>
 									{interval}
 								</option>
 							))}
-						</select>
-					</div>
+						</select>}
+				>
 					<div className="result-container">
 						<h3>
 							{getNotesLabel(intervalSelection)}{" "}
@@ -167,7 +174,7 @@ const Intervalos = () => {
 							octava (12 semitonos).
 						</p>
 						<p>
-							La nota amarilla es el punto de partida. Elige un intervalo en el selector del reloj y verás la
+							La nota naranja es el punto de partida. Elige un intervalo en el selector del reloj y verás la
 							curva que une ambas notas.
 						</p>
 					</div>
@@ -250,7 +257,7 @@ const Intervalos = () => {
 					</div>
 				</section>
 
-				<TopicQuiz title="Intervalos" questions={intervalQuizQuestions} />
+				<TopicQuiz title="Intervalos" questions={intervalQuizQuestions} octaveButton />
 			</div>
 		</section>
 	);

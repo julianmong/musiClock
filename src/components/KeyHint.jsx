@@ -2,7 +2,7 @@ import { PIANO_KEYS } from "../hooks/useKeyboardPiano";
 
 /**
  * Pista de que el reloj se toca con el teclado: un pequeño icono de dos manos sobre un
- * teclado junto a una viñeta con las teclas (a w s e d f t g y h u j) y, debajo, cómo cambiar
+ * teclado de computador junto a una viñeta con las teclas (a w s e d f t g y h u j) y, debajo, cómo cambiar
  * de octava ("-" más grave, "+" más aguda).
  * No se muestra en pantallas táctiles (ver dial.css).
  */
@@ -12,14 +12,18 @@ const KeyHint = () => {
 		<div className="key-hint" role="note" aria-label={`También puedes tocar con el teclado: ${keys}. La tecla menos baja una octava y la tecla más sube una octava.`}>
 			<div className="key-hint-row">
 			<svg className="key-hint-icon" viewBox="0 0 140 64" aria-hidden="true" focusable="false">
-				{/* teclado */}
-				<rect x="6" y="42" width="128" height="19" rx="3" className="kh-board" />
-				{[22, 38, 54, 70, 86, 102, 118].map(x => (
-					<line key={x} x1={x} y1="42" x2={x} y2="61" className="kh-line" />
-				))}
-				{[16, 32, 64, 80, 96].map(x => (
-					<rect key={x} x={x} y="42" width="12" height="11" rx="1.5" className="kh-black" />
-				))}
+				{/* teclado de computador: base, tres filas de teclas y barra espaciadora */}
+				<rect x="4" y="30" width="132" height="32" rx="4" className="kh-board" />
+				{[
+					{ y: 33, x: 9, count: 12 },
+					{ y: 41, x: 12, count: 11 },
+					{ y: 49, x: 16, count: 10 },
+				].map(row =>
+					Array.from({ length: row.count }, (_, i) => (
+						<rect key={`${row.y}-${i}`} x={row.x + i * 10.2} y={row.y} width="8" height="6.5" rx="1.4" className="kh-key" />
+					))
+				)}
+				<rect x="38" y="57" width="64" height="4" rx="1.6" className="kh-key" />
 				{/* mano izquierda */}
 				<g className="kh-hand">
 					<rect x="14" y="8" width="44" height="17" rx="8" />

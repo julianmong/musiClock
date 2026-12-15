@@ -32,16 +32,22 @@ const FreeExploration = () => {
 				<FreeClock notes={baseNotes}>
 
 					<section className="controls">
-						<select name="musicNotes" id="music-notes" onChange={handleRootNote} value={baseNotes[0]}>
-							{baseNotes.map(note => (
-								<option key={note}>{note}</option>
-							))}
-						</select>
-						<select name="accidentals" id="accidentals" onChange={handleAccidental} value={baseAccidental}>
-							<option value="#/b">Enarmónicos (#/b)</option>
-							<option value="#">Sostenidos (#)</option>
-							<option value="b">Bemoles (b)</option>
-						</select>
+						<label className="control-field">
+							<span className="control-label">Raíz</span>
+							<select name="musicNotes" id="music-notes" onChange={handleRootNote} value={baseNotes[0]}>
+								{baseNotes.map(note => (
+									<option key={note}>{note}</option>
+								))}
+							</select>
+						</label>
+						<label className="control-field">
+							<span className="control-label">Alteración</span>
+							<select name="accidentals" id="accidentals" onChange={handleAccidental} value={baseAccidental}>
+								<option value="#/b">Enarmónicos (#/b)</option>
+								<option value="#">Sostenidos (#)</option>
+								<option value="b">Bemoles (b)</option>
+							</select>
+						</label>
 					</section>
 				</FreeClock>
 			</ClockWrapper>

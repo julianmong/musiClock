@@ -154,3 +154,38 @@ export const DEGREE_DESCRIPTIONS = {
 		"Sensible disminuida. Con séptima es el acorde disminuido simétrico (dim7), que tensa y resuelve hacia el I.",
 	],
 };
+
+/**
+ * Modo que corresponde a cada grado de cada escala (el mismo orden que los acordes: grado I a VII).
+ * Es el modo que se obtiene al tocar la escala empezando en ese grado.
+ */
+export const DEGREE_MODES = {
+	major: ["Jónico", "Dórico", "Frigio", "Lidio", "Mixolidio", "Eólico", "Locrio"],
+	armonicMinor: [
+		"Eólico ♮7",
+		"Locrio ♮6",
+		"Jónico ♯5",
+		"Dórico ♯4",
+		"Mixolidio ♭2 ♭6",
+		"Lidio ♯2",
+		"Locrio ♭4 ♭♭7",
+	],
+	melodicMinor: [
+		"Dórico ♮7",
+		"Dórico ♭2",
+		"Lidio ♯5",
+		"Mixolidio ♯4",
+		"Mixolidio ♭6",
+		"Locrio ♮2",
+		"Locrio ♭4",
+	],
+	armonicMajor: [
+		"Jónico ♭6",
+		"Locrio ♮2 ♮6",
+		"Frigio b4",
+		"Dórico #4 ♮7",
+		"Mixolidio ♭2",
+		"Lidio #2 #5",
+		"Locrio ♭♭7",
+	],
+};

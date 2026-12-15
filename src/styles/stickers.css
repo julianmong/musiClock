@@ -1,0 +1,122 @@
+/* ===== Cinta superior del reloj: ícono de Chromaclock + selector de intervalo/escala/acorde ===== */
+.clock-stage {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	flex-shrink: 0;
+	max-width: 100%;
+}
+
+.clock-sticker {
+	position: relative;
+	z-index: 6;
+	background-color: var(--paper-light);
+	border: 2.5px solid var(--ink);
+	box-shadow: 2px 3px 0 rgba(27, 26, 31, 0.3);
+	/* brillo en una esquina, como el plástico de un sticker */
+	background-image: linear-gradient(115deg, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0) 38%);
+}
+
+.brand-sticker {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	max-width: 100%;
+	box-sizing: border-box;
+	padding: 0.2rem 0.4rem 0.2rem 0.3rem;
+	border-radius: 999px;
+	transform: rotate(-1.5deg);
+	margin-bottom: 0.3rem;
+}
+.brand-sticker img {
+	flex: none;
+	width: 38px;
+	height: 38px;
+	display: block;
+}
+.brand-selector {
+	min-width: 0;
+	display: flex;
+}
+
+/* El selector se ve como parte de la cinta: texto en mayúsculas con una flecha */
+.brand-selector select {
+	all: unset;
+	box-sizing: border-box;
+	min-width: 0;
+	max-width: 100%;
+	padding: 0.35rem 1.6rem 0.35rem 0.4rem;
+	font-family: var(--font-display);
+	font-size: 0.85rem;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--ink);
+	cursor: pointer;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	overflow: hidden;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%231b1a1f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+	background-repeat: no-repeat;
+	background-position: right 0.5rem center;
+	background-size: 0.7rem;
+}
+.brand-selector select:hover {
+	color: var(--red);
+}
+.brand-selector select:focus-visible {
+	outline: 3px solid var(--orange);
+	outline-offset: 2px;
+	border-radius: 999px;
+}
+.brand-selector select option {
+	font-family: var(--font-body);
+	text-transform: none;
+	letter-spacing: 0;
+	font-weight: 400;
+}
+
+/* Móvil y tablet pequeña: el cajón de la herramienta se desplaza, así que la cinta queda dentro,
+   pegada a las notas del borde del reloj */
+@media (max-width: 959.98px) and ((hover: none), (pointer: coarse)) {
+	.tool-panel .clock-stage .clock,
+	.tool-panel .clock-stage .free-clock {
+		margin-block: 1.15rem;
+	}
+	.brand-sticker {
+		margin-bottom: 0;
+	}
+}
+
+/* ===== Modo cinta: escritorio (>= 960px), sobre el borde superior del rectángulo del panel ===== */
+@media (min-width: 960px) {
+	/* el panel deja de recortar para que la cinta y el botón del cifrado salgan por el borde */
+	.App .tool-panel {
+		overflow: visible;
+		padding-top: 1.9rem;
+	}
+	.tool-panel .brand-sticker {
+		position: absolute;
+		top: 0;
+		left: 3.7rem;
+		margin: 0;
+		/* deja libre la esquina izquierda, donde va el botón del cifrado americano */
+		max-width: calc(100% - 4.7rem);
+		transform: translateY(-52%) rotate(-1.5deg);
+	}
+}
+
+/* Ventanas muy bajas: el panel vuelve a desplazarse y la cinta se oculta (se recortaría) */
+@media (min-width: 960px) and (max-height: 560px) {
+	.App .tool-panel {
+		overflow-y: auto;
+	}
+	.tool-panel .brand-sticker {
+		display: none;
+	}
+}
+
+/* La esquina del rectángulo del inicio necesita ser su punto de referencia */
+.Home section.clock-container {
+	position: relative;
+}

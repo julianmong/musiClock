@@ -4,6 +4,7 @@ import "../styles/clock.css";
 import { playNote, playChord, playSequence, getPitch, getPitches, stopAll } from "../utils/audioEngine";
 import { getPointPosition, getPointCoords, ROOT_OFFSET_DEGREES } from "../utils/geometryFunctions";
 import FlowLayer from "./FlowLayer";
+import ClockStickers from "./ClockStickers";
 import PetalFigure from "./PetalFigure";
 import { useOctaveKeys } from "../hooks/useKeyboardPiano";
 import { useSustainedPiano } from "../hooks/useSustainedPiano";
@@ -26,12 +27,12 @@ const TOTAL_NOTES = 12;
  * - Si no, se usa el modo clásico de `polygon` (clip-path), para escalas
  *   y acordes de 3+ notas.
  */
-const Clock = ({ polygon, notesAvailable, intervalSemitones, showHarmonic = true, children }) => {
+const Clock = ({ polygon, notesAvailable, intervalSemitones, showHarmonic = true, stickers = true, selector, children }) => {
 	const baseNotes = useStore(store => store.baseNotes);
 	const baseAccidental = useStore(store => store.baseAccidental);
 	const setBaseNotes = useStore(store => store.setBaseNotes);
 	const setBaseAccidental = useStore(store => store.setBaseAccidental);
-	const [octave, setOctave] = useState(3);
+	const [octave, setOctave] = useState(4);
 	const { isGlowing, flash, press, release, flashChord, flashSequence } = useNoteGlow();
 	const isIntervalMode = intervalSemitones !== undefined && intervalSemitones !== null;
 
@@ -39,12 +40,12 @@ const Clock = ({ polygon, notesAvailable, intervalSemitones, showHarmonic = true
 	const flowPoints =
 		!isIntervalMode && polygon && notesAvailable
 			? baseNotes
-					.map((note, index) => (notesAvailable.includes(note) ? index : -1))
-					.filter(index => index >= 0)
-					.map(index => {
-						const { x, y } = getPointCoords(index, TOTAL_NOTES, ROOT_OFFSET_DEGREES);
-						return [x, y];
-					})
+				.map((note, index) => (notesAvailable.includes(note) ? index : -1))
+				.filter(index => index >= 0)
+				.map(index => {
+					const { x, y } = getPointCoords(index, TOTAL_NOTES, ROOT_OFFSET_DEGREES);
+					return [x, y];
+				})
 			: [];
 
 	const handleAccidental = e => {
@@ -125,6 +126,7 @@ const Clock = ({ polygon, notesAvailable, intervalSemitones, showHarmonic = true
 	return (
 		<section className="clock-container">
 			<div className="clock-layout">
+				<ClockStickers mode={stickers} selector={selector}>
 				<div className="clock has-key-caps">
 					{isIntervalMode ? (
 						renderIntervalFigure()
@@ -159,19 +161,26 @@ const Clock = ({ polygon, notesAvailable, intervalSemitones, showHarmonic = true
 						noteColor={index => getNoteColor(baseNotes[index])}
 					/>
 				</div>
+				</ClockStickers>
 
 				<div className="clock-side">
 					<section className="controls">
-						<select name="musicNotes" id="music-notes" onChange={handleRootNote} value={baseNotes[0]}>
-							{baseNotes.map(note => (
-								<option key={note}>{note}</option>
-							))}
-						</select>
-						<select name="accidentals" id="accidentals" onChange={handleAccidental} value={baseAccidental}>
-							<option value="#/b">Enarmónicos (#/b)</option>
-							<option value="#">Sostenidos (#)</option>
-							<option value="b">Bemoles (b)</option>
-						</select>
+						<label className="control-field">
+							<span className="control-label">Raíz</span>
+							<select name="musicNotes" id="music-notes" onChange={handleRootNote} value={baseNotes[0]}>
+								{baseNotes.map(note => (
+									<option key={note}>{note}</option>
+								))}
+							</select>
+						</label>
+						<label className="control-field">
+							<span className="control-label">Alteración</span>
+							<select name="accidentals" id="accidentals" onChange={handleAccidental} value={baseAccidental}>
+								<option value="#/b">Enarmónicos (#/b)</option>
+								<option value="#">Sostenidos (#)</option>
+								<option value="b">Bemoles (b)</option>
+							</select>
+						</label>
 						<select name="octave" id="octave" onChange={handleOctave} value={octave}>
 							{OCTAVE_OPTIONS.map(opt => (
 								<option key={opt} value={opt}>

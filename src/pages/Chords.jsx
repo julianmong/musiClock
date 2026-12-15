@@ -78,7 +78,7 @@ function getChordName(key) {
 const chordQuizQuestions = chordOrder.map(key => {
 	const indices = getChordIndices(key);
 	return {
-		prompt: `Construye el "${getChordName(key)}" a partir de la raíz (la nota amarilla).`,
+		prompt: `Construye el "${getChordName(key)}" a partir de la raíz (la nota naranja).`,
 		answerIndices: indices,
 		explanation: `Fórmula: ${indices.map(index => getIntervalShortLabel(index)).join(" · ")}`,
 	};
@@ -103,9 +103,8 @@ const Acordes = () => {
 	return (
 		<section className="topic-page chords">
 			<ClockWrapper openSignal={openSignal}>
-				<Clock polygon={newPolygonChord} notesAvailable={newChord}>
-					<div className="controls">
-						<select name="scale" id="scale" onChange={handleSelectedChord} value={selectedChord}>
+				<Clock polygon={newPolygonChord} notesAvailable={newChord}
+					selector={<select aria-label="Acorde" name="scale" id="scale" onChange={handleSelectedChord} value={selectedChord}>
 							<option value="major">Acorde mayor</option>
 							<option value="minor">Acorde menor</option>
 							<option value="major6">Acorde mayor 6</option>
@@ -121,8 +120,8 @@ const Acordes = () => {
 							<option value="diminished7">Acorde disminuido7</option>
 							<option value="augmented-maj7">Acorde aumentado maj7</option>
 							<option value="augmented7">Acorde aumentado7</option>
-						</select>
-					</div>
+						</select>}
+				>
 				</Clock>
 			</ClockWrapper>
 			<div className="topic-body">

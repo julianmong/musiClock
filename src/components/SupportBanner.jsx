@@ -1,16 +1,19 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { BANNER_DELAY_MS, BANNER_REPEAT_MS } from "../constants/donations";
 import "../styles/support.css";
 
 /**
  * Invitación a donar. Aparece cada vez que se entra a la página (tras BANNER_DELAY_MS) y de nuevo
- * cada BANNER_REPEAT_MS mientras se siga en ella, en cualquier sección. No bloquea nada: se cierra con
- * "Ahora no" y no sale en la propia página /apoyar.
+ * cada BANNER_REPEAT_MS mientras se siga en ella, en cualquier sección. Oscurece la página con un fondo
+ * negro translúcido para que se note; solo se cierra con "Ahora no" o con la ×: tocar la página o
+ * pulsar Escape no lo cierra.
+ * No sale en la propia página /apoyar.
  */
 const SupportBanner = () => {
 	const [visible, setVisible] = useState(false);
 	const { pathname } = useLocation();
+	const ctaRef = useRef(null);
 
 	useEffect(() => {
 		const first = setTimeout(() => setVisible(true), BANNER_DELAY_MS);
@@ -22,12 +25,23 @@ const SupportBanner = () => {
 	}, []);
 
 	const dismiss = () => setVisible(false);
+	const isShown = visible && pathname !== "/apoyar";
 
-	if (!visible || pathname === "/apoyar") return null;
+	// Al abrirse, el foco pasa al botón principal.
+	useEffect(() => {
+		if (isShown) ctaRef.current?.focus();
+	}, [isShown]);
 
+	if (!isShown) return null;
 
 	return (
-		<aside className="support-banner" role="region" aria-label="Apoya Chromaclock">
+		<div className="support-overlay">
+		<aside
+			className="support-banner"
+			role="dialog"
+			aria-modal="true"
+			aria-label="Apoya Chromaclock"
+		>
 			<button type="button" className="support-banner-close" onClick={dismiss} aria-label="Cerrar aviso">
 				×
 			</button>
@@ -37,7 +51,7 @@ const SupportBanner = () => {
 				que lo necesiten.
 			</p>
 			<div className="support-banner-actions">
-				<Link to="/apoyar" className="support-banner-cta" onClick={dismiss}>
+				<Link to="/apoyar" className="support-banner-cta" onClick={dismiss} ref={ctaRef}>
 					Quiero apoyar
 				</Link>
 				<button type="button" className="support-banner-later" onClick={dismiss}>
@@ -45,6 +59,7 @@ const SupportBanner = () => {
 				</button>
 			</div>
 		</aside>
+		</div>
 	);
 };
 

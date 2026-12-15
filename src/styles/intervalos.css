@@ -49,11 +49,8 @@
 	font-size: 0.78rem;
 }
 .structure-card .example-play.is-playing {
-	background-color: var(--teal);
-	color: var(--ink);
-}
-.structure-card .example-play.is-playing .play-icon::before {
-	border-left-color: var(--teal);
+	--play-color: var(--pastel-purple);
+	--play-hover: var(--pastel-purple-hover);
 }
 
 /* Fragmento de pentagrama con el intervalo */

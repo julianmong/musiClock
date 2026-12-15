@@ -19,11 +19,11 @@
 
 /* La nota raíz (index 0) siempre va resaltada */
 .note-point.is-root {
-	background-color: var(--mustard);
+	background-color: var(--root-color);
 }
 
 .note-point.is-root:hover {
-	background-color: var(--orange);
+	background-color: var(--root-color-hover);
 	color: var(--ink);
 }
 

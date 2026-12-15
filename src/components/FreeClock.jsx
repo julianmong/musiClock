@@ -3,6 +3,7 @@ import { playNote, playChord, playSequence, getPitch, stopAll } from "../utils/a
 import { getPointPosition, getPointCoords, buildPolygonFromIndices, ROOT_OFFSET_DEGREES } from "../utils/geometryFunctions";
 import FlowLayer from "./FlowLayer";
 import KeyCaps from "./KeyCaps";
+import ClockStickers from "./ClockStickers";
 import KeyHint from "./KeyHint";
 import PetalFigure from "./PetalFigure";
 import { useOctaveKeys } from "../hooks/useKeyboardPiano";
@@ -80,6 +81,7 @@ const FreeClock = ({ notes, onSelectionChange, children }) => {
 	return (
 		<section className="free-clock-container">
 			<div className="clock-layout">
+				<ClockStickers>
 				<div className="free-clock has-key-caps">
 					<div
 						className="free-clock-figure"
@@ -110,6 +112,7 @@ const FreeClock = ({ notes, onSelectionChange, children }) => {
 						noteColor={index => getNoteColor(notes[index])}
 					/>
 				</div>
+				</ClockStickers>
 
 				<div className="clock-side">
 					<div className="free-clock-controls">
@@ -130,11 +133,7 @@ const FreeClock = ({ notes, onSelectionChange, children }) => {
 						<button onClick={reset} disabled={selected.length === 0}>
 							↺ Reiniciar
 						</button>
-						<select
-							className="free-clock-octave"
-							value={octave}
-							onChange={e => setOctave(Number(e.target.value))}
-						>
+						<select className="free-clock-octave" value={octave} onChange={e => setOctave(Number(e.target.value))} aria-label="Octava">
 							{OCTAVE_OPTIONS.map(opt => (
 								<option key={opt} value={opt}>
 									Octava {opt}

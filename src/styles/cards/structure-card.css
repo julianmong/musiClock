@@ -95,11 +95,34 @@
 	background-color: #fff3c9;
 	box-shadow: 0 0 0 4px var(--mustard), var(--shadow-hard-sm);
 }
-.structure-card.is-active h3::after {
-	content: " ▸ en el reloj";
-	font-family: var(--font-display);
-	font-size: 0.7rem;
-	letter-spacing: 0.12em;
-	text-transform: uppercase;
-	color: var(--red);
+/* Insignia con el ícono de Chromaclock sobre la esquina de la tarjeta que está en el reloj */
+.structure-card.is-active {
+	position: relative;
+}
+.structure-card.is-active::after {
+	content: "";
+	position: absolute;
+	top: -26px;
+	right: -14px;
+	width: 46px;
+	height: 46px;
+	background: url("../../assets/chromaclock.png") center / contain no-repeat;
+	filter: drop-shadow(2px 2px 0 var(--ink));
+	pointer-events: none;
+	animation: structure-badge-pop 0.3s ease-out;
+}
+@keyframes structure-badge-pop {
+	from {
+		transform: scale(0.4) rotate(-40deg);
+		opacity: 0;
+	}
+	to {
+		transform: scale(1) rotate(0);
+		opacity: 1;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.structure-card.is-active::after {
+		animation: none;
+	}
 }

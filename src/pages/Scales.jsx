@@ -64,7 +64,7 @@ const scaleQuizQuestions = scaleOrder
 	.map(key => {
 		const indices = getScaleIndices(key);
 		return {
-			prompt: `Construye la "${getScaleName(key)}" a partir de la raíz (la nota amarilla).`,
+			prompt: `Construye la "${getScaleName(key)}" a partir de la raíz (la nota naranja).`,
 			answerIndices: indices,
 			explanation: `Patrón: ${getStepPattern(indices)}`,
 		};
@@ -89,9 +89,8 @@ const Escalas = () => {
 	return (
 		<section className="topic-page scales">
 			<ClockWrapper openSignal={openSignal}>
-				<Clock polygon={newPolygonScale} notesAvailable={newScale} showHarmonic={false}>
-					<div className="controls">
-						<select name="scale" id="scale" onChange={handleSelectedScale} value={selectedScale}>
+				<Clock polygon={newPolygonScale} notesAvailable={newScale} showHarmonic={false}
+					selector={<select aria-label="Escala" name="scale" id="scale" onChange={handleSelectedScale} value={selectedScale}>
 							<option value="chromatic">Escala cromática</option>
 							<option value="major">Escala mayor natural</option>
 							<option value="minor">Escala menor natural</option>
@@ -103,8 +102,8 @@ const Escalas = () => {
 							<option value="st">Escala simétrica dim(1s+2s) </option>
 							<option value="ts">Escala simétrica dim(2s+1s)</option>
 							<option value="augmented">Escala simétrica aumentada</option>
-						</select>
-					</div>
+						</select>}
+				>
 				</Clock>
 			</ClockWrapper>
 			<div className="topic-body">

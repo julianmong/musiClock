@@ -45,7 +45,7 @@
 }
 
 .quiz-note-point.root {
-	background-color: var(--mustard);
+	background-color: var(--root-color, #f4b183);
 	cursor: default;
 }
 .quiz-note-point.selected {
@@ -68,7 +68,7 @@
 .quiz-next-button {
 	all: unset;
 	box-sizing: border-box;
-	background-color: var(--red);
+	background-color: var(--soft-red, #d1604f);
 	color: var(--paper-light);
 	font-family: var(--font-display);
 	text-transform: uppercase;
@@ -139,4 +139,55 @@
 	font-family: var(--font-display);
 	letter-spacing: 0.08em;
 	color: var(--red);
+}
+
+/* Botón "+8va" (cuestionario de intervalos): sube la raíz una octava */
+.quiz-octave-button {
+	all: unset;
+	box-sizing: border-box;
+	cursor: pointer;
+	padding: 0.3em 1.1em;
+	font-family: var(--font-display);
+	font-weight: 700;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	background: var(--paper);
+	color: var(--ink);
+	border: 2px solid var(--ink);
+	border-radius: 999px;
+	box-shadow: 0 3px 0 var(--ink);
+	transition: background-color 0.2s, transform 0.12s, box-shadow 0.12s;
+}
+.quiz-octave-button:hover:not(:disabled) {
+	background: var(--paper-dark);
+}
+.quiz-octave-button.is-on {
+	background: var(--pastel-purple, #c6aee3);
+}
+.quiz-octave-button:active:not(:disabled) {
+	transform: translateY(3px);
+	box-shadow: 0 0 0 var(--ink);
+}
+.quiz-octave-button:disabled {
+	cursor: default;
+	opacity: 0.7;
+}
+.quiz-octave-button:focus-visible {
+	outline: 3px solid var(--orange);
+	outline-offset: 2px;
+}
+/* La raíz muestra "8va" cuando se ha subido una octava */
+.quiz-note-point.has-octave::after {
+	content: "8va";
+	position: absolute;
+	top: -0.55em;
+	right: -0.7em;
+	padding: 0.05em 0.4em;
+	font-size: 0.72em;
+	font-weight: 700;
+	line-height: 1.2;
+	background: var(--pastel-purple, #c6aee3);
+	color: var(--ink);
+	border: 2px solid var(--ink);
+	border-radius: 999px;
 }

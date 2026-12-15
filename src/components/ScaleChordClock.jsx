@@ -19,6 +19,7 @@ import { useOctaveKeys } from "../hooks/useKeyboardPiano";
 import { useSustainedPiano } from "../hooks/useSustainedPiano";
 import { getNoteColor, isAccidental } from "../utils/noteColors";
 import KeyCaps from "./KeyCaps";
+import ClockStickers from "./ClockStickers";
 import KeyHint from "./KeyHint";
 import { useNoteGlow } from "../hooks/useNoteGlow";
 import "../styles/dial.css";
@@ -54,7 +55,7 @@ const ScaleChordClock = ({ scaleKey, degree, size, onSelectDegree, onSelectScale
 	const baseAccidental = useStore(store => store.baseAccidental);
 	const setBaseNotes = useStore(store => store.setBaseNotes);
 	const setBaseAccidental = useStore(store => store.setBaseAccidental);
-	const [octave, setOctave] = useState(3);
+	const [octave, setOctave] = useState(4);
 	const { isGlowing, press, release, flash, flashChord, flashSequence, flashChordSequence } = useNoteGlow();
 	// Grado que está sonando en armónico: solo su insignia brilla y su numeral aparece en el centro.
 	const [playingDegree, setPlayingDegree] = useState(null);
@@ -164,6 +165,17 @@ const ScaleChordClock = ({ scaleKey, degree, size, onSelectDegree, onSelectScale
 
 	return (
 		<section className="clock-container scale-chord-clock">
+			{singleChord && (
+				<span
+					key={`${scaleKey}-${size}-${singleChord.degree}`}
+					className="degree-corner"
+					role="status"
+					aria-label={`Grado seleccionado: ${singleChord.numeral}`}
+					style={{ "--degree-color": DEGREE_COLORS[singleChord.degree] }}
+				>
+					{singleChord.numeral}
+				</span>
+			)}
 			<div className="chord-size-toggle" role="group" aria-label="Tipo de acorde">
 				<button type="button" aria-pressed={size === 3} onClick={() => onChangeSize?.(3)}>
 					Tríadas
@@ -174,6 +186,13 @@ const ScaleChordClock = ({ scaleKey, degree, size, onSelectDegree, onSelectScale
 			</div>
 
 			<div className="clock-layout">
+				<ClockStickers selector={<select name="scale" id="scale" onChange={e => onSelectScale?.(e.target.value)} value={scaleKey} aria-label="Escala">
+							{HARMONIC_SCALES.map(scale => (
+								<option key={scale.key} value={scale.key}>
+									{scale.name}
+								</option>
+							))}
+						</select>}>
 				<div className="clock has-key-caps">
 					<div className="music-scale-figure is-pastel" style={{ clipPath: scalePolygon }}>
 						<FlowLayer points={flowPoints} palette="pastel" />
@@ -256,15 +275,13 @@ const ScaleChordClock = ({ scaleKey, degree, size, onSelectDegree, onSelectScale
 						noteColor={index => getNoteColor(baseNotes[index])}
 					/>
 				</div>
+				</ClockStickers>
 
 				<div className="clock-side">
 					<div className="degree-caption" aria-live="polite">
 						{singleChord && (
 							<div className="degree-detail">
-								<p className="degree-title">
-									<strong style={{ "--degree-color": DEGREE_COLORS[singleChord.degree] }}>{singleChord.numeral}</strong>
-									{singleChord.qualityName}
-								</p>
+								<p className="degree-title">{singleChord.qualityName}</p>
 								<dl className="degree-fields">
 									<div>
 										<dt>Acorde</dt>
@@ -317,16 +334,22 @@ const ScaleChordClock = ({ scaleKey, degree, size, onSelectDegree, onSelectScale
 					</ul>
 
 					<section className="controls">
-						<select name="musicNotes" id="music-notes" onChange={handleRootNote} value={baseNotes[0]} aria-label="Nota raíz">
-							{baseNotes.map(note => (
-								<option key={note}>{note}</option>
-							))}
-						</select>
-						<select name="accidentals" id="accidentals" onChange={handleAccidental} value={baseAccidental} aria-label="Alteraciones">
-							<option value="#/b">Enarmónicos (#/b)</option>
-							<option value="#">Sostenidos (#)</option>
-							<option value="b">Bemoles (b)</option>
-						</select>
+						<label className="control-field">
+							<span className="control-label">Raíz</span>
+							<select name="musicNotes" id="music-notes" onChange={handleRootNote} value={baseNotes[0]} aria-label="Nota raíz">
+								{baseNotes.map(note => (
+									<option key={note}>{note}</option>
+								))}
+							</select>
+						</label>
+						<label className="control-field">
+							<span className="control-label">Alteración</span>
+							<select name="accidentals" id="accidentals" onChange={handleAccidental} value={baseAccidental} aria-label="Alteraciones">
+								<option value="#/b">Enarmónicos (#/b)</option>
+								<option value="#">Sostenidos (#)</option>
+								<option value="b">Bemoles (b)</option>
+							</select>
+						</label>
 						<select name="octave" id="octave" onChange={e => setOctave(Number(e.target.value))} value={octave} aria-label="Octava">
 							{OCTAVE_OPTIONS.map(opt => (
 								<option key={opt} value={opt}>
@@ -336,15 +359,6 @@ const ScaleChordClock = ({ scaleKey, degree, size, onSelectDegree, onSelectScale
 						</select>
 					</section>
 
-					<section className="controls">
-						<select name="scale" id="scale" onChange={e => onSelectScale?.(e.target.value)} value={scaleKey} aria-label="Escala">
-							{HARMONIC_SCALES.map(scale => (
-								<option key={scale.key} value={scale.key}>
-									{scale.name}
-								</option>
-							))}
-						</select>
-					</section>
 
 					<div className="play-controls">
 						<button type="button" className="play-button" onClick={playMelodic} title={hint}>

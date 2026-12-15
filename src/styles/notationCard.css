@@ -1,0 +1,185 @@
+/* ===== Tarjeta del cifrado americano: discreta, en una esquina de todas las secciones ===== */
+.notation-card {
+	/* verde más oscuro que el pastel, para que el título se lea bien sobre el fondo crema */
+	--notation-green-dark: #3f8a56;
+	position: fixed;
+	left: 0.9rem;
+	bottom: 0.9rem;
+	z-index: 35;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 0.45rem;
+	font-family: var(--font-body);
+}
+
+.notation-body {
+	display: none;
+	padding: 0.55rem 0.75rem 0.6rem;
+	background: linear-gradient(180deg, rgba(255, 233, 178, 0.92), rgba(251, 243, 221, 0.9) 55%);
+	-webkit-backdrop-filter: blur(6px);
+	backdrop-filter: blur(6px);
+	border: 1.5px solid var(--pastel-green);
+	border-top: 4px solid var(--pastel-green);
+	border-radius: 12px;
+	box-shadow: 0 8px 22px rgba(27, 26, 31, 0.2), 0 0 0 3px rgba(159, 212, 171, 0.55);
+	animation: notation-in 0.25s ease-out;
+}
+.notation-card.is-open .notation-body {
+	display: block;
+}
+@keyframes notation-in {
+	from {
+		opacity: 0;
+		transform: translateY(6px);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.notation-body {
+		animation: none;
+	}
+}
+
+.notation-title {
+	margin-bottom: 0.35rem;
+	font-family: var(--font-display);
+	font-size: 0.7rem;
+	font-weight: 600;
+	letter-spacing: 0.22em;
+	text-transform: uppercase;
+	color: var(--notation-green-dark);
+}
+
+.notation-list {
+	display: grid;
+	grid-template-columns: repeat(7, minmax(1.9rem, 1fr));
+	gap: 0;
+	list-style: none;
+}
+.notation-list li {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.05rem;
+	padding: 0 0.15rem;
+}
+.notation-list li + li {
+	border-left: 1px solid rgba(27, 26, 31, 0.14);
+}
+.notation-letter {
+	font-family: var(--font-display);
+	font-size: 1.05rem;
+	font-weight: 700;
+	line-height: 1.15;
+	padding-bottom: 0.12rem;
+	border-bottom: 3px solid var(--note-color, var(--mustard));
+}
+.notation-name {
+	font-size: 0.64rem;
+	font-style: italic;
+	letter-spacing: 0.02em;
+	opacity: 0.7;
+}
+
+/* Botón plegado (móvil y tablet): corchea + "C" */
+.notation-toggle {
+	all: unset;
+	box-sizing: border-box;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.15rem;
+	padding: 0.35rem 0.7rem 0.35rem 0.5rem;
+	background: rgba(232, 178, 48, 0.94);
+	border: 2px solid var(--ink);
+	border-radius: 999px;
+	box-shadow: 0 3px 10px rgba(27, 26, 31, 0.18);
+	cursor: pointer;
+	font-family: var(--font-display);
+	font-size: 0.95rem;
+	font-weight: 600;
+	-webkit-tap-highlight-color: transparent;
+}
+.notation-toggle svg {
+	width: 1.35rem;
+	height: 1.35rem;
+	fill: currentColor;
+	stroke: currentColor;
+	stroke-width: 1.7;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+.notation-toggle svg path:first-of-type {
+	fill: none;
+}
+.notation-toggle:focus-visible {
+	outline: 3px solid var(--orange);
+	outline-offset: 2px;
+}
+.notation-card.is-open .notation-toggle {
+	background: #f4b183;
+}
+
+/* Botón fijo (móvil, tablet y páginas sin rectángulo de reloj): se oculta en escritorio cuando la
+   página ya tiene el botón en la esquina de su rectángulo */
+@media (min-width: 960px) {
+	.notation-card.is-fixed.has-corner {
+		display: none;
+	}
+}
+
+/* Esquina superior izquierda del rectángulo de la herramienta (solo escritorio): el botón queda
+   sobre la esquina y la tarjeta se despliega hacia abajo */
+.notation-card.is-corner {
+	display: none;
+}
+@media (min-width: 960px) {
+	.notation-card.is-corner {
+		display: flex;
+		flex-direction: column-reverse;
+		position: absolute;
+		top: -0.9rem;
+		left: -0.9rem;
+		right: auto;
+		bottom: auto;
+		z-index: 40;
+		gap: 0.4rem;
+		align-items: flex-start;
+		transform: rotate(-4deg);
+	}
+	.notation-card.is-corner .notation-body {
+		transform-origin: top left;
+		transform: rotate(4deg);
+	}
+}
+
+/* Sostenido y bemol */
+.notation-accidentals {
+	display: flex;
+	flex-direction: column;
+	gap: 0.2rem;
+	margin: 0.45rem 0 0;
+	padding: 0.4rem 0 0;
+	list-style: none;
+	border-top: 1px dashed rgba(27, 26, 31, 0.25);
+	font-size: 0.72rem;
+	line-height: 1.2;
+}
+.notation-accidentals li {
+	display: flex;
+	align-items: center;
+	gap: 0.45rem;
+}
+.notation-symbol {
+	flex: none;
+	width: 1.3rem;
+	text-align: center;
+	font-family: "Segoe UI Symbol", "Noto Music", "Apple Symbols", "DejaVu Sans", sans-serif;
+	font-size: 1.15rem;
+	font-weight: 700;
+	line-height: 1;
+	color: var(--ink);
+}

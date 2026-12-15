@@ -297,13 +297,10 @@
 	stroke: var(--ink);
 	stroke-width: 2;
 }
-.kh-line {
+.kh-key {
+	fill: var(--paper);
 	stroke: var(--ink);
-	stroke-width: 1;
-	opacity: 0.55;
-}
-.kh-black {
-	fill: var(--ink);
+	stroke-width: 0.9;
 }
 .kh-hand rect {
 	fill: var(--mustard);
@@ -378,7 +375,8 @@
 		font-family: var(--font-display);
 		font-weight: 700;
 		text-align: center;
-		background: var(--paper-light);
+		color: var(--paper-light);
+		background: var(--ink);
 		border: 2px solid var(--ink);
 		border-bottom-width: 3px;
 		border-radius: 5px;
@@ -396,14 +394,26 @@
 /* ===== Botones de reproducción (▶ Melódico / ▶ Armónico) =====
    Se distinguen de los selectores y demás botones: forma de píldora, color rojo sólido
    y un disco con el símbolo de play a la izquierda. */
+/* Colores pastel de los botones que más resaltan: verde (melódico y donar) y morado (armónico) */
+:root {
+	--root-color: #f4b183; /* nota raíz: naranja pastel */
+	--root-color-hover: #eb9a63;
+	--soft-red: #d1604f; /* rojo suavizado para botones de acción */
+	--pastel-green: #9fd4ab;
+	--pastel-green-hover: #8cc79a;
+	--pastel-purple: #c6aee3;
+	--pastel-purple-hover: #b79ad6;
+	--play-color: var(--pastel-green);
+	--play-hover: var(--pastel-green-hover);
+}
 button.play-button {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
 	gap: 0.55em;
 	padding: 0.35em 1.1em 0.35em 0.4em;
-	background-color: var(--red);
-	color: var(--paper-light);
+	background-color: var(--play-color);
+	color: var(--ink);
 	font-family: var(--font-display);
 	font-size: 0.85rem;
 	font-weight: 700;
@@ -414,8 +424,13 @@ button.play-button {
 	box-shadow: 0 3px 0 var(--ink);
 	transition: background-color 0.2s, transform 0.12s, box-shadow 0.12s;
 }
+/* El segundo botón del par (armónico) va en morado */
+button.play-button + button.play-button {
+	--play-color: var(--pastel-purple);
+	--play-hover: var(--pastel-purple-hover);
+}
 button.play-button:hover:not(:disabled) {
-	background-color: var(--orange);
+	background-color: var(--play-hover);
 }
 button.play-button:active:not(:disabled) {
 	transform: translateY(3px);
@@ -436,10 +451,7 @@ button.play-button:active:not(:disabled) {
 	margin-left: 0.14em;
 	border-style: solid;
 	border-width: 0.42em 0 0.42em 0.7em;
-	border-color: transparent transparent transparent var(--red);
-}
-button.play-button:hover:not(:disabled) .play-icon::before {
-	border-left-color: var(--orange);
+	border-color: transparent transparent transparent var(--ink);
 }
 
 /* ===== Distribución del reloj y sus controles (todas las secciones) =====
@@ -488,3 +500,25 @@ button.play-button:hover:not(:disabled) .play-icon::before {
 		padding: 1.5rem;
 	}
 }
+
+/* Selector con etiqueta ("Raíz", "Alteración") */
+.control-field {
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	gap: 0.15rem;
+	min-width: 0;
+}
+.control-label {
+	font-family: var(--font-display);
+	font-size: 0.72rem;
+	font-weight: 600;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	text-align: left;
+	padding-left: 0.4rem;
+}
+.controls {
+	align-items: flex-end;
+}
+

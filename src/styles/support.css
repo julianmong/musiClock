@@ -44,8 +44,8 @@
 .support-cta,
 .support-banner-cta {
 	display: inline-block;
-	background-color: var(--red);
-	color: var(--paper-light);
+	background-color: var(--pastel-green, #9fd4ab);
+	color: var(--ink);
 	font-family: var(--font-display);
 	text-transform: uppercase;
 	letter-spacing: 0.1em;
@@ -58,7 +58,7 @@
 }
 .support-cta:hover,
 .support-banner-cta:hover {
-	background-color: var(--orange);
+	background-color: var(--pastel-green-hover, #8cc79a);
 	transform: translate(2px, 2px);
 	box-shadow: 0 0 0 var(--ink);
 }
@@ -76,32 +76,49 @@
 	text-decoration: underline;
 }
 
-/* Aviso flotante (no bloquea la página) */
-.support-banner {
+/* Aviso sobre un fondo negro translúcido que oscurece toda la página */
+.support-overlay {
 	position: fixed;
-	left: 50%;
-	bottom: 1rem;
-	z-index: 40;
-	width: min(440px, calc(100vw - 2rem));
-	transform: translateX(-50%);
-	padding: 1rem 1.1rem 1rem;
+	inset: 0;
+	z-index: 100;
+	display: grid;
+	place-items: center;
+	padding: 1rem;
+	background: rgba(0, 0, 0, 0.68);
+	animation: support-overlay-in 0.35s ease-out;
+}
+@keyframes support-overlay-in {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
+}
+.support-banner {
+	position: relative;
+	width: min(460px, 100%);
+	max-height: calc(100vh - 2rem);
+	overflow-y: auto;
+	padding: 1.4rem 1.4rem 1.2rem;
 	background: var(--paper-light);
 	border: 3px solid var(--ink);
 	border-radius: 14px;
-	box-shadow: var(--shadow-hard), 0 0 0 4px var(--mustard);
-	animation: support-banner-in 0.45s ease-out;
+	box-shadow: var(--shadow-hard), 0 0 0 5px var(--mustard);
+	animation: support-banner-in 0.4s ease-out;
 }
 @keyframes support-banner-in {
 	from {
 		opacity: 0;
-		transform: translate(-50%, 24px);
+		transform: translateY(18px) scale(0.97);
 	}
 	to {
 		opacity: 1;
-		transform: translate(-50%, 0);
+		transform: none;
 	}
 }
 @media (prefers-reduced-motion: reduce) {
+	.support-overlay,
 	.support-banner {
 		animation: none;
 	}
@@ -109,12 +126,12 @@
 .support-banner-title {
 	font-family: var(--font-display);
 	font-weight: 700;
-	font-size: 1rem;
+	font-size: 1.2rem;
 	padding-right: 1.6rem;
 }
 .support-banner-text {
-	margin: 0.4rem 0 0.8rem;
-	font-size: 0.9rem;
+	margin: 0.5rem 0 1rem;
+	font-size: 1rem;
 }
 .support-banner-actions {
 	display: flex;
