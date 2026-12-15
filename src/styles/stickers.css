@@ -81,7 +81,7 @@
    pueda salir por arriba. Escritorio: el panel lateral (el contenedor no cambia nada). */
 .App .tool-panel {
 	overflow: visible;
-	padding-top: 1.9rem;
+	padding-top: 2.6rem;
 }
 .tool-panel-scroll {
 	display: flex;
@@ -94,11 +94,16 @@
 	overflow-y: auto;
 	/* el relleno del cajón va aquí (dentro del desplazamiento) para que las notas y las insignias
 	   que sobresalen del reloj no se recorten */
-	padding: var(--tp-top, 1.9rem) var(--tp-x, 1rem) 6rem;
+	padding: var(--tp-top, 2.6rem) var(--tp-x, 1rem) 6rem;
+	/* el gesto de arrastrar hacia abajo cierra el cajón: que no arrastre también la página */
+	overscroll-behavior-y: contain;
 }
 @media (max-width: 959.98px) {
 	.App .topic-page .tool-panel {
 		padding: 0;
+		/* nunca sube hasta la barra superior: deja sitio para la cinta (media altura) y la banda
+		   decorativa del borde */
+		max-height: min(85vh, calc(100dvh - var(--header-h) - 2.4rem));
 	}
 }
 @media (min-width: 640px) and (max-width: 959.98px) {
@@ -116,6 +121,11 @@
 }
 
 @media (min-width: 960px) {
+	/* el panel lateral deja aire bajo la barra superior para que la cinta no la toque */
+	.App .tool-panel {
+		top: calc(var(--header-h) + 2.2rem);
+		max-height: calc(100vh - var(--header-h) - 3.6rem);
+	}
 	.tool-panel-scroll {
 		display: contents;
 		padding: 0;
