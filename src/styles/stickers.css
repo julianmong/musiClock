@@ -76,30 +76,52 @@
 	font-weight: 400;
 }
 
-/* Móvil y tablet pequeña: el cajón de la herramienta se desplaza, así que la cinta queda dentro,
-   pegada a las notas del borde del reloj */
-@media (max-width: 959.98px) and ((hover: none), (pointer: coarse)) {
-	.tool-panel .clock-stage .clock,
-	.tool-panel .clock-stage .free-clock {
-		margin-block: 1.15rem;
-	}
-	.brand-sticker {
-		margin-bottom: 0;
+/* ===== Cinta del selector: siempre sobre el borde superior del rectángulo de la herramienta =====
+   Móvil y tablet: el cajón inferior; el desplazamiento va en .tool-panel-scroll para que la cinta
+   pueda salir por arriba. Escritorio: el panel lateral (el contenedor no cambia nada). */
+.App .tool-panel {
+	overflow: visible;
+	padding-top: 1.9rem;
+}
+.tool-panel-scroll {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	box-sizing: border-box;
+	width: 100%;
+	flex: 1 1 auto;
+	min-height: 0;
+	overflow-y: auto;
+	/* el relleno del cajón va aquí (dentro del desplazamiento) para que las notas y las insignias
+	   que sobresalen del reloj no se recorten */
+	padding: var(--tp-top, 1.9rem) var(--tp-x, 1rem) 6rem;
+}
+@media (max-width: 959.98px) {
+	.App .topic-page .tool-panel {
+		padding: 0;
 	}
 }
+@media (min-width: 640px) and (max-width: 959.98px) {
+	.App .topic-page .tool-panel {
+		--tp-x: 2rem;
+	}
+}
+.tool-panel .brand-sticker {
+	position: absolute;
+	top: 0;
+	left: 50%;
+	margin: 0;
+	max-width: calc(100% - 2rem);
+	transform: translate(-50%, -52%) rotate(-1.5deg);
+}
 
-/* ===== Modo cinta: escritorio (>= 960px), sobre el borde superior del rectángulo del panel ===== */
 @media (min-width: 960px) {
-	/* el panel deja de recortar para que la cinta y el botón del cifrado salgan por el borde */
-	.App .tool-panel {
-		overflow: visible;
-		padding-top: 1.9rem;
+	.tool-panel-scroll {
+		display: contents;
+		padding: 0;
 	}
 	.tool-panel .brand-sticker {
-		position: absolute;
-		top: 0;
 		left: 3.7rem;
-		margin: 0;
 		/* deja libre la esquina izquierda, donde va el botón del cifrado americano */
 		max-width: calc(100% - 4.7rem);
 		transform: translateY(-52%) rotate(-1.5deg);

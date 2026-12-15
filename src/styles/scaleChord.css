@@ -73,6 +73,9 @@
 /* Margen extra en el panel para que las insignias exteriores no se recorten */
 .scale-chord .tool-panel {
 	--clock-size: min(270px, 68vw);
+	/* en móvil y tablet el relleno va en .tool-panel-scroll (ver stickers.css) */
+	--tp-top: 2.6rem;
+	--tp-x: 1.6rem;
 	padding-top: 2.6rem;
 	padding-inline: 1.6rem;
 }
@@ -412,7 +415,7 @@
 /* Grado seleccionado: insignia en la esquina superior derecha del rectángulo de la herramienta */
 .degree-corner {
 	position: absolute;
-	top: 0.7rem;
+	top: 1.7rem;
 	right: 0.9rem;
 	z-index: 40;
 	min-width: 3rem;

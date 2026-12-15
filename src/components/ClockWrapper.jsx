@@ -42,7 +42,9 @@ const ClockWrapper = ({ children, openSignal = 0 }) => {
 			</button>
 			{isOpen && <div className="tool-backdrop" onClick={() => setIsOpen(false)} />}
 			<aside className={`tool-panel${isOpen ? " is-open" : ""}`} aria-label="Reloj cromático">
-				{children}
+				{/* El desplazamiento va en un contenedor interior: así la cinta del selector puede sobresalir
+				    por el borde superior del cajón sin recortarse. */}
+				<div className="tool-panel-scroll">{children}</div>
 			</aside>
 		</>
 	);
