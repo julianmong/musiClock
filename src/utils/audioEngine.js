@@ -51,8 +51,69 @@ function getSynth() {
 	return synth;
 }
 
+/**
+ * iPhone y iPad (Safari) tienen dos reglas que dejan la app muda:
+ *  1. El audio solo se activa dentro de un gesto del usuario (toque o tecla).
+ *  2. El interruptor lateral de "silencio" también silencia el audio web, salvo que la página
+ *     declare que reproduce "media". Para eso se usa `navigator.audioSession` (iOS 17+) y, en
+ *     versiones anteriores, un audio silencioso en bucle, que hace que el audio web suene
+ *     aunque el interruptor esté en silencio.
+ */
+let playbackModeEnabled = false;
+let silentAudio = null;
+
+function createSilentWavUrl() {
+	// WAV mono de 8 kHz, 8 bits, 0,25 s de silencio (el valor 128 es silencio en 8 bits)
+	const sampleRate = 8000;
+	const samples = 2000;
+	const buffer = new ArrayBuffer(44 + samples);
+	const view = new DataView(buffer);
+	const writeText = (offset, text) => [...text].forEach((char, i) => view.setUint8(offset + i, char.charCodeAt(0)));
+	writeText(0, "RIFF");
+	view.setUint32(4, 36 + samples, true);
+	writeText(8, "WAVE");
+	writeText(12, "fmt ");
+	view.setUint32(16, 16, true);
+	view.setUint16(20, 1, true); // PCM
+	view.setUint16(22, 1, true); // mono
+	view.setUint32(24, sampleRate, true);
+	view.setUint32(28, sampleRate, true);
+	view.setUint16(32, 1, true);
+	view.setUint16(34, 8, true);
+	writeText(36, "data");
+	view.setUint32(40, samples, true);
+	for (let i = 0; i < samples; i += 1) view.setUint8(44 + i, 128);
+	return URL.createObjectURL(new Blob([buffer], { type: "audio/wav" }));
+}
+
+function enablePlaybackMode() {
+	if (playbackModeEnabled || typeof navigator === "undefined") return;
+	try {
+		if (navigator.audioSession) {
+			navigator.audioSession.type = "playback";
+			playbackModeEnabled = true;
+			return;
+		}
+	} catch {
+		// se intenta con el audio silencioso
+	}
+	try {
+		if (!silentAudio) {
+			silentAudio = new Audio(createSilentWavUrl());
+			silentAudio.loop = true;
+			silentAudio.setAttribute("playsinline", "");
+		}
+		const playing = silentAudio.play();
+		if (playing?.catch) playing.catch(() => {});
+		playbackModeEnabled = true;
+	} catch {
+		// sin audio silencioso: el audio funciona igual, salvo con el interruptor en silencio
+	}
+}
+
 /** Los navegadores solo dejan iniciar el audio tras un gesto del usuario. */
 function whenAudioReady(callback) {
+	enablePlaybackMode();
 	if (Tone.getContext().state === "running") {
 		callback();
 		return;
@@ -61,6 +122,32 @@ function whenAudioReady(callback) {
 		.then(callback)
 		.catch(() => {});
 }
+
+/**
+ * Desbloquea el audio con el primer toque, click o tecla en cualquier parte de la página, para que
+ * el sonido ya esté listo cuando el usuario toque una nota (y no se pierda la primera).
+ */
+function installAudioUnlock() {
+	if (typeof document === "undefined") return;
+	const events = ["touchend", "pointerup", "click", "keydown"];
+	const unlock = () => {
+		enablePlaybackMode();
+		Tone.start()
+			.then(() => {
+				if (Tone.getContext().state === "running") events.forEach(name => document.removeEventListener(name, unlock, true));
+			})
+			.catch(() => {});
+	};
+	events.forEach(name => document.addEventListener(name, unlock, { capture: true, passive: true }));
+	// Al volver a la pestaña (o tras una llamada) iOS puede dejar el audio en pausa: se reactiva con el siguiente toque
+	document.addEventListener("visibilitychange", () => {
+		if (document.visibilityState === "visible" && Tone.getContext().state !== "running") {
+			events.forEach(name => document.addEventListener(name, unlock, { capture: true, passive: true }));
+		}
+	});
+}
+
+installAudioUnlock();
 
 function isNoteAllowed(pitch, now) {
 	const last = lastPlayedAt.get(pitch) ?? 0;

@@ -1,0 +1,54 @@
+/* ===== Página /referencias (APA 7) ===== */
+.references-page {
+	width: 100%;
+	max-width: 760px;
+	margin: 0 auto;
+	padding: 2rem 1rem 1rem;
+	display: flex;
+	flex-direction: column;
+	gap: 1.1rem;
+}
+.references-page h1 {
+	text-shadow: 3px 3px 0 var(--mustard);
+}
+.references-lead {
+	font-size: 1.05rem;
+	font-weight: 600;
+}
+.references-list {
+	list-style: none;
+	margin: 0;
+	padding: 1.25rem 1.25rem 1rem;
+	display: flex;
+	flex-direction: column;
+	gap: 1.1rem;
+	background: var(--paper-light);
+	border: 3px solid var(--ink);
+	border-radius: 14px;
+	box-shadow: var(--shadow-hard);
+}
+.reference-item {
+	display: flex;
+	flex-direction: column;
+	gap: 0.3rem;
+}
+/* Sangría francesa, como pide APA: la primera línea al margen y las demás sangradas */
+.reference-apa {
+	padding-left: 2.5rem;
+	text-indent: -2.5rem;
+	line-height: 1.55;
+	overflow-wrap: anywhere;
+}
+.reference-apa a {
+	color: var(--red);
+	font-weight: 600;
+}
+.reference-note {
+	padding-left: 2.5rem;
+	font-size: 0.9rem;
+	line-height: 1.45;
+	opacity: 0.8;
+}
+.references-page .support-back {
+	align-self: center;
+}

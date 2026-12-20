@@ -280,12 +280,6 @@
 		opacity: 0.35;
 	}
 
-	.key-hint {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: 0.35rem;
-	}
 }
 
 .key-hint-icon {
@@ -306,18 +300,6 @@
 	fill: var(--mustard);
 	stroke: var(--ink);
 	stroke-width: 1.8;
-}
-.key-hint-keys {
-	font-family: var(--font-display);
-	font-size: 0.78rem;
-	font-weight: 600;
-	letter-spacing: 0.22em;
-	padding: 0.25em 0.9em;
-	background: var(--paper-light);
-	border: 2px solid var(--ink);
-	border-radius: 999px;
-	box-shadow: var(--shadow-hard-sm);
-	word-spacing: 0.1em;
 }
 
 /* ===== Panel compacto: menos espacio vertical en el reloj y sus controles ===== */
@@ -353,20 +335,41 @@
 	font-size: 0.85rem;
 }
 
-/* Pista del teclado en una sola línea: icono a la izquierda y viñeta a la derecha */
+/* Pista del teclado: el icono es un sticker en la esquina inferior izquierda del rectángulo de la
+   herramienta y las teclas de octava (+ arriba, - debajo) van en la esquina inferior derecha. */
 @media (hover: hover) and (pointer: fine) {
 	.key-hint {
-		gap: 0.3rem;
+		display: contents;
 	}
-	.key-hint-row {
-		display: flex;
-		align-items: center;
-		gap: 0.6rem;
+	.key-hint-sticker {
+		position: absolute;
+		left: 0.8rem;
+		bottom: 0.7rem;
+		z-index: 6;
+		padding: 0.2rem 0.3rem;
+		background-color: var(--paper-light);
+		background-image: linear-gradient(115deg, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0) 38%);
+		border: 2px solid var(--ink);
+		border-radius: 8px;
+		box-shadow: 2px 3px 0 rgba(27, 26, 31, 0.3);
+		transform: rotate(-4deg);
+		line-height: 0;
+	}
+	.key-hint-icon {
+		width: 54px;
 	}
 	.key-hint-octave {
+		position: absolute;
+		right: 0.9rem;
+		bottom: 0.7rem;
+		z-index: 6;
 		margin: 0;
-		font-size: 0.72rem;
-		text-align: center;
+		display: flex;
+		flex-direction: column;
+		align-items: flex-end;
+		gap: 0.2rem;
+		font-size: 0.7rem;
+		line-height: 1.1;
 	}
 	.key-hint-octave kbd {
 		display: inline-block;
@@ -381,13 +384,11 @@
 		border-bottom-width: 3px;
 		border-radius: 5px;
 	}
-	.key-hint-icon {
-		width: 62px;
-	}
-	.key-hint-keys {
-		font-size: 0.7rem;
-		letter-spacing: 0.16em;
-		padding: 0.2em 0.75em;
+}
+@media (min-width: 960px) and (hover: hover) and (pointer: fine) {
+	/* deja sitio abajo para los dos elementos de las esquinas */
+	.App .tool-panel {
+		padding-bottom: 3.6rem;
 	}
 }
 
@@ -522,3 +523,101 @@ button.play-button:active:not(:disabled) {
 	align-items: flex-end;
 }
 
+
+/* ===== Raíz (izquierda) y burbuja de alteraciones (derecha) bajo el reloj ===== */
+.clock-column {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.35rem;
+	max-width: 100%;
+}
+.clock-column > .pitch-controls {
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-end;
+	gap: 0.6rem;
+	width: 100%;
+	box-sizing: border-box;
+	padding-inline: 0.15rem;
+}
+.pitch-controls select {
+	all: unset;
+	box-sizing: border-box;
+	background-color: var(--paper-light);
+	color: var(--ink);
+	font-family: var(--font-body);
+	font-weight: 600;
+	font-size: 0.85rem;
+	text-align: center;
+	text-align-last: center;
+	border: 2px solid var(--ink);
+	box-shadow: var(--shadow-hard-sm);
+	cursor: pointer;
+	transition: background-color 0.25s, transform 0.12s, box-shadow 0.12s;
+	-webkit-tap-highlight-color: transparent;
+}
+.pitch-controls .pitch-root select {
+	padding: 0.4em 0.65em;
+	border-radius: 8px;
+}
+.pitch-controls .control-field {
+	flex: 0 0 auto;
+	width: 6.3rem;
+}
+.pitch-controls .pitch-accidental .control-label {
+	text-align: right;
+	padding-left: 0;
+	padding-right: 0.4rem;
+}
+.pitch-controls .pitch-accidental select {
+	padding: 0.4em 0.65em;
+	border-radius: 8px;
+}
+.pitch-controls select:hover,
+.pitch-controls select:focus {
+	background-color: var(--mustard);
+}
+.pitch-controls select:active {
+	transform: translate(2px, 2px);
+	box-shadow: 0 0 0 var(--ink);
+}
+.pitch-controls select:focus-visible {
+	outline: 3px solid var(--orange);
+	outline-offset: 2px;
+}
+
+/* Melódico y Armónico siempre en la misma fila; la octava va al final */
+.clock-side .play-controls {
+	flex-wrap: nowrap;
+}
+.clock-side .play-controls .play-button {
+	flex: 1 1 0;
+	min-width: 0;
+	white-space: nowrap;
+	padding-inline: 0.6em;
+}
+.clock-side .controls.octave-controls select {
+	flex: 0 1 auto;
+	min-width: 9rem;
+}
+
+/* Selectores de raíz y alteración más arriba: aprovechan el aire que dejan las teclas bajo el reloj */
+@media (hover: hover) and (pointer: fine) {
+	.clock-column > .pitch-controls {
+		margin-top: -1.1rem;
+	}
+}
+/* Botones de reproducción solo tan anchos como su texto (unos 8px de aire a cada lado) */
+.clock-side .play-controls {
+	gap: 0.5rem;
+}
+.clock-side .play-controls .play-button {
+	flex: 0 0 auto;
+	padding: 0.35em 8px 0.35em 0.4em;
+}
+.clock-side .controls.octave-controls select {
+	flex: 0 0 auto;
+	min-width: 0;
+	padding: 0.4em 0.9em;
+}

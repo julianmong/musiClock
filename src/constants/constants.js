@@ -35,6 +35,12 @@ const topics = [
 		subtitle: "Une los puntos del reloj como quieras y descubre qué estructura formaste",
 		path: "exploracion",
 	},
+	{
+		title: "Referencias",
+		subtitle: "Libros y artículos sobre geometría de la música en los que se inspira Chromaclock",
+		path: "referencias",
+		label: "Lectura",
+	},
 ];
 const intervalsNames = [
 	"Unísono",

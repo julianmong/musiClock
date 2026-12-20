@@ -5,6 +5,7 @@ import FlowLayer from "./FlowLayer";
 import KeyCaps from "./KeyCaps";
 import ClockStickers from "./ClockStickers";
 import KeyHint from "./KeyHint";
+import PitchControls from "./PitchControls";
 import PetalFigure from "./PetalFigure";
 import { useOctaveKeys } from "../hooks/useKeyboardPiano";
 import { useSustainedPiano } from "../hooks/useSustainedPiano";
@@ -82,6 +83,7 @@ const FreeClock = ({ notes, onSelectionChange, children }) => {
 		<section className="free-clock-container">
 			<div className="clock-layout">
 				<ClockStickers>
+				<div className="clock-column">
 				<div className="free-clock has-key-caps">
 					<div
 						className="free-clock-figure"
@@ -112,11 +114,14 @@ const FreeClock = ({ notes, onSelectionChange, children }) => {
 						noteColor={index => getNoteColor(notes[index])}
 					/>
 				</div>
+				<PitchControls />
+				</div>
 				</ClockStickers>
 
 				<div className="clock-side">
-					<div className="free-clock-controls">
+					<div className="play-controls">
 						<button
+							type="button"
 							className="play-button"
 							onClick={() => playSelection("arpeggio")}
 							disabled={selected.length === 0}
@@ -124,13 +129,16 @@ const FreeClock = ({ notes, onSelectionChange, children }) => {
 							<span className="play-icon" aria-hidden="true" />Melódico
 						</button>
 						<button
+							type="button"
 							className="play-button"
 							onClick={() => playSelection("chord")}
 							disabled={selected.length < 2}
 						>
 							<span className="play-icon" aria-hidden="true" />Armónico
 						</button>
-						<button onClick={reset} disabled={selected.length === 0}>
+					</div>
+					<div className="free-clock-controls">
+						<button type="button" onClick={reset} disabled={selected.length === 0}>
 							↺ Reiniciar
 						</button>
 						<select className="free-clock-octave" value={octave} onChange={e => setOctave(Number(e.target.value))} aria-label="Octava">

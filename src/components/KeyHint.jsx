@@ -2,15 +2,16 @@ import { PIANO_KEYS } from "../hooks/useKeyboardPiano";
 
 /**
  * Pista de que el reloj se toca con el teclado: un pequeño icono de dos manos sobre un
- * teclado de computador junto a una viñeta con las teclas (a w s e d f t g y h u j) y, debajo, cómo cambiar
- * de octava ("-" más grave, "+" más aguda).
+ * teclado de computador pegado como sticker en la esquina inferior izquierda del rectángulo de la herramienta; en la
+ * esquina inferior derecha, cómo cambiar de octava ("+" más aguda arriba, "-" más grave debajo).
+ * Las letras de las teclas ya se ven alrededor del reloj, así que no se repiten aquí.
  * No se muestra en pantallas táctiles (ver dial.css).
  */
 const KeyHint = () => {
 	const keys = PIANO_KEYS.join(" ");
 	return (
 		<div className="key-hint" role="note" aria-label={`También puedes tocar con el teclado: ${keys}. La tecla menos baja una octava y la tecla más sube una octava.`}>
-			<div className="key-hint-row">
+			<div className="key-hint-sticker">
 			<svg className="key-hint-icon" viewBox="0 0 140 64" aria-hidden="true" focusable="false">
 				{/* teclado de computador: base, tres filas de teclas y barra espaciadora */}
 				<rect x="4" y="30" width="132" height="32" rx="4" className="kh-board" />
@@ -43,10 +44,10 @@ const KeyHint = () => {
 					<rect x="78.5" y="17" width="7.5" height="15" rx="3.7" transform="rotate(30 82 24)" />
 				</g>
 			</svg>
-			<span className="key-hint-keys">{keys}</span>
 			</div>
 			<p className="key-hint-octave">
-				<kbd>-</kbd> octava más grave · <kbd>+</kbd> octava más aguda
+				<span><kbd>+</kbd> octava aguda</span>
+				<span><kbd>-</kbd> octava grave</span>
 			</p>
 		</div>
 	);

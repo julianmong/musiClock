@@ -21,6 +21,7 @@ import { getNoteColor, isAccidental } from "../utils/noteColors";
 import KeyCaps from "./KeyCaps";
 import ClockStickers from "./ClockStickers";
 import KeyHint from "./KeyHint";
+import PitchControls from "./PitchControls";
 import { useNoteGlow } from "../hooks/useNoteGlow";
 import "../styles/dial.css";
 import "../styles/clock.css";
@@ -52,9 +53,6 @@ const frame = value => 2.5 + 0.95 * value;
  */
 const ScaleChordClock = ({ scaleKey, degree, size, onSelectDegree, onSelectScale, onChangeSize }) => {
 	const baseNotes = useStore(store => store.baseNotes);
-	const baseAccidental = useStore(store => store.baseAccidental);
-	const setBaseNotes = useStore(store => store.setBaseNotes);
-	const setBaseAccidental = useStore(store => store.setBaseAccidental);
 	const [octave, setOctave] = useState(4);
 	const { isGlowing, press, release, flash, flashChord, flashSequence, flashChordSequence } = useNoteGlow();
 	// Grado que está sonando en armónico: solo su insignia brilla y su numeral aparece en el centro.
@@ -154,15 +152,6 @@ const ScaleChordClock = ({ scaleKey, degree, size, onSelectDegree, onSelectScale
 				? "Melódico: el acorde nota a nota · Armónico: el acorde completo."
 				: "Melódico: la escala nota a nota · Armónico: se activa al elegir un grado.";
 
-	const handleAccidental = e => {
-		setBaseAccidental(e.target.value);
-		setBaseNotes(baseNotes[0], e.target.value);
-	};
-	const handleRootNote = e => {
-		setBaseNotes(e.target.value, baseAccidental);
-		setBaseAccidental(baseAccidental);
-	};
-
 	return (
 		<section className="clock-container scale-chord-clock">
 			{singleChord && (
@@ -193,6 +182,7 @@ const ScaleChordClock = ({ scaleKey, degree, size, onSelectDegree, onSelectScale
 								</option>
 							))}
 						</select>}>
+				<div className="clock-column">
 				<div className="clock has-key-caps">
 					<div className="music-scale-figure is-pastel" style={{ clipPath: scalePolygon }}>
 						<FlowLayer points={flowPoints} palette="pastel" />
@@ -275,6 +265,8 @@ const ScaleChordClock = ({ scaleKey, degree, size, onSelectDegree, onSelectScale
 						noteColor={index => getNoteColor(baseNotes[index])}
 					/>
 				</div>
+				<PitchControls />
+				</div>
 				</ClockStickers>
 
 				<div className="clock-side">
@@ -333,33 +325,6 @@ const ScaleChordClock = ({ scaleKey, degree, size, onSelectDegree, onSelectScale
 						</li>
 					</ul>
 
-					<section className="controls">
-						<label className="control-field">
-							<span className="control-label">Raíz</span>
-							<select name="musicNotes" id="music-notes" onChange={handleRootNote} value={baseNotes[0]} aria-label="Nota raíz">
-								{baseNotes.map(note => (
-									<option key={note}>{note}</option>
-								))}
-							</select>
-						</label>
-						<label className="control-field">
-							<span className="control-label">Alteración</span>
-							<select name="accidentals" id="accidentals" onChange={handleAccidental} value={baseAccidental} aria-label="Alteraciones">
-								<option value="#/b">Enarmónicos (#/b)</option>
-								<option value="#">Sostenidos (#)</option>
-								<option value="b">Bemoles (b)</option>
-							</select>
-						</label>
-						<select name="octave" id="octave" onChange={e => setOctave(Number(e.target.value))} value={octave} aria-label="Octava">
-							{OCTAVE_OPTIONS.map(opt => (
-								<option key={opt} value={opt}>
-									Octava {opt}
-								</option>
-							))}
-						</select>
-					</section>
-
-
 					<div className="play-controls">
 						<button type="button" className="play-button" onClick={playMelodic} title={hint}>
 							<span className="play-icon" aria-hidden="true" />Melódico
@@ -374,6 +339,15 @@ const ScaleChordClock = ({ scaleKey, degree, size, onSelectDegree, onSelectScale
 							<span className="play-icon" aria-hidden="true" />Armónico
 						</button>
 					</div>
+					<section className="controls octave-controls">
+						<select name="octave" id="octave" onChange={e => setOctave(Number(e.target.value))} value={octave} aria-label="Octava">
+							{OCTAVE_OPTIONS.map(opt => (
+								<option key={opt} value={opt}>
+									Octava {opt}
+								</option>
+							))}
+						</select>
+					</section>
 					<KeyHint />
 				</div>
 			</div>

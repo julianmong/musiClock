@@ -37,15 +37,23 @@
 	height: 70%;
 }
 
-/* Botón "Apoyar" a la derecha de la barra */
+/* Enlaces a la derecha de la barra: Referencias, Agenda una sesión y Apoyar */
 .navbar {
 	position: relative;
 }
-.navbar a.navbar-support {
+.navbar a.navbar-brand {
+	width: 100%;
+}
+.navbar-links {
 	position: absolute;
 	right: 1rem;
 	top: 50%;
 	transform: translateY(-50%);
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+.navbar a.navbar-link {
 	height: auto;
 	gap: 0.4rem;
 	padding: 0.35rem 0.8rem;
@@ -56,14 +64,59 @@
 	font-size: 0.85rem;
 	letter-spacing: 0.12em;
 	text-transform: uppercase;
+	white-space: nowrap;
 	transition: background-color 0.2s, color 0.2s;
 }
-.navbar a.navbar-support:hover {
+.navbar a.navbar-link:hover {
 	background: var(--mustard);
 	color: var(--ink);
 }
-@media (max-width: 560px) {
-	.navbar-support-text {
+.navbar a.navbar-link svg {
+	width: 1.05rem;
+	height: 1.05rem;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.8;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+/* La sesión guiada va rellena para que sea lo que más se vea */
+.navbar a.navbar-session {
+	background: var(--mustard);
+	color: var(--ink);
+}
+.navbar a.navbar-session:hover {
+	background: var(--paper-light);
+	border-color: var(--paper-light);
+}
+@media (max-width: 1080px) {
+	.navbar-link-text {
 		display: none;
+	}
+	.navbar a.navbar-link {
+		justify-content: center;
+		width: 2.4rem;
+		height: 2.4rem;
+		padding: 0;
+		box-sizing: border-box;
+	}
+	.navbar-links {
+		gap: 0.35rem;
+	}
+}
+@media (max-width: 560px) {
+	.navbar {
+		padding: 0 0.6rem;
+	}
+	.navbar a.navbar-brand {
+		justify-content: flex-start;
+		gap: 0.5rem;
+	}
+	.navbar a h4 {
+		font-size: 1.05rem;
+		letter-spacing: 0.1em;
+	}
+	.navbar-links {
+		right: 0.6rem;
 	}
 }

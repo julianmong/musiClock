@@ -172,7 +172,7 @@ export const DEGREE_MODES = {
 	],
 	melodicMinor: [
 		"Dórico ♮7",
-		"Dórico ♭2",
+		"Frigio ♮6",
 		"Lidio ♯5",
 		"Mixolidio ♯4",
 		"Mixolidio ♭6",

@@ -13,6 +13,7 @@ import { useNoteGlow } from "../hooks/useNoteGlow";
 import { useEffect, useState } from "react";
 import KeyCaps from "./KeyCaps";
 import KeyHint from "./KeyHint";
+import PitchControls from "./PitchControls";
 
 const OCTAVE_OPTIONS = [2, 3, 4, 5, 6];
 const TOTAL_NOTES = 12;
@@ -29,9 +30,6 @@ const TOTAL_NOTES = 12;
  */
 const Clock = ({ polygon, notesAvailable, intervalSemitones, showHarmonic = true, stickers = true, selector, children }) => {
 	const baseNotes = useStore(store => store.baseNotes);
-	const baseAccidental = useStore(store => store.baseAccidental);
-	const setBaseNotes = useStore(store => store.setBaseNotes);
-	const setBaseAccidental = useStore(store => store.setBaseAccidental);
 	const [octave, setOctave] = useState(4);
 	const { isGlowing, flash, press, release, flashChord, flashSequence } = useNoteGlow();
 	const isIntervalMode = intervalSemitones !== undefined && intervalSemitones !== null;
@@ -48,14 +46,6 @@ const Clock = ({ polygon, notesAvailable, intervalSemitones, showHarmonic = true
 				})
 			: [];
 
-	const handleAccidental = e => {
-		setBaseAccidental(e.target.value);
-		setBaseNotes(baseNotes[0], e.target.value);
-	};
-	const handleRootNote = e => {
-		setBaseNotes(e.target.value, baseAccidental);
-		setBaseAccidental(baseAccidental);
-	};
 	const handleOctave = e => setOctave(Number(e.target.value));
 
 	// En modo intervalo solo suenan la raíz y la nota destino (12 semitonos
@@ -127,6 +117,7 @@ const Clock = ({ polygon, notesAvailable, intervalSemitones, showHarmonic = true
 		<section className="clock-container">
 			<div className="clock-layout">
 				<ClockStickers mode={stickers} selector={selector}>
+				<div className="clock-column">
 				<div className="clock has-key-caps">
 					{isIntervalMode ? (
 						renderIntervalFigure()
@@ -161,34 +152,11 @@ const Clock = ({ polygon, notesAvailable, intervalSemitones, showHarmonic = true
 						noteColor={index => getNoteColor(baseNotes[index])}
 					/>
 				</div>
+				<PitchControls />
+				</div>
 				</ClockStickers>
 
 				<div className="clock-side">
-					<section className="controls">
-						<label className="control-field">
-							<span className="control-label">Raíz</span>
-							<select name="musicNotes" id="music-notes" onChange={handleRootNote} value={baseNotes[0]}>
-								{baseNotes.map(note => (
-									<option key={note}>{note}</option>
-								))}
-							</select>
-						</label>
-						<label className="control-field">
-							<span className="control-label">Alteración</span>
-							<select name="accidentals" id="accidentals" onChange={handleAccidental} value={baseAccidental}>
-								<option value="#/b">Enarmónicos (#/b)</option>
-								<option value="#">Sostenidos (#)</option>
-								<option value="b">Bemoles (b)</option>
-							</select>
-						</label>
-						<select name="octave" id="octave" onChange={handleOctave} value={octave}>
-							{OCTAVE_OPTIONS.map(opt => (
-								<option key={opt} value={opt}>
-									Octava {opt}
-								</option>
-							))}
-						</select>
-					</section>
 					<div className="play-controls">
 						<button type="button" className="play-button" onClick={playMelodic}>
 							<span className="play-icon" aria-hidden="true" />Melódico
@@ -199,6 +167,15 @@ const Clock = ({ polygon, notesAvailable, intervalSemitones, showHarmonic = true
 							</button>
 						)}
 					</div>
+					<section className="controls octave-controls">
+						<select name="octave" id="octave" onChange={handleOctave} value={octave} aria-label="Octava">
+							{OCTAVE_OPTIONS.map(opt => (
+								<option key={opt} value={opt}>
+									Octava {opt}
+								</option>
+							))}
+						</select>
+					</section>
 					<KeyHint />
 					{children}
 				</div>
