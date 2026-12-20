@@ -7,6 +7,7 @@ import { useNoteGlow } from "../hooks/useNoteGlow";
 import { makeChromaticScale } from "../utils/musicFunctions";
 import { getNoteColor } from "../utils/noteColors";
 import { playNote, playChord, playSequence, getPitch, getPitches, stopAll } from "../utils/audioEngine";
+import { useT } from "../i18n/I18nProvider";
 import "../styles/dial.css";
 import "../styles/quiz.css";
 
@@ -58,6 +59,7 @@ function sameIndices(a, b) {
  * `answerOctave: true` y se acierta pulsando "+8va". En las demás preguntas no debe estar pulsado.
  */
 const TopicQuiz = ({ title, questions, octaveButton = false }) => {
+	const t = useT();
 	const { isGlowing, flash, flashChord, flashSequence } = useNoteGlow();
 	const toolNotes = useStore(store => store.baseNotes);
 	const baseAccidental = useStore(store => store.baseAccidental);
@@ -141,13 +143,13 @@ const TopicQuiz = ({ title, questions, octaveButton = false }) => {
 
 	return (
 		<section className="topic-quiz">
-			<h2>Pon a prueba lo aprendido{title ? `: ${title}` : ""}</h2>
+			<h2>{t("Pon a prueba lo aprendido")}{title ? `: ${t(title)}` : ""}</h2>
 			<p className="quiz-score">
-				Aciertos: {score} / {order.length}
+				{t("Aciertos")}: {score} / {order.length}
 			</p>
-			<p className="quiz-prompt">{currentQuestion.prompt}</p>
+			<p className="quiz-prompt">{t(currentQuestion.prompt)}</p>
 			<p className="quiz-root">
-				Raíz de esta pregunta: <strong>{baseNotes[0]}</strong>
+				{t("Raíz de esta pregunta")}: <strong>{baseNotes[0]}</strong>
 			</p>
 
 			<div className="quiz-clock">
@@ -197,29 +199,29 @@ const TopicQuiz = ({ title, questions, octaveButton = false }) => {
 
 			<div className="play-controls">
 				<button type="button" className="play-button" onClick={playMelodic} disabled={!canPlay}>
-					<span className="play-icon" aria-hidden="true" />Melódico
+					<span className="play-icon" aria-hidden="true" />{t("Melódico")}
 				</button>
 				<button type="button" className="play-button" onClick={playHarmonic} disabled={!canPlay}>
-					<span className="play-icon" aria-hidden="true" />Armónico
+					<span className="play-icon" aria-hidden="true" />{t("Armónico")}
 				</button>
 			</div>
 
 			{!feedback && (
 				<button className="quiz-check-button" onClick={checkAnswer} disabled={selected.length < 2 && !octaveUp}>
-					Comprobar
+					{t("Comprobar")}
 				</button>
 			)}
 
 			{feedback && (
 				<div className={`quiz-feedback ${feedback}`}>
-					<p className="quiz-feedback-title">{feedback === "correct" ? "¡Correcto! 🎉" : "No es correcto."}</p>
+					<p className="quiz-feedback-title">{feedback === "correct" ? t("¡Correcto! 🎉") : t("No es correcto.")}</p>
 					<p className="quiz-explanation">
-							Notas de la respuesta: {currentQuestion.answerIndices.map(index => baseNotes[index]).join(" · ")}
-							{currentQuestion.answerOctave ? ` · ${baseNotes[0]} (una octava arriba)` : ""}
+							{t("Notas de la respuesta")}: {currentQuestion.answerIndices.map(index => baseNotes[index]).join(" · ")}
+							{currentQuestion.answerOctave ? ` · ${baseNotes[0]} ${t("(una octava arriba)")}` : ""}
 						</p>
-						{currentQuestion.explanation && <p className="quiz-explanation">{currentQuestion.explanation}</p>}
+						{currentQuestion.explanation && <p className="quiz-explanation">{t(currentQuestion.explanation)}</p>}
 					<button className="quiz-next-button" onClick={nextQuestion}>
-						{step + 1 >= order.length ? "Reiniciar cuestionario" : "Siguiente pregunta"}
+						{step + 1 >= order.length ? t("Reiniciar cuestionario") : t("Siguiente pregunta")}
 					</button>
 				</div>
 			)}

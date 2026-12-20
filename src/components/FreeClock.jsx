@@ -13,6 +13,7 @@ import { getNoteColor, isAccidental } from "../utils/noteColors";
 import { useNoteGlow } from "../hooks/useNoteGlow";
 import "../styles/dial.css";
 import "../styles/freeClock.css";
+import { useT } from "../i18n/I18nProvider";
 
 const OCTAVE_OPTIONS = [2, 3, 4, 5, 6];
 
@@ -24,6 +25,7 @@ const OCTAVE_OPTIONS = [2, 3, 4, 5, 6];
  * usando el mismo offset de -60° (raíz a las "10") que el resto de la app.
  */
 const FreeClock = ({ notes, onSelectionChange, children }) => {
+	const t = useT();
 	const [selected, setSelected] = useState([]);
 	const [octave, setOctave] = useState(4);
 	const total = notes.length;
@@ -126,7 +128,7 @@ const FreeClock = ({ notes, onSelectionChange, children }) => {
 							onClick={() => playSelection("arpeggio")}
 							disabled={selected.length === 0}
 						>
-							<span className="play-icon" aria-hidden="true" />Melódico
+							<span className="play-icon" aria-hidden="true" />{t("Melódico")}
 						</button>
 						<button
 							type="button"
@@ -134,17 +136,17 @@ const FreeClock = ({ notes, onSelectionChange, children }) => {
 							onClick={() => playSelection("chord")}
 							disabled={selected.length < 2}
 						>
-							<span className="play-icon" aria-hidden="true" />Armónico
+							<span className="play-icon" aria-hidden="true" />{t("Armónico")}
 						</button>
 					</div>
 					<div className="free-clock-controls">
 						<button type="button" onClick={reset} disabled={selected.length === 0}>
-							↺ Reiniciar
+							{t("↺ Reiniciar")}
 						</button>
-						<select className="free-clock-octave" value={octave} onChange={e => setOctave(Number(e.target.value))} aria-label="Octava">
+						<select className="free-clock-octave" value={octave} onChange={e => setOctave(Number(e.target.value))} aria-label={t("Octava")}>
 							{OCTAVE_OPTIONS.map(opt => (
 								<option key={opt} value={opt}>
-									Octava {opt}
+									{t("Octava {n}", { n: opt })}
 								</option>
 							))}
 						</select>

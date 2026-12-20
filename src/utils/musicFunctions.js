@@ -177,9 +177,11 @@ export function getIntervalShortLabel(semitones) {
  * devuelve su patrón de tonos (T) y semitonos (st) entre grados
  * consecutivos, p.ej. la escala mayor -> "T - T - st - T - T - T - st".
  */
-export function getStepPattern(indices) {
-	const stepLabels = { 1: "st", 2: "T", 3: "T+st" };
+export function getStepPattern(indices, lang = "es") {
+	// En español: T = tono, st = semitono. En inglés: W = whole step, H = half step.
+	const stepLabels = lang === "en" ? { 1: "H", 2: "W", 3: "W+H" } : { 1: "st", 2: "T", 3: "T+st" };
+	const unit = lang === "en" ? "H" : "st";
 	const withWrap = [...indices, indices[0] + 12];
 	const diffs = withWrap.slice(1).map((value, index) => value - withWrap[index]);
-	return diffs.map(diff => stepLabels[diff] || `${diff}st`).join(" - ");
+	return diffs.map(diff => stepLabels[diff] || `${diff}${unit}`).join(" - ");
 }

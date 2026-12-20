@@ -3,6 +3,7 @@ import ClockWrapper from "../components/ClockWrapper";
 import { useStore } from "../store";
 import "../styles/freeClock.css";
 import "../styles/clock.css";
+import { useT } from "../i18n/I18nProvider";
 
 /**
  * Exploración libre: sección puramente exploratoria. El usuario toca los
@@ -11,6 +12,7 @@ import "../styles/clock.css";
  * intervalos/acordes/escalas (eso vive en el cuestionario de cada tema).
  */
 const FreeExploration = () => {
+	const t = useT();
 	const baseNotes = useStore(store => store.baseNotes);
 
 	return (
@@ -22,16 +24,12 @@ const FreeExploration = () => {
 			<div className="topic-body">
 			<section className="topic-content">
 				<div className="topic-introduction">
-					<h2>Exploración libre</h2>
+					<h2>{t("Exploración libre")}</h2>
 					<p>
-						Aquí puedes tocar los puntos del reloj cromático en el orden que quieras para ir dibujando tu propia
-						figura, sin partir de ningún intervalo, acorde o escala predefinidos: selecciona cualquier nota, en
-						cualquier orden, y arma las figuras que quieras a placer.
+						{t("Aquí puedes tocar los puntos del reloj cromático en el orden que quieras para ir dibujando tu propia figura, sin partir de ningún intervalo, acorde o escala predefinidos: selecciona cualquier nota, en cualquier orden, y arma las figuras que quieras a placer.")}
 					</p>
 					<p>
-						Puedes tocar de nuevo una nota seleccionada para quitarla del recorrido, escuchar tu figura como
-						arpegio o de forma simultánea, cambiar de octava, y reiniciar cuando quieras empezar de cero. También
-						puedes usar el teclado del computador para tocar las notas, como si fuera un pequeño piano.
+						{t("Puedes tocar de nuevo una nota seleccionada para quitarla del recorrido, escuchar tu figura como arpegio o de forma simultánea, cambiar de octava, y reiniciar cuando quieras empezar de cero. También puedes usar el teclado del computador para tocar las notas, como si fuera un pequeño piano.")}
 					</p>
 				</div>
 			</section>

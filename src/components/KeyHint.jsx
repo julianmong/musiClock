@@ -1,4 +1,5 @@
 import { PIANO_KEYS } from "../hooks/useKeyboardPiano";
+import { useT } from "../i18n/I18nProvider";
 
 /**
  * Pista de que el reloj se toca con el teclado: un pequeño icono de dos manos sobre un
@@ -8,9 +9,10 @@ import { PIANO_KEYS } from "../hooks/useKeyboardPiano";
  * No se muestra en pantallas táctiles (ver dial.css).
  */
 const KeyHint = () => {
+	const t = useT();
 	const keys = PIANO_KEYS.join(" ");
 	return (
-		<div className="key-hint" role="note" aria-label={`También puedes tocar con el teclado: ${keys}. La tecla menos baja una octava y la tecla más sube una octava.`}>
+		<div className="key-hint" role="note" aria-label={t("También puedes tocar con el teclado: {keys}. La tecla menos baja una octava y la tecla más sube una octava.", { keys })}>
 			<div className="key-hint-sticker">
 			<svg className="key-hint-icon" viewBox="0 0 140 64" aria-hidden="true" focusable="false">
 				{/* teclado de computador: base, tres filas de teclas y barra espaciadora */}
@@ -46,8 +48,8 @@ const KeyHint = () => {
 			</svg>
 			</div>
 			<p className="key-hint-octave">
-				<span><kbd>+</kbd> octava aguda</span>
-				<span><kbd>-</kbd> octava grave</span>
+				<span><kbd>+</kbd> {t("octava aguda")}</span>
+				<span><kbd>-</kbd> {t("octava grave")}</span>
 			</p>
 		</div>
 	);

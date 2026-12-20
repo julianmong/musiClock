@@ -6,6 +6,7 @@ import ClockWrapper from "../components/ClockWrapper";
 import TopicQuiz from "../components/TopicQuiz";
 import { useStore } from "../store";
 import { useState } from "react";
+import { useT } from "../i18n/I18nProvider";
 import IntervalStaff from "../components/IntervalStaff";
 import { intervalExamples, getClipUrl } from "../constants/intervalExamples";
 import "../styles/clock.css";
@@ -85,28 +86,32 @@ const intervalInfo = [
 	},
 ];
 
-const intervalQuizQuestions = Array.from({ length: 11 }, (_, i) => {
-	const semitones = i + 1;
-	return {
-		prompt: `Toca la nota que forma un intervalo de "${intervalsNames[semitones]}" con la raíz (la nota naranja).`,
-		answerIndices: [0, semitones],
-		explanation: `La distancia entre ambas notas es de ${semitones} semitono${semitones === 1 ? "" : "s"}.`,
-	};
-});
+function buildQuizQuestions(t) {
+	const questions = Array.from({ length: 11 }, (_, i) => {
+		const semitones = i + 1;
+		return {
+			prompt: t('Toca la nota que forma un intervalo de "{name}" con la raíz (la nota naranja).', { name: t(intervalsNames[semitones]) }),
+			answerIndices: [0, semitones],
+			explanation: t("La distancia entre ambas notas es de {n}.", { n: formatSemitones(t, semitones) }),
+		};
+	});
+	// La octava justa cae en el mismo punto del reloj que la raíz: se responde con el botón "+8va".
+	questions.push({
+		prompt: t('Forma una "{name}" con la raíz (la nota naranja): pulsa "+8va" para subirla una octava.', { name: t(intervalsNames[12]) }),
+		answerIndices: [0],
+		answerOctave: true,
+		explanation: t("La octava es la misma nota con el doble de frecuencia: son 12 semitonos y por eso cae en el mismo punto del reloj."),
+	});
+	return questions;
+}
 
-// La octava justa cae en el mismo punto del reloj que la raíz: se responde con el botón "+8va".
-intervalQuizQuestions.push({
-	prompt: `Forma una "${intervalsNames[12]}" con la raíz (la nota naranja): pulsa "+8va" para subirla una octava.`,
-	answerIndices: [0],
-	answerOctave: true,
-	explanation: "La octava es la misma nota con el doble de frecuencia: son 12 semitonos y por eso cae en el mismo punto del reloj.",
-});
-
-function formatSemitones(semitones) {
-	return `${semitones} semitono${semitones === 1 ? "" : "s"}`;
+function formatSemitones(t, semitones) {
+	return t(semitones === 1 ? "{n} semitono" : "{n} semitonos", { n: semitones });
 }
 
 const Intervalos = () => {
+	const t = useT();
+	const quizQuestions = buildQuizQuestions(t);
 	const [intervalSelection, setIntervalSelection] = useState(0);
 	const baseNotes = useStore(store => store.baseNotes);
 	const baseAccidental = useStore(store => store.baseAccidental);
@@ -142,10 +147,10 @@ const Intervalos = () => {
 		<section className="topic-page intervals">
 			<ClockWrapper openSignal={openSignal}>
 				<Clock intervalSemitones={intervalSelection}
-					selector={<select aria-label="Intervalo" name="intervals" id="intervals" onChange={handleIntervalSelection} value={intervalSelection}>
+					selector={<select aria-label={t("Intervalo")} name="intervals" id="intervals" onChange={handleIntervalSelection} value={intervalSelection}>
 							{intervalsNames.map((interval, index) => (
 								<option key={interval} value={index}>
-									{interval}
+									{t(interval)}
 								</option>
 							))}
 						</select>}
@@ -153,7 +158,7 @@ const Intervalos = () => {
 					<div className="result-container">
 						<h3>
 							{getNotesLabel(intervalSelection)}{" "}
-							<span className="semitones">{formatSemitones(intervalSelection)}</span>
+							<span className="semitones">{formatSemitones(t, intervalSelection)}</span>
 						</h3>
 					</div>
 				</Clock>
@@ -162,43 +167,35 @@ const Intervalos = () => {
 			<div className="topic-body">
 				<section className="topic-content">
 					<div className="topic-introduction">
-						<h2>Intervalos</h2>
+						<h2>{t("Intervalos")}</h2>
 						<p>
-							Un intervalo es la distancia entre dos notas, y se mide en <strong>semitonos</strong>. En el reloj
-							cromático, cada paso hacia la nota contigua (en el sentido de las manecillas) equivale a 1
-							semitono: es la unidad con la que se miden todos los demás intervalos.
+							{t.rich("Un intervalo es la distancia entre dos notas, y se mide en <b>semitonos</b>. En el reloj cromático, cada paso hacia la nota contigua (en el sentido de las manecillas) equivale a 1 semitono: es la unidad con la que se miden todos los demás intervalos.")}
 						</p>
 						<p>
-							Si las dos notas suenan a la vez, el intervalo es <strong>armónico</strong>; si suenan una tras
-							otra, es <strong>melódico</strong>. Aquí trabajamos los intervalos simples, que no superan la
-							octava (12 semitonos).
+							{t.rich("Si las dos notas suenan a la vez, el intervalo es <b>armónico</b>; si suenan una tras otra, es <b>melódico</b>. Aquí trabajamos los intervalos simples, que no superan la octava (12 semitonos).")}
 						</p>
 						<p>
-							La nota naranja es el punto de partida. Elige un intervalo en el selector del reloj y verás la
-							curva que une ambas notas.
+							{t("La nota naranja es el punto de partida. Elige un intervalo en el selector del reloj y verás la curva que une ambas notas.")}
 						</p>
 					</div>
 				</section>
 
 				<section className="topic-explanation">
-					<h3>¿Cómo se clasifican?</h3>
+					<h3>{t("¿Cómo se clasifican?")}</h3>
 					<div className="structure-grid">
 						{Object.entries(categories).map(([key, category]) => (
 							<div key={key} className={`structure-card is-${key}`}>
-								<h3>{category.label}</h3>
-								<p>{category.description}</p>
+								<h3>{t(category.label)}</h3>
+								<p>{t(category.description)}</p>
 							</div>
 						))}
 					</div>
 				</section>
 
 				<section className="topic-explanation">
-					<h3>Los 13 intervalos simples</h3>
+					<h3>{t("Los 13 intervalos simples")}</h3>
 					<p className="section-hint">
-						Cada tarjeta indica la distancia en semitonos, las notas que forma con la raíz que tengas
-						seleccionada y un fragmento real de una grabación de jazz donde suena ese intervalo: lo escuchas
-						con el botón y ves en el pentagrama las dos notas que se oyen en la canción. Haz click en una tarjeta
-						para ver el intervalo en el reloj.
+						{t("Cada tarjeta indica la distancia en semitonos, las notas que forma con la raíz que tengas seleccionada y un fragmento real de una grabación de jazz donde suena ese intervalo: lo escuchas con el botón y ves en el pentagrama las dos notas que se oyen en la canción. Haz click en una tarjeta para ver el intervalo en el reloj.")}
 					</p>
 					<div className="structure-grid">
 						{intervalInfo.map((info, semitones) => (
@@ -207,28 +204,27 @@ const Intervalos = () => {
 								className={`structure-card is-${info.category} ${selectableCardClass(semitones === intervalSelection)}`}
 								{...selectableCardProps(semitones === intervalSelection, () => selectFromCard(semitones))}
 							>
-								<h3>{intervalsNames[semitones]}</h3>
+								<h3>{t(intervalsNames[semitones])}</h3>
 								<span className="structure-formula">
-									{formatSemitones(semitones)} · {getNotesLabel(semitones)}
+									{formatSemitones(t, semitones)} · {getNotesLabel(semitones)}
 								</span>
-								<span className="interval-tag">{categories[info.category].label}</span>
-								<p>{info.desc}</p>
+								<span className="interval-tag">{t(categories[info.category].label)}</span>
+								<p>{t(info.desc)}</p>
 								<div className="interval-reference">
 									<p>
-										<strong>Referencia:</strong> {intervalExamples[semitones].song}
+										<strong>{t("Referencia:")}</strong> {intervalExamples[semitones].song}
 									</p>
 									<IntervalStaff
 										noteNames={intervalExamples[semitones].notes}
 										semitones={semitones}
 										direction={intervalExamples[semitones].direction}
 										firstOctave={intervalExamples[semitones].firstOctave}
-										label={`Notas del fragmento de ${intervalExamples[semitones].song}: ${intervalExamples[semitones].notes.join(" - ")}`}
+										label={t("Notas del fragmento de {song}: {notes}", { song: intervalExamples[semitones].song, notes: intervalExamples[semitones].notes.join(" - ") })}
 									/>
 									<p className="interval-notes-caption">
-										Las dos primeras notas {intervalExamples[semitones].by} son{" "}
+										{t("Las dos primeras notas {by} son", { by: t(intervalExamples[semitones].by) })}{" "}
 										<strong>{intervalExamples[semitones].notes.join(" → ")}</strong>
-										{intervalExamples[semitones].direction < 0 ? " (intervalo descendente)" : ""}: este es el
-										fragmento que suena como referencia.
+										{intervalExamples[semitones].direction < 0 ? ` ${t("(intervalo descendente)")}` : ""}: {t("este es el fragmento que suena como referencia.")}
 									</p>
 									<button
 										type="button"
@@ -237,14 +233,14 @@ const Intervalos = () => {
 										onKeyDown={event => event.stopPropagation()}
 									>
 										<span className="play-icon" aria-hidden="true" />
-										{openClip.semitones === semitones ? "Cerrar fragmento" : "Escuchar fragmento"}
+										{openClip.semitones === semitones ? t("Cerrar fragmento") : t("Escuchar fragmento")}
 									</button>
 									{openClip.semitones === semitones && (
 										<div className="clip-player" onClick={event => event.stopPropagation()}>
 											<iframe
 												key={openClip.run}
 												src={getClipUrl(intervalExamples[semitones])}
-												title={`Fragmento de ${intervalExamples[semitones].song}`}
+												title={t("Fragmento de {song}", { song: intervalExamples[semitones].song })}
 												allow="autoplay; encrypted-media; picture-in-picture"
 												allowFullScreen
 												loading="lazy"
@@ -257,7 +253,7 @@ const Intervalos = () => {
 					</div>
 				</section>
 
-				<TopicQuiz title="Intervalos" questions={intervalQuizQuestions} octaveButton />
+				<TopicQuiz title="Intervalos" questions={quizQuestions} octaveButton />
 			</div>
 		</section>
 	);

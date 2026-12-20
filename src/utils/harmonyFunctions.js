@@ -189,3 +189,19 @@ export const DEGREE_MODES = {
 		"Locrio ♭♭7",
 	],
 };
+
+const MODE_WORDS_EN = {
+	Jónico: "Ionian",
+	Dórico: "Dorian",
+	Frigio: "Phrygian",
+	Lidio: "Lydian",
+	Mixolidio: "Mixolydian",
+	Eólico: "Aeolian",
+	Locrio: "Locrian",
+};
+
+/** Nombre del modo en el idioma pedido ("es" lo deja igual; "en" traduce el nombre y conserva las alteraciones). */
+export function getModeLabel(mode, lang = "es") {
+	if (lang !== "en") return mode;
+	return mode.replace(/[A-Za-zÁ-ú]+/g, word => MODE_WORDS_EN[word] ?? word);
+}

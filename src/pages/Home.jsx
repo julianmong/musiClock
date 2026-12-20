@@ -5,7 +5,9 @@ import "../styles/home.css";
 import { useStore } from "../store";
 import { makeScale } from "../utils/musicFunctions";
 import { drawAScale } from "../utils/polygonsFunctions";
+import { useT } from "../i18n/I18nProvider";
 const Home = () => {
+	const t = useT();
 	const baseNotes = useStore(store => store.baseNotes);
 	const baseAccidental = useStore(store => store.baseAccidental);
 	const newMajorScale = makeScale(baseNotes[0], baseAccidental, "major");
@@ -21,7 +23,7 @@ const Home = () => {
 
 			<section className="intro-section">
 				<h1>Chromaclock</h1>
-				<Link className="start-icon" to="/learn" aria-label="Entrar a Chromaclock: haz clic para comenzar" title="Haz clic para comenzar">
+				<Link className="start-icon" to="/learn" aria-label={t("Entrar a Chromaclock: haz clic para comenzar")} title={t("Haz clic para comenzar")}>
 					<img className="start-icon-img" src={logo} alt="" />
 					<span className="start-ripple" aria-hidden="true" />
 					<svg className="start-hand" viewBox="0 0 64 72" aria-hidden="true" focusable="false">

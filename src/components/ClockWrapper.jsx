@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import logo from "../assets/chromaclock.png";
 import "../App.css";
+import { useT } from "../i18n/I18nProvider";
 
 /**
  * Panel de la herramienta (el reloj cromático).
@@ -14,6 +15,7 @@ const SWIPE_CLOSE_DISTANCE = 90; // px que hay que arrastrar hacia abajo para ce
 const DRAWER_MEDIA = "(max-width: 959.98px)";
 
 const ClockWrapper = ({ children, openSignal = 0 }) => {
+	const t = useT();
 	const [isOpen, setIsOpen] = useState(false);
 	const panelRef = useRef(null);
 	const scrollRef = useRef(null);
@@ -108,17 +110,17 @@ const ClockWrapper = ({ children, openSignal = 0 }) => {
 				type="button"
 				role="switch"
 				aria-checked={isOpen}
-				aria-label={isOpen ? "Ocultar el reloj cromático" : "Mostrar el reloj cromático"}
+				aria-label={isOpen ? t("Ocultar el reloj cromático") : t("Mostrar el reloj cromático")}
 				className="tool-toggle"
 				onClick={() => setIsOpen(open => !open)}
 			>
 				<span className="tool-toggle-track">
 					<img className="tool-toggle-knob" src={logo} alt="" />
 				</span>
-				<span>Reloj</span>
+				<span>{t("Reloj")}</span>
 			</button>
 			{isOpen && <div className="tool-backdrop" onClick={() => setIsOpen(false)} />}
-			<aside ref={panelRef} className={`tool-panel${isOpen ? " is-open" : ""}`} aria-label="Reloj cromático">
+			<aside ref={panelRef} className={`tool-panel${isOpen ? " is-open" : ""}`} aria-label={t("Reloj cromático")}>
 				{/* El desplazamiento va en un contenedor interior: así la cinta del selector puede sobresalir
 				    por el borde superior del cajón sin recortarse. */}
 				<div ref={scrollRef} className="tool-panel-scroll">

@@ -1,5 +1,6 @@
 import Clock from "../components/Clock";
 import { useState } from "react";
+import { useT } from "../i18n/I18nProvider";
 import { useStore } from "../store";
 import { makeChord, getIntervalShortLabel } from "../utils/musicFunctions";
 import { drawAChord } from "../utils/polygonsFunctions";
@@ -75,16 +76,20 @@ function getChordName(key) {
 	return chordNames[normalizeChordKey(key)];
 }
 
-const chordQuizQuestions = chordOrder.map(key => {
-	const indices = getChordIndices(key);
-	return {
-		prompt: `Construye el "${getChordName(key)}" a partir de la raíz (la nota naranja).`,
-		answerIndices: indices,
-		explanation: `Fórmula: ${indices.map(index => getIntervalShortLabel(index)).join(" · ")}`,
-	};
-});
+function buildQuizQuestions(t) {
+	return chordOrder.map(key => {
+		const indices = getChordIndices(key);
+		return {
+			prompt: t('Construye el "{name}" a partir de la raíz (la nota naranja).', { name: t(getChordName(key)) }),
+			answerIndices: indices,
+			explanation: `${t("Fórmula")}: ${indices.map(index => t(getIntervalShortLabel(index))).join(" · ")}`,
+		};
+	});
+}
 
 const Acordes = () => {
+	const t = useT();
+	const quizQuestions = buildQuizQuestions(t);
 	const baseNotes = useStore(store => store.baseNotes);
 	const baseAccidental = useStore(store => store.baseAccidental);
 	const [selectedChord, setSelectedChord] = useState("major");
@@ -104,22 +109,12 @@ const Acordes = () => {
 		<section className="topic-page chords">
 			<ClockWrapper openSignal={openSignal}>
 				<Clock polygon={newPolygonChord} notesAvailable={newChord}
-					selector={<select aria-label="Acorde" name="scale" id="scale" onChange={handleSelectedChord} value={selectedChord}>
-							<option value="major">Acorde mayor</option>
-							<option value="minor">Acorde menor</option>
-							<option value="major6">Acorde mayor 6</option>
-							<option value="sus2">Acorde sus2</option>
-							<option value="sus4">Acorde sus4</option>
-							<option value="sus4sus2">Acorde sus4 sus2</option>
-							<option value="diminished">Acorde disminuido</option>
-							<option value="augmented">Acorde aumentado</option>
-							<option value="major7">Acorde maj7</option>
-							<option value="dominant7">Acorde dominante7</option>
-							<option value="minor7">Acorde menor7</option>
-							<option value="minor7b5">Acorde menor7 bemol5</option>
-							<option value="diminished7">Acorde disminuido7</option>
-							<option value="augmented-maj7">Acorde aumentado maj7</option>
-							<option value="augmented7">Acorde aumentado7</option>
+					selector={<select aria-label={t("Acorde")} name="scale" id="scale" onChange={handleSelectedChord} value={selectedChord}>
+							{chordOrder.map(key => (
+								<option key={key} value={key}>
+									{t(getChordName(key))}
+								</option>
+							))}
 						</select>}
 				>
 				</Clock>
@@ -127,19 +122,12 @@ const Acordes = () => {
 			<div className="topic-body">
 			<div className="topic-content">
 				<div className="topic-introduction">
-					<h2>Acordes</h2>
+					<h2>{t("Acordes")}</h2>
 					<p>
-						Un acorde es la combinación de tres o más notas que suenan simultáneamente. Todos los acordes se
-						construyen apilando intervalos sobre una nota fundamental, así que si ya conoces los intervalos,
-						puedes pensar cada acorde como una receta hecha con ellos. Los acordes de tres notas se llaman
-						tríadas, y si les añadimos una cuarta nota (casi siempre una séptima) obtenemos acordes de cuatro
-						notas o «acordes con séptima».
+						{t("Un acorde es la combinación de tres o más notas que suenan simultáneamente. Todos los acordes se construyen apilando intervalos sobre una nota fundamental, así que si ya conoces los intervalos, puedes pensar cada acorde como una receta hecha con ellos. Los acordes de tres notas se llaman tríadas, y si les añadimos una cuarta nota (casi siempre una séptima) obtenemos acordes de cuatro notas o «acordes con séptima».")}
 					</p>
 					<p>
-						A continuación tienes las 15 estructuras que puedes construir y escuchar en el reloj cromático de
-						esta sección, con la fórmula de intervalos (medida siempre desde la fundamental) y una breve
-						descripción de su sonoridad y su uso más habitual. Haz click en una tarjeta para ver esa
-						estructura en el reloj.
+						{t("A continuación tienes las 15 estructuras que puedes construir y escuchar en el reloj cromático de esta sección, con la fórmula de intervalos (medida siempre desde la fundamental) y una breve descripción de su sonoridad y su uso más habitual. Haz click en una tarjeta para ver esa estructura en el reloj.")}
 					</p>
 				</div>
 				<div className="structure-grid">
@@ -149,21 +137,21 @@ const Acordes = () => {
 							className={`structure-card ${selectableCardClass(key === selectedChord)}`}
 							{...selectableCardProps(key === selectedChord, () => selectFromCard(key))}
 						>
-							<h3>{getChordName(key)}</h3>
+							<h3>{t(getChordName(key))}</h3>
 							<span className="structure-formula">
 								{getChordIndices(key)
-									.map(index => getIntervalShortLabel(index))
+									.map(index => t(getIntervalShortLabel(index)))
 									.join(" · ")}
 							</span>
 							<span className="structure-notes">
-								<strong>Notas:</strong> {getChordNotes(key, baseNotes)}
+								<strong>{t("Notas")}:</strong> {getChordNotes(key, baseNotes)}
 							</span>
-							<p>{chordDescriptions[key]}</p>
+							<p>{t(chordDescriptions[key])}</p>
 						</div>
 					))}
 				</div>
 			</div>
-			<TopicQuiz title="Acordes" questions={chordQuizQuestions} />
+			<TopicQuiz title="Acordes" questions={quizQuestions} />
 			</div>
 		</section>
 	);

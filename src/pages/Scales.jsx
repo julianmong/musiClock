@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useI18n } from "../i18n/I18nProvider";
 import Clock from "../components/Clock";
 import { useStore } from "../store";
 import { makeScale, getStepPattern } from "../utils/musicFunctions";
@@ -59,18 +60,22 @@ function getScaleName(key) {
 }
 
 // La cromática queda fuera del cuestionario: tocar las 12 notas no evalúa nada.
-const scaleQuizQuestions = scaleOrder
-	.filter(key => key !== "chromatic")
-	.map(key => {
-		const indices = getScaleIndices(key);
-		return {
-			prompt: `Construye la "${getScaleName(key)}" a partir de la raíz (la nota naranja).`,
-			answerIndices: indices,
-			explanation: `Patrón: ${getStepPattern(indices)}`,
-		};
-	});
+function buildQuizQuestions(t, lang) {
+	return scaleOrder
+		.filter(key => key !== "chromatic")
+		.map(key => {
+			const indices = getScaleIndices(key);
+			return {
+				prompt: t('Construye la "{name}" a partir de la raíz (la nota naranja).', { name: t(getScaleName(key)) }),
+				answerIndices: indices,
+				explanation: `${t("Patrón")}: ${getStepPattern(indices, lang)}`,
+			};
+		});
+}
 
 const Escalas = () => {
+	const { t, lang } = useI18n();
+	const quizQuestions = buildQuizQuestions(t, lang);
 	const baseNotes = useStore(store => store.baseNotes);
 	const baseAccidental = useStore(store => store.baseAccidental);
 	const [selectedScale, setSelectedScale] = useState("chromatic");
@@ -90,18 +95,12 @@ const Escalas = () => {
 		<section className="topic-page scales">
 			<ClockWrapper openSignal={openSignal}>
 				<Clock polygon={newPolygonScale} notesAvailable={newScale} showHarmonic={false}
-					selector={<select aria-label="Escala" name="scale" id="scale" onChange={handleSelectedScale} value={selectedScale}>
-							<option value="chromatic">Escala cromática</option>
-							<option value="major">Escala mayor natural</option>
-							<option value="minor">Escala menor natural</option>
-							<option value="melodic-minor">Escala menor melódica</option>
-							<option value="armonic-minor">Escala menor armónica</option>
-							<option value="armonic-major">Escala mayor armónica</option>
-							<option value="pentatonic-major">Escala pentatonica mayor</option>
-							<option value="pentatonic-minor">Escala pentatónica menor</option>
-							<option value="st">Escala simétrica dim(1s+2s) </option>
-							<option value="ts">Escala simétrica dim(2s+1s)</option>
-							<option value="augmented">Escala simétrica aumentada</option>
+					selector={<select aria-label={t("Escala")} name="scale" id="scale" onChange={handleSelectedScale} value={selectedScale}>
+							{scaleOrder.map(key => (
+								<option key={key} value={key}>
+									{t(getScaleName(key))}
+								</option>
+							))}
 						</select>}
 				>
 				</Clock>
@@ -109,16 +108,12 @@ const Escalas = () => {
 			<div className="topic-body">
 			<div className="topic-content">
 				<div className="topic-introduction">
-					<h2>Escalas</h2>
+					<h2>{t("Escalas")}</h2>
 					<p>
-						Una escala es un conjunto ordenado de notas que se mueve, grado a grado, desde una nota fundamental
-						hasta su octava. A diferencia de los acordes (donde las notas suenan juntas), en una escala pensamos
-						las notas una tras otra, y lo que le da su carácter es el patrón de distancias entre grados
-						consecutivos: tonos enteros (T) o semitonos (st).
+						{t("Una escala es un conjunto ordenado de notas que se mueve, grado a grado, desde una nota fundamental hasta su octava. A diferencia de los acordes (donde las notas suenan juntas), en una escala pensamos las notas una tras otra, y lo que le da su carácter es el patrón de distancias entre grados consecutivos: tonos enteros (T) o semitonos (st).")}
 					</p>
 					<p>
-						A continuación tienes las 11 escalas disponibles en el reloj cromático de esta sección, con su patrón
-						de tonos y semitonos y una descripción de su sonoridad y su uso más habitual. Haz click en una tarjeta para ver esa escala en el reloj.
+						{t("A continuación tienes las 11 escalas disponibles en el reloj cromático de esta sección, con su patrón de tonos y semitonos y una descripción de su sonoridad y su uso más habitual. Haz click en una tarjeta para ver esa escala en el reloj.")}
 					</p>
 				</div>
 				<div className="structure-grid">
@@ -128,20 +123,20 @@ const Escalas = () => {
 							className={`structure-card ${selectableCardClass(key === selectedScale)}`}
 							{...selectableCardProps(key === selectedScale, () => selectFromCard(key))}
 						>
-							<h3>{getScaleName(key)}</h3>
-							<span className="structure-formula">{getStepPattern(getScaleIndices(key))}</span>
+							<h3>{t(getScaleName(key))}</h3>
+							<span className="structure-formula">{getStepPattern(getScaleIndices(key), lang)}</span>
 							<span className="structure-notes">
-								<strong>Notas:</strong>{" "}
+								<strong>{t("Notas")}:</strong>{" "}
 								{getScaleIndices(key)
 									.map(index => baseNotes[index])
 									.join(" - ")}
 							</span>
-							<p>{scaleDescriptions[key]}</p>
+							<p>{t(scaleDescriptions[key])}</p>
 						</div>
 					))}
 				</div>
 			</div>
-			<TopicQuiz title="Escalas" questions={scaleQuizQuestions} />
+			<TopicQuiz title="Escalas" questions={quizQuestions} />
 			</div>
 		</section>
 	);

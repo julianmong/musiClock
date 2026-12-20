@@ -26,6 +26,7 @@ import { useNoteGlow } from "../hooks/useNoteGlow";
 import "../styles/dial.css";
 import "../styles/clock.css";
 import "../styles/scaleChord.css";
+import { useT } from "../i18n/I18nProvider";
 
 const OCTAVE_OPTIONS = [2, 3, 4, 5, 6];
 const TOTAL_NOTES = 12;
@@ -52,6 +53,7 @@ const frame = value => 2.5 + 0.95 * value;
  * Todo el panel (tipo de acorde, reloj, grados, selectores y reproducción) vive aquí.
  */
 const ScaleChordClock = ({ scaleKey, degree, size, onSelectDegree, onSelectScale, onChangeSize }) => {
+	const t = useT();
 	const baseNotes = useStore(store => store.baseNotes);
 	const [octave, setOctave] = useState(4);
 	const { isGlowing, press, release, flash, flashChord, flashSequence, flashChordSequence } = useNoteGlow();
@@ -147,10 +149,10 @@ const ScaleChordClock = ({ scaleKey, degree, size, onSelectDegree, onSelectScale
 
 	const hint =
 		degree === "all"
-			? "Melódico: la escala nota a nota · Armónico: los siete acordes en orden."
+			? t("Melódico: la escala nota a nota · Armónico: los siete acordes en orden.")
 			: singleChord
-				? "Melódico: el acorde nota a nota · Armónico: el acorde completo."
-				: "Melódico: la escala nota a nota · Armónico: se activa al elegir un grado.";
+				? t("Melódico: el acorde nota a nota · Armónico: el acorde completo.")
+				: t("Melódico: la escala nota a nota · Armónico: se activa al elegir un grado.");
 
 	return (
 		<section className="clock-container scale-chord-clock">
@@ -159,26 +161,26 @@ const ScaleChordClock = ({ scaleKey, degree, size, onSelectDegree, onSelectScale
 					key={`${scaleKey}-${size}-${singleChord.degree}`}
 					className="degree-corner"
 					role="status"
-					aria-label={`Grado seleccionado: ${singleChord.numeral}`}
+					aria-label={t("Grado seleccionado: {n}", { n: singleChord.numeral })}
 					style={{ "--degree-color": DEGREE_COLORS[singleChord.degree] }}
 				>
 					{singleChord.numeral}
 				</span>
 			)}
-			<div className="chord-size-toggle" role="group" aria-label="Tipo de acorde">
+			<div className="chord-size-toggle" role="group" aria-label={t("Tipo de acorde")}>
 				<button type="button" aria-pressed={size === 3} onClick={() => onChangeSize?.(3)}>
-					Tríadas
+					{t("Tríadas")}
 				</button>
 				<button type="button" aria-pressed={size === 4} onClick={() => onChangeSize?.(4)}>
-					Séptimas
+					{t("Séptimas")}
 				</button>
 			</div>
 
 			<div className="clock-layout">
-				<ClockStickers selector={<select name="scale" id="scale" onChange={e => onSelectScale?.(e.target.value)} value={scaleKey} aria-label="Escala">
+				<ClockStickers selector={<select name="scale" id="scale" onChange={e => onSelectScale?.(e.target.value)} value={scaleKey} aria-label={t("Escala")}>
 							{HARMONIC_SCALES.map(scale => (
 								<option key={scale.key} value={scale.key}>
-									{scale.name}
+									{t(scale.name)}
 								</option>
 							))}
 						</select>}>
@@ -273,24 +275,24 @@ const ScaleChordClock = ({ scaleKey, degree, size, onSelectDegree, onSelectScale
 					<div className="degree-caption" aria-live="polite">
 						{singleChord && (
 							<div className="degree-detail">
-								<p className="degree-title">{singleChord.qualityName}</p>
+								<p className="degree-title">{t(singleChord.qualityName)}</p>
 								<dl className="degree-fields">
 									<div>
-										<dt>Acorde</dt>
+										<dt>{t("Acorde")}</dt>
 										<dd>{getChordSymbol(singleChord, baseNotes)}</dd>
 									</div>
 									<div>
-										<dt>Notas</dt>
+										<dt>{t("Notas")}</dt>
 										<dd>{getChordNotesLabel(singleChord, baseNotes)}</dd>
 									</div>
 								</dl>
 							</div>
 						)}
-						{degree === "none" && <p>Elige un grado para ver su acorde dentro de la figura.</p>}
-						{degree === "all" && <p>Los siete acordes a la vez, cada uno con su color.</p>}
+						{degree === "none" && <p>{t("Elige un grado para ver su acorde dentro de la figura.")}</p>}
+						{degree === "all" && <p>{t("Los siete acordes a la vez, cada uno con su color.")}</p>}
 					</div>
 
-					<ul className="degree-legend" aria-label="Grados de la escala">
+					<ul className="degree-legend" aria-label={t("Grados de la escala")}>
 						<li>
 							<button
 								type="button"
@@ -301,7 +303,7 @@ const ScaleChordClock = ({ scaleKey, degree, size, onSelectDegree, onSelectScale
 								<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
 									<path d="M1.5 14.5h4v-4h4v-4h4v-4h1" />
 								</svg>
-								Escala
+								{t("Escala")}
 							</button>
 						</li>
 						{chords.map(chord => (
@@ -320,14 +322,14 @@ const ScaleChordClock = ({ scaleKey, degree, size, onSelectDegree, onSelectScale
 						<li>
 							<button type="button" aria-pressed={degree === "all"} onClick={() => onSelectDegree?.("all")}>
 								<i className="legend-all" />
-								Todos
+								{t("Todos")}
 							</button>
 						</li>
 					</ul>
 
 					<div className="play-controls">
 						<button type="button" className="play-button" onClick={playMelodic} title={hint}>
-							<span className="play-icon" aria-hidden="true" />Melódico
+							<span className="play-icon" aria-hidden="true" />{t("Melódico")}
 						</button>
 						<button
 							type="button"
@@ -336,14 +338,14 @@ const ScaleChordClock = ({ scaleKey, degree, size, onSelectDegree, onSelectScale
 							disabled={!canPlayHarmonic}
 							title={hint}
 						>
-							<span className="play-icon" aria-hidden="true" />Armónico
+							<span className="play-icon" aria-hidden="true" />{t("Armónico")}
 						</button>
 					</div>
 					<section className="controls octave-controls">
-						<select name="octave" id="octave" onChange={e => setOctave(Number(e.target.value))} value={octave} aria-label="Octava">
+						<select name="octave" id="octave" onChange={e => setOctave(Number(e.target.value))} value={octave} aria-label={t("Octava")}>
 							{OCTAVE_OPTIONS.map(opt => (
 								<option key={opt} value={opt}>
-									Octava {opt}
+									{t("Octava {n}", { n: opt })}
 								</option>
 							))}
 						</select>

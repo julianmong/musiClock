@@ -3,6 +3,7 @@ import { useLocation } from "react-router-dom";
 import { getNoteColor } from "../utils/noteColors";
 import { NOTATION, ACCIDENTALS } from "../constants/notation";
 import "../styles/notationCard.css";
+import { useT } from "../i18n/I18nProvider";
 
 /**
  * Cifrado americano (A = La ... G = Sol) plegado en un botón con una corchea y la letra "C" que
@@ -15,6 +16,7 @@ import "../styles/notationCard.css";
  *    el menú de aprendizaje.
  */
 const NotationCard = ({ variant = "fixed" }) => {
+	const t = useT();
 	const [open, setOpen] = useState(false);
 	const bodyId = useId();
 	const toggleRef = useRef(null);
@@ -46,14 +48,14 @@ const NotationCard = ({ variant = "fixed" }) => {
 		.join(" ");
 
 	return (
-		<aside className={className} aria-label="Cifrado americano">
+		<aside className={className} aria-label={t("Cifrado americano")}>
 			<div className="notation-body" id={bodyId}>
-				<p className="notation-title">Cifrado americano</p>
+				<p className="notation-title">{t("Cifrado americano")}</p>
 				<ul className="notation-list">
 					{NOTATION.map(([letter, name]) => (
 						<li key={letter} style={{ "--note-color": getNoteColor(letter) }}>
 							<span className="notation-letter">{letter}</span>
-							<span className="notation-name">{name}</span>
+							<span className="notation-name">{t(name)}</span>
 						</li>
 					))}
 				</ul>
@@ -64,7 +66,7 @@ const NotationCard = ({ variant = "fixed" }) => {
 								{symbol}
 							</span>
 							<span>
-								<strong>{name}</strong> · {effect}
+								<strong>{t(name)}</strong> · {t(effect)}
 							</span>
 						</li>
 					))}
@@ -76,7 +78,7 @@ const NotationCard = ({ variant = "fixed" }) => {
 				className="notation-toggle"
 				aria-expanded={open}
 				aria-controls={bodyId}
-				aria-label={open ? "Ocultar el cifrado americano" : "Mostrar el cifrado americano"}
+				aria-label={open ? t("Ocultar el cifrado americano") : t("Mostrar el cifrado americano")}
 				onClick={() => setOpen(previous => !previous)}
 			>
 				<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">

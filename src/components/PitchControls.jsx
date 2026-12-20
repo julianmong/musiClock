@@ -1,4 +1,5 @@
 import { useStore } from "../store";
+import { useT } from "../i18n/I18nProvider";
 
 /**
  * Fila bajo el reloj: la nota raíz a la izquierda y, a la misma altura y a la derecha,
@@ -12,6 +13,7 @@ const ACCIDENTAL_OPTIONS = [
 ];
 
 const PitchControls = () => {
+	const t = useT();
 	const baseNotes = useStore(store => store.baseNotes);
 	const baseAccidental = useStore(store => store.baseAccidental);
 	const setBaseNotes = useStore(store => store.setBaseNotes);
@@ -30,25 +32,25 @@ const PitchControls = () => {
 	return (
 		<div className="pitch-controls">
 			<label className="control-field pitch-root">
-				<span className="control-label">Raíz</span>
-				<select name="musicNotes" id="music-notes" onChange={handleRootNote} value={baseNotes[0]} aria-label="Nota raíz">
+				<span className="control-label">{t("Raíz")}</span>
+				<select name="musicNotes" id="music-notes" onChange={handleRootNote} value={baseNotes[0]} aria-label={t("Nota raíz")}>
 					{baseNotes.map(note => (
 						<option key={note}>{note}</option>
 					))}
 				</select>
 			</label>
 			<label className="control-field pitch-accidental">
-				<span className="control-label">Alteración</span>
+				<span className="control-label">{t("Alteración")}</span>
 				<select
 					name="accidentals"
 					id="accidentals"
 					onChange={handleAccidental}
 					value={baseAccidental}
-					aria-label={`Alteraciones: ${current ? current.name : ""}`}
-					title={current ? current.name : "Alteraciones"}
+					aria-label={t("Alteraciones: {name}", { name: current ? t(current.name) : "" })}
+					title={current ? t(current.name) : t("Alteraciones")}
 				>
 					{ACCIDENTAL_OPTIONS.map(o => (
-						<option key={o.value} value={o.value} title={o.name}>
+						<option key={o.value} value={o.value} title={t(o.name)}>
 							{o.label}
 						</option>
 					))}

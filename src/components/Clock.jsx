@@ -14,6 +14,7 @@ import { useEffect, useState } from "react";
 import KeyCaps from "./KeyCaps";
 import KeyHint from "./KeyHint";
 import PitchControls from "./PitchControls";
+import { useT } from "../i18n/I18nProvider";
 
 const OCTAVE_OPTIONS = [2, 3, 4, 5, 6];
 const TOTAL_NOTES = 12;
@@ -29,6 +30,7 @@ const TOTAL_NOTES = 12;
  *   y acordes de 3+ notas.
  */
 const Clock = ({ polygon, notesAvailable, intervalSemitones, showHarmonic = true, stickers = true, selector, children }) => {
+	const t = useT();
 	const baseNotes = useStore(store => store.baseNotes);
 	const [octave, setOctave] = useState(4);
 	const { isGlowing, flash, press, release, flashChord, flashSequence } = useNoteGlow();
@@ -159,19 +161,19 @@ const Clock = ({ polygon, notesAvailable, intervalSemitones, showHarmonic = true
 				<div className="clock-side">
 					<div className="play-controls">
 						<button type="button" className="play-button" onClick={playMelodic}>
-							<span className="play-icon" aria-hidden="true" />Melódico
+							<span className="play-icon" aria-hidden="true" />{t("Melódico")}
 						</button>
 						{showHarmonic && (
 							<button type="button" className="play-button" onClick={playHarmonic}>
-								<span className="play-icon" aria-hidden="true" />Armónico
+								<span className="play-icon" aria-hidden="true" />{t("Armónico")}
 							</button>
 						)}
 					</div>
 					<section className="controls octave-controls">
-						<select name="octave" id="octave" onChange={handleOctave} value={octave} aria-label="Octava">
+						<select name="octave" id="octave" onChange={handleOctave} value={octave} aria-label={t("Octava")}>
 							{OCTAVE_OPTIONS.map(opt => (
 								<option key={opt} value={opt}>
-									Octava {opt}
+									{t("Octava {n}", { n: opt })}
 								</option>
 							))}
 						</select>
