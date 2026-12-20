@@ -13,6 +13,7 @@ import {
 	SESSION_PAYMENT_NOTE_CO,
 	SESSION_PAYMENT_NOTE_INTL,
 	SESSION_QR_SRC,
+	SESSION_BREB_KEY,
 	SESSION_POLICY,
 	SESSION_PRICE_COP,
 	SESSION_PRICE_USD,
@@ -165,6 +166,8 @@ const Sessions = () => {
 						<img src={SESSION_QR_SRC} alt={t("Código QR de Nu para pagar la sesión")} />
 						<p>
 							{t.rich("Escanea con la app de <b>Nu</b> (o con la app de tu banco, si permite pagar con QR) y paga <b>{price} COP</b>. Cuando reserves, usa el mismo correo con el que pagas para que pueda identificar tu pago.", { price: SESSION_PRICE_COP })}
+							<br />
+							{t.rich("¿No puedes escanear? Paga a la llave Bre-B <b>{key}</b> desde la app de cualquier banco.", { key: SESSION_BREB_KEY })}
 						</p>
 					</div>
 				)}

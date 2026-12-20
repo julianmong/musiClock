@@ -34,6 +34,7 @@ const en = {
 	"Construye el \"{name}\" a partir de la raíz (la nota naranja).": "Build the \"{name}\" starting from the root (the orange note).",
 	"Construye la \"{name}\" a partir de la raíz (la nota naranja).": "Build the \"{name}\" starting from the root (the orange note).",
 	"Código QR de Nequi y Bre-B para donar a Brayan Monroy": "Nequi and Bre-B QR code to donate to Brayan Monroy",
+	"¿No puedes escanear? Paga a la llave Bre-B <b>{key}</b> desde la app de cualquier banco.": "Can't scan? Pay to the Bre-B key <b>{key}</b> from any bank app.",
 	"Código QR de Nu para pagar la sesión": "Nu QR code to pay for the session",
 	"Cómo funciona": "How it works",
 	"Desarrollado por": "Coded by",

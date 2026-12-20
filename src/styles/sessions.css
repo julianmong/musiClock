@@ -239,7 +239,9 @@
 	border-radius: 10px;
 }
 .sessions-qr-box img {
-	width: 130px;
+	/* QR denso (Bre-B): necesita tamaño grande para que la cámara lo lea sin problema */
+	width: 230px;
+	max-width: 100%;
 	height: auto;
 	flex-shrink: 0;
 	border: 2px solid var(--ink);

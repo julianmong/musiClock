@@ -15,6 +15,8 @@ export const SESSION_PAYMENT_NOTE_CO =
 	"Reserva tu horario y paga con el código QR de Nu que ves abajo. La reserva queda pendiente hasta que verifico el pago; entonces te llega la confirmación al correo.";
 // QR de Nu para los pagos de sesiones (carpeta public). Las donaciones usan otro QR (Nequi), así se distinguen los pagos.
 export const SESSION_QR_SRC = "/nu-qr.jpg";
+// Llave Bre-B asociada a ese QR: alternativa para pagar desde cualquier banco sin escanear.
+export const SESSION_BREB_KEY = "@BMG650";
 export const SESSION_PAYMENT_NOTE_INTL = "Pago en dólares con PayPal al reservar; el horario queda confirmado al pagar.";
 
 // Si es true, la agenda se muestra incrustada en la página (si no, solo el botón para abrirla).
