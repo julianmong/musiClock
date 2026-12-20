@@ -162,9 +162,9 @@ const Sessions = () => {
 
 				{region === "co" && (
 					<div className="sessions-qr-box">
-						<img src={SESSION_QR_SRC} alt={t("Código QR de Nequi y Bre-B para pagar la sesión")} />
+						<img src={SESSION_QR_SRC} alt={t("Código QR de Nu para pagar la sesión")} />
 						<p>
-							{t.rich("Escanea con <b>Nequi</b> (o con tu banco si ya usa <b>Bre-B</b>) y paga <b>{price} COP</b>. Cuando reserves, usa el mismo correo con el que pagas para que pueda identificar tu pago.", { price: SESSION_PRICE_COP })}
+							{t.rich("Escanea con la app de <b>Nu</b> (o con la app de tu banco, si permite pagar con QR) y paga <b>{price} COP</b>. Cuando reserves, usa el mismo correo con el que pagas para que pueda identificar tu pago.", { price: SESSION_PRICE_COP })}
 						</p>
 					</div>
 				)}

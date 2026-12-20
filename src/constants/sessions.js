@@ -4,7 +4,7 @@
  */
 
 // Enlaces de reservas de Cal.com. Cada pestaña de la página usa uno:
-//  - Colombia: pago en pesos (Nequi, etc.), la reserva queda pendiente hasta que confirmes el pago.
+//  - Colombia: pago en pesos (Nu), la reserva queda pendiente hasta que confirmes el pago.
 //  - Otro país: pago automático en USD con PayPal.
 // Si dejas uno vacío, esa pestaña muestra un botón de correo en su lugar.
 export const SESSION_BOOKING_URL_CO = "https://cal.com/julian-m-gonzalez-8ftcfi/chromaclock-colombia";
@@ -12,9 +12,9 @@ export const SESSION_BOOKING_URL = "https://cal.com/julian-m-gonzalez-8ftcfi/chr
 
 // Texto de pago de cada pestaña (cámbialo según cómo configures cada evento en Cal.com).
 export const SESSION_PAYMENT_NOTE_CO =
-	"Reserva tu horario y paga por Nequi con el código QR de abajo. La reserva queda pendiente hasta que verifico el pago; entonces te llega la confirmación al correo.";
-// Imagen del QR de Nequi / Bre-B (la misma de la página de apoyo; está en la carpeta public).
-export const SESSION_QR_SRC = "/nequi-qr.png";
+	"Reserva tu horario y paga con el código QR de Nu que ves abajo. La reserva queda pendiente hasta que verifico el pago; entonces te llega la confirmación al correo.";
+// QR de Nu para los pagos de sesiones (carpeta public). Las donaciones usan otro QR (Nequi), así se distinguen los pagos.
+export const SESSION_QR_SRC = "/nu-qr.jpg";
 export const SESSION_PAYMENT_NOTE_INTL = "Pago en dólares con PayPal al reservar; el horario queda confirmado al pagar.";
 
 // Si es true, la agenda se muestra incrustada en la página (si no, solo el botón para abrirla).
