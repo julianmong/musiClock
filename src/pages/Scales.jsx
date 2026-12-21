@@ -5,32 +5,36 @@ import { useStore } from "../store";
 import { makeScale, getStepPattern } from "../utils/musicFunctions";
 import { drawAScale } from "../utils/polygonsFunctions";
 import { scales, scaleNames } from "../constants/constants";
+import { scaleFormulas } from "../constants/structures";
+import StructureReadout from "../components/StructureReadout";
 import { selectableCardProps, selectableCardClass } from "../utils/selectableCard";
 import ClockWrapper from "../components/ClockWrapper";
 import TopicQuiz from "../components/TopicQuiz";
 import "../styles/cards/structure-card.css";
 
 const scaleDescriptions = {
-	chromatic:
-		"Contiene las 12 notas posibles, es decir, todo el reloj cromático completo. No tiene un centro tonal propio: es la materia prima con la que se construyen todas las demás escalas y estructuras de esta herramienta.",
-	major:
-		"La escala más común de la música occidental. Su patrón de tonos y semitonos suena brillante y estable, y define lo que llamamos «tonalidad mayor».",
-	minor:
-		"También llamada escala menor eólica. Comparte el mismo patrón que la escala mayor pero empezando desde otro grado, y suena más oscura o melancólica.",
+	"chromatic":
+		"12 notas, todas separadas por 1 semitono. Fórmula: 1 ♭2 2 ♭3 3 4 ♯4 5 ♭6 6 ♭7 7. Reúne las 12 clases de altura del temperamento igual; no define centro tonal.",
+	"major":
+		"Heptatónica diatónica (7 notas). Fórmula: 1 2 3 4 5 6 7. Los semitonos caen entre los grados 3-4 y 7-8. Corresponde al modo jónico.",
+	"minor":
+		"Heptatónica diatónica (7 notas). Fórmula: 1 2 ♭3 4 5 ♭6 ♭7. Corresponde al modo eólico (6.º modo de la mayor); su tónica está 3 semitonos por debajo de la de su relativa mayor.",
 	"melodic-minor":
-		"Es la escala menor natural con la 6ª y la 7ª subidas medio tono (en su forma ascendente). Elimina el salto de segunda aumentada de la menor armónica y es muy usada para improvisar en jazz.",
+		"Heptatónica (7 notas), forma ascendente. Fórmula: 1 2 ♭3 4 5 6 7: la menor natural con los grados 6 y 7 elevados 1 semitono. Su tríada de tónica es menor y su séptima es mayor (m(maj7)).",
 	"armonic-minor":
-		"Es la escala menor natural con la 7ª subida medio tono, para poder formar un acorde de dominante (V7) dentro de la tonalidad menor. Esto genera un salto característico de segunda aumentada entre el 6º y el 7º grado, con un color muy reconocible («oriental» o dramático).",
+		"Heptatónica (7 notas). Fórmula: 1 2 ♭3 4 5 ♭6 7: la menor natural con el grado 7 elevado 1 semitono. Contiene una segunda aumentada (3 semitonos) entre ♭6 y 7 y una sensible a 1 semitono de la tónica.",
 	"armonic-major":
-		"Es la escala mayor con la 6ª bajada medio tono. Mezcla el color brillante de la mayor con un giro inesperado hacia el modo menor, muy usada en bandas sonoras y en jazz para sorprender al oído.",
+		"Heptatónica (7 notas). Fórmula: 1 2 3 4 5 ♭6 7: la mayor con el grado 6 bajado 1 semitono. Contiene una segunda aumentada (3 semitonos) entre ♭6 y 7.",
 	"pentatonic-major":
-		"Toma la escala mayor y le quita el 4º y el 7º grado (los dos más disonantes o «inestables»). El resultado son 5 notas muy consonantes entre sí, base del folk, el rock, el country y muchas músicas tradicionales del mundo.",
+		"Pentatónica (5 notas) sin semitonos. Fórmula: 1 2 3 5 6: omite los grados 4 y 7 de la escala mayor. Los intervalos entre grados son de 2 y 3 semitonos.",
 	"pentatonic-minor":
-		"Toma la escala menor y le quita el 2º y el 6º grado. Es la escala más usada para improvisar en blues y rock, precisamente porque casi cualquier combinación de sus notas suena bien sobre el acorde base.",
-	st: "Escala simétrica de 8 notas que alterna semitono y tono todo el tiempo (semitono-tono-semitono-tono...). Se usa principalmente para improvisar sobre acordes disminuidos con séptima.",
-	ts: "Escala simétrica de 8 notas, hermana de la anterior pero alternando tono y semitono (tono-semitono-tono-semitono...). Es la escala típica para improvisar sobre acordes dominantes alterados (7♭9).",
-	augmented:
-		"Escala de 6 notas formada apilando solo tonos enteros (también se le llama escala por tonos enteros). Al ser completamente simétrica no tiene una nota que se sienta como «casa», lo que le da un sonido flotante y ambiguo, muy asociado al impresionismo de compositores como Debussy.",
+		"Pentatónica (5 notas) sin semitonos. Fórmula: 1 ♭3 4 5 ♭7: omite los grados 2 y ♭6 de la menor natural. Es una rotación de la pentatónica mayor de su relativa.",
+	"st":
+		"Octatónica simétrica (8 notas) que alterna 1 y 2 semitonos, empezando por 1. Fórmula: 1 ♭2 ♭3 3 ♯4 5 6 ♭7. Se repite cada 3 semitonos: solo tiene 3 transposiciones distintas.",
+	"ts":
+		"Octatónica simétrica (8 notas) que alterna 2 y 1 semitonos, empezando por 2. Fórmula: 1 2 ♭3 4 ♭5 ♭6 6 7. Se repite cada 3 semitonos: solo tiene 3 transposiciones distintas.",
+	"augmented":
+		"Hexatónica simétrica (6 notas) formada solo por intervalos de 2 semitonos (escala de tonos enteros). Fórmula: 1 2 3 ♯4 ♯5 ♭7. Solo tiene 2 transposiciones distintas.",
 };
 
 const scaleOrder = [
@@ -103,6 +107,12 @@ const Escalas = () => {
 							))}
 						</select>}
 				>
+					<StructureReadout
+						rows={[
+							{ label: t("Fórmula"), value: scaleFormulas[selectedScale].join(" · ") },
+							{ label: t("Patrón"), value: getStepPattern(getScaleIndices(selectedScale), lang) },
+						]}
+					/>
 				</Clock>
 			</ClockWrapper>
 			<div className="topic-body">
@@ -113,7 +123,7 @@ const Escalas = () => {
 						{t("Una escala es un conjunto ordenado de notas que se mueve, grado a grado, desde una nota fundamental hasta su octava. A diferencia de los acordes (donde las notas suenan juntas), en una escala pensamos las notas una tras otra, y lo que le da su carácter es el patrón de distancias entre grados consecutivos: tonos enteros (T) o semitonos (st).")}
 					</p>
 					<p>
-						{t("A continuación tienes las 11 escalas disponibles en el reloj cromático de esta sección, con su patrón de tonos y semitonos y una descripción de su sonoridad y su uso más habitual. Haz click en una tarjeta para ver esa escala en el reloj.")}
+						{t("A continuación tienes las 11 escalas disponibles en el reloj cromático de esta sección, con su patrón de tonos (T) y semitonos (st), su fórmula de grados y sus datos estructurales. Haz click en una tarjeta para ver esa escala en el reloj.")}
 					</p>
 				</div>
 				<div className="structure-grid">

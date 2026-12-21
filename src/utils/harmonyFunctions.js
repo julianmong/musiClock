@@ -12,25 +12,25 @@ export const HARMONIC_SCALES = [
 		key: "major",
 		name: "Escala mayor natural",
 		intro:
-			"La escala base de la armonía tonal. Sus siete grados producen tres acordes mayores (I, IV y V), tres menores (ii, iii y vi) y uno disminuido (vii°). De aquí salen la mayoría de las progresiones que conoces.",
+			"Heptatónica diatónica (1 2 3 4 5 6 7). Genera tres tríadas mayores (I, IV, V), tres menores (ii, iii, vi) y una disminuida (vii°).",
 	},
 	{
 		key: "armonicMinor",
 		name: "Escala menor armónica",
 		intro:
-			"Es la menor natural con la 7ª elevada. Esa única nota lo cambia todo: aparece una dominante mayor (V), una sensible disminuida (vii°) y una tríada aumentada en el III.",
+			"Menor natural con el grado 7 elevado (1 2 ♭3 4 5 ♭6 7). Genera las tríadas i, ii°, III+, iv, V, VI y vii°.",
 	},
 	{
 		key: "melodicMinor",
 		name: "Escala menor melódica",
 		intro:
-			"Menor con la 6ª y la 7ª elevadas (forma ascendente). Es una escala «mezclada»: tiene tónica menor pero también acordes mayores en el IV y el V, y dos disminuidos al final.",
+			"Menor con los grados 6 y 7 elevados, forma ascendente (1 2 ♭3 4 5 6 7). Genera las tríadas i, ii, III+, IV, V, vi° y vii°.",
 	},
 	{
 		key: "armonicMajor",
 		name: "Escala mayor armónica",
 		intro:
-			"Es la escala mayor con la 6ª bajada. Conserva I y V mayores, pero se «presta» colores oscuros del modo menor, como el iv menor y el VI aumentado.",
+			"Mayor con el grado 6 bajado (1 2 3 4 5 ♭6 7). Genera las tríadas I, ii°, iii, iv, V, VI+ y vii°.",
 	},
 ];
 
@@ -113,52 +113,48 @@ export function getChordNotesLabel(chord, notes) {
 }
 
 /**
- * Funciones y carácter de cada grado en cada escala. Es el mismo texto para
+ * Función armónica y datos técnicos de cada grado en cada escala. Es el mismo texto para
  * tríadas y séptimas: la tarjeta añade la cualidad calculada del acorde.
  */
 export const DEGREE_DESCRIPTIONS = {
 	major: [
-		"Tónica. Es el centro de la tonalidad: transmite reposo y llegada. Casi toda progresión empieza o termina aquí.",
-		"Supertónica. Acorde menor de preparación que conduce con naturalidad al V (el clásico ii–V–I del jazz).",
-		"Mediante. Menor y de color suave; comparte dos notas con la tónica y puede sustituirla o llevar al vi o al IV.",
-		"Subdominante. Mayor y abierto: aleja de la tónica y suele preceder al V o resolver directo a I (cadencia plagal).",
-		"Dominante. Crea tensión que pide resolver a la tónica; con séptima es máxima por el tritono entre la 3ª y la 7ª.",
-		"Superdominante, el relativo menor. Suena melancólico, comparte notas con el I y sirve de tónica alterna o de cadencia rota (V–vi).",
-		"Sensible. Disminuido e inestable: su nota raíz tiende a subir a la tónica. Con séptima es semidisminuido y funciona como un V7 sin fundamental.",
+		"Función de tónica (T). Tríada mayor; con séptima, maj7. Modo jónico. Es el centro tonal: las cadencias resuelven aquí.",
+		"Función de subdominante (SD). Tríada menor; con séptima, m7. Modo dórico. Precede al V en la cadencia ii–V–I.",
+		"Función de tónica (T). Tríada menor; con séptima, m7. Modo frigio. Comparte dos notas con el acorde de I.",
+		"Función de subdominante (SD). Tríada mayor; con séptima, maj7. Modo lidio (4.º grado ♯4 respecto a su raíz). Resuelve a I en la cadencia plagal IV–I.",
+		"Función de dominante (D). Tríada mayor; con séptima, 7. Modo mixolidio. Con séptima contiene un tritono entre su 3.ª y su 7.ª que resuelve a I.",
+		"Función de tónica (T). Tríada menor; con séptima, m7. Modo eólico: es la relativa menor. Comparte dos notas con I y se usa en la cadencia rota V–vi.",
+		"Función de dominante (D). Tríada disminuida; con séptima, m7♭5. Modo locrio. Contiene el tritono entre los grados 4 y 7 de la escala.",
 	],
 	armonicMinor: [
-		"Tónica menor. Centro de reposo de la tonalidad menor; con séptima mayor suena misterioso y tenso, color típico de esta escala.",
-		"Supertónica disminuida. Prepara la dominante en menor (ii°–V–i); con séptima es semidisminuido.",
-		"Mediante aumentada. La única tríada aumentada de la escala: simétrica, ambigua y sin reposo, nace de la 7ª elevada.",
-		"Subdominante menor. Oscuro y expresivo; la cadencia plagal menor (iv–i) es muy dramática.",
-		"Dominante mayor. Es la razón de ser de esta escala: gracias a la 7ª elevada hay un V (o V7) mayor que resuelve con fuerza a i.",
-		"Superdominante mayor. Aporta brillo inesperado dentro de la tonalidad menor; típico en la cadencia rota V–VI.",
-		"Sensible disminuida. Con séptima es el acorde disminuido simétrico (dim7), muy inestable, que funciona como dominante y resuelve a i.",
+		"Función de tónica (T). Tríada menor; con séptima, m(maj7), por la séptima mayor (grado 7 elevado).",
+		"Función de subdominante (SD). Tríada disminuida; con séptima, m7♭5. Precede al V en la cadencia ii°–V–i.",
+		"Función de tónica (T). Única tríada aumentada de la escala (4 + 4 semitonos), generada por el grado 7 elevado; con séptima, aug(maj7).",
+		"Función de subdominante (SD). Tríada menor; con séptima, m7. Cadencia plagal menor iv–i.",
+		"Función de dominante (D). Tríada mayor; con séptima, 7. Existe gracias al grado 7 elevado, que actúa como sensible a 1 semitono de la tónica.",
+		"Función de tónica (T) como sustituto en la cadencia rota V–VI. Tríada mayor; con séptima, maj7.",
+		"Función de dominante (D). Tríada disminuida; con séptima, dim7 (3 + 3 + 3 semitonos). Su raíz es la sensible, a 1 semitono de la tónica.",
 	],
 	melodicMinor: [
-		"Tónica menor. Con séptima mayor, m(maj7), es el acorde más característico de la escala: menor pero luminoso, muy usado en jazz y bandas sonoras.",
-		"Supertónica menor. Suena como el ii de una tonalidad mayor, lo que da un color más abierto que en la menor natural.",
-		"Mediante aumentada. Tríada aumentada, flotante y sin reposo; con séptima mayor es un acorde muy etéreo.",
-		"Subdominante mayor. Con séptima se vuelve dominante (IV7), el famoso «lidio dominante» del jazz.",
-		"Dominante mayor. Como en la tonalidad mayor, resuelve con fuerza a la tónica menor sin necesidad de alterar nada.",
-		"Disminuido. Con séptima es semidisminuido y corresponde al modo locrio ♮2, usado para improvisar sobre acordes m7♭5.",
-		"Disminuido. Con séptima es semidisminuido y es la base de la escala alterada, que se toca sobre dominantes con tensiones (V7alt).",
+		"Función de tónica (T). Tríada menor; con séptima, m(maj7) (3 + 4 + 4 semitonos), por la séptima mayor.",
+		"Función de subdominante (SD). Tríada menor; con séptima, m7.",
+		"Función de tónica (T). Tríada aumentada (4 + 4 semitonos); con séptima, aug(maj7).",
+		"Función de subdominante (SD). Tríada mayor; con séptima, 7 (dominante). Corresponde al modo lidio dominante.",
+		"Función de dominante (D). Tríada mayor; con séptima, 7. Resuelve a i con el grado 7 a 1 semitono de la tónica.",
+		"Función de paso o subdominante (SD). Tríada disminuida; con séptima, m7♭5. Modo locrio ♮2.",
+		"Función de dominante (D). Tríada disminuida; con séptima, m7♭5. Modo alterado (7.º modo de la menor melódica).",
 	],
 	armonicMajor: [
-		"Tónica mayor. Reposo y estabilidad como en la mayor natural, pero con la 6ª bajada que da un matiz agridulce.",
-		"Supertónica disminuida. Prepara la dominante con un color más tenso que el ii menor de la mayor natural.",
-		"Mediante menor. Suave y ambiguo; comparte dos notas con la tónica.",
-		"Subdominante menor. Es un «préstamo» del modo menor: la cadencia iv–I es nostálgica y muy usada en baladas y cine.",
-		"Dominante mayor. Resuelve a la tónica con la misma fuerza que en la escala mayor natural.",
-		"Submediante aumentada. Aparece por la 6ª bajada: tríada aumentada, inestable y soñadora, que suele resolver al V.",
-		"Sensible disminuida. Con séptima es el acorde disminuido simétrico (dim7), que tensa y resuelve hacia el I.",
+		"Función de tónica (T). Tríada mayor; con séptima, maj7. El grado ♭6 de la escala no forma parte del acorde.",
+		"Función de subdominante (SD). Tríada disminuida; con séptima, m7♭5.",
+		"Función de tónica (T). Tríada menor; con séptima, m7.",
+		"Función de subdominante (SD). Tríada menor, tomada del modo menor; con séptima, m(maj7).",
+		"Función de dominante (D). Tríada mayor; con séptima, 7. Resuelve a I.",
+		"Función de paso. Tríada aumentada (4 + 4 semitonos), generada por el grado ♭6; con séptima, aug(maj7).",
+		"Función de dominante (D). Tríada disminuida; con séptima, dim7 (3 + 3 + 3 semitonos).",
 	],
 };
 
-/**
- * Modo que corresponde a cada grado de cada escala (el mismo orden que los acordes: grado I a VII).
- * Es el modo que se obtiene al tocar la escala empezando en ese grado.
- */
 export const DEGREE_MODES = {
 	major: ["Jónico", "Dórico", "Frigio", "Lidio", "Mixolidio", "Eólico", "Locrio"],
 	armonicMinor: [

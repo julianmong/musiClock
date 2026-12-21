@@ -621,3 +621,37 @@ button.play-button:active:not(:disabled) {
 	min-width: 0;
 	padding: 0.4em 0.9em;
 }
+
+/* Estructura (sin notas) de la escala o acorde, en la parte inferior del panel del reloj */
+.structure-readout {
+	display: flex;
+	flex-direction: column;
+	gap: 0.35rem;
+	width: 100%;
+	margin: 0.2rem 0 0;
+	padding: 0.55rem 0.8rem;
+	background: var(--paper-light);
+	border: 2px solid var(--ink);
+	border-radius: 10px;
+	text-align: left;
+}
+.structure-readout-row {
+	display: flex;
+	flex-direction: column;
+	gap: 0.1rem;
+}
+.structure-readout dt {
+	margin: 0;
+	font-family: var(--font-display);
+	font-size: 0.7rem;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	opacity: 0.7;
+}
+.structure-readout dd {
+	margin: 0;
+	font-family: var(--font-display);
+	font-size: 0.95rem;
+	letter-spacing: 0.06em;
+	word-break: break-word;
+}

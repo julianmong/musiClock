@@ -14,6 +14,7 @@ import {
 	SESSION_PAYMENT_NOTE_INTL,
 	SESSION_QR_SRC,
 	SESSION_BREB_KEY,
+	SESSION_WHATSAPP_URL,
 	SESSION_POLICY,
 	SESSION_PRICE_COP,
 	SESSION_PRICE_USD,
@@ -169,6 +170,12 @@ const Sessions = () => {
 							<br />
 							{t.rich("¿No puedes escanear? Paga a la llave Bre-B <b>{key}</b> desde la app de cualquier banco.", { key: SESSION_BREB_KEY })}
 						</p>
+						<div className="sessions-whatsapp">
+							<p>{t("Después de pagar, envíame el comprobante por WhatsApp para confirmar tu sesión.")}</p>
+							<a className="sessions-cta sessions-whatsapp-link" href={SESSION_WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
+								{t("Escribir por WhatsApp")}
+							</a>
+						</div>
 					</div>
 				)}
 

@@ -5,40 +5,44 @@ import { useStore } from "../store";
 import { makeChord, getIntervalShortLabel } from "../utils/musicFunctions";
 import { drawAChord } from "../utils/polygonsFunctions";
 import { chords, chordNames } from "../constants/constants";
+import { chordFormulas } from "../constants/structures";
+import StructureReadout from "../components/StructureReadout";
 import { selectableCardProps, selectableCardClass } from "../utils/selectableCard";
 import ClockWrapper from "../components/ClockWrapper";
 import TopicQuiz from "../components/TopicQuiz";
 import "../styles/cards/structure-card.css";
 
 const chordDescriptions = {
-	major:
-		"El acorde más estable y reconocible de la música occidental: fundamental, 3ª mayor y 5ª justa. Suena brillante y resuelto, y es la base de la tonalidad mayor.",
-	minor:
-		"Cambia la 3ª mayor del acorde mayor por una 3ª menor. El resultado es un color más oscuro o melancólico, aunque sigue siendo un acorde estable.",
-	major6:
-		"Sustituye la 5ª por una 6ª mayor sobre la fundamental y la 3ª mayor. Tiene un color dulce y ligeramente ambiguo, muy usado en jazz y en finales de canciones tradicionales.",
-	sus2: "«Sus» viene de suspendido: se reemplaza la 3ª por una 2ª mayor, así que el acorde queda sin definir si es mayor o menor. Suena abierto y en suspenso, típicamente pidiendo resolución.",
-	sus4: "Igual que el sus2 pero reemplazando la 3ª por una 4ª justa. Genera más tensión que el sus2 y normalmente resuelve bajando medio o un tono hasta la 3ª.",
-	sus4sus2:
-		"Combina las dos suspensiones anteriores: fundamental, 2ª mayor, 4ª justa y 5ª justa, sin ninguna 3ª. Es el más abierto y ambiguo de los sus, muy usado en texturas de guitarra en rock y pop.",
-	diminished:
-		"Apila dos terceras menores: fundamental, 3ª menor y 5ª disminuida (el tritono). Es un acorde muy inestable, habitual como acorde de paso antes de resolver a otro más estable.",
-	augmented:
-		"Apila dos terceras mayores: fundamental, 3ª mayor y 5ª aumentada. Al estar formado por intervalos iguales es un acorde simétrico, con un color tenso y flotante.",
-	major7:
-		"Un acorde mayor con una 7ª mayor añadida. Suena suave y «soñador», muy característico del jazz, la bossa nova y las baladas.",
-	dominant7:
-		"Un acorde mayor con una 7ª menor añadida. Genera tensión que pide resolver hacia la tónica: es el acorde de función dominante (V7) y la base armónica del blues.",
-	minor7:
-		"Un acorde menor con una 7ª menor añadida. Mantiene el color melancólico del acorde menor pero suaviza su estabilidad; es muy usado en jazz, funk y soul.",
-	minor7b5:
-		"También llamado semidisminuido: 3ª menor, 5ª disminuida y 7ª menor. Es tenso, aunque menos inestable que el disminuido con séptima, y aparece con frecuencia como acorde ii en progresiones menores (ii–V–i).",
-	diminished7:
-		"Apila terceras menores de forma simétrica: fundamental, 3ª menor, 5ª disminuida y 7ª disminuida. Es el acorde más inestable de esta lista y funciona muy bien como acorde de paso cromático.",
+	"major":
+		"Tríada. Fórmula: 1 3 5. Apila una tercera mayor (4 semitonos) y una menor (3). Cualidad mayor.",
+	"minor":
+		"Tríada. Fórmula: 1 ♭3 5. Apila una tercera menor (3 semitonos) y una mayor (4). Cualidad menor.",
+	"major6":
+		"Estructura de 3 notas. Fórmula: 1 3 6, sin quinta. Intervalos entre notas: 4 y 5 semitonos. Reúne las notas de la tríada menor del grado 6 en primera inversión (p. ej. C-E-A = Am/C).",
+	"sus2":
+		"Tríada suspendida. Fórmula: 1 2 5. Sustituye la tercera por una segunda mayor (2 y 5 semitonos entre notas). Sin tercera, no define cualidad mayor ni menor. Tiene las mismas notas que el sus4 construido sobre su quinta (C-D-G = Gsus4).",
+	"sus4":
+		"Tríada suspendida. Fórmula: 1 4 5. Sustituye la tercera por una cuarta justa (5 y 2 semitonos entre notas). Sin tercera, no define cualidad mayor ni menor.",
+	"sus4sus2":
+		"Estructura de 4 notas. Fórmula: 1 2 4 5, sin tercera. Intervalos entre notas: 2, 3 y 2 semitonos.",
+	"diminished":
+		"Tríada. Fórmula: 1 ♭3 ♭5. Apila dos terceras menores (3 + 3 semitonos). Contiene un tritono (6 semitonos) entre la raíz y la quinta. Cualidad disminuida.",
+	"augmented":
+		"Tríada. Fórmula: 1 3 ♯5. Apila dos terceras mayores (4 + 4 semitonos). Divide la octava en 3 partes iguales: solo tiene 4 transposiciones distintas.",
+	"major7":
+		"Acorde de 4 notas. Fórmula: 1 3 5 7. Apila 4 + 3 + 4 semitonos: tríada mayor sobre la raíz y tríada menor sobre la tercera. La séptima es mayor (11 semitonos).",
+	"dominant7":
+		"Acorde de 4 notas. Fórmula: 1 3 5 ♭7. Apila 4 + 3 + 3 semitonos. Contiene un tritono (6 semitonos) entre la tercera y la séptima. Función de dominante (V7).",
+	"minor7":
+		"Acorde de 4 notas. Fórmula: 1 ♭3 5 ♭7. Apila 3 + 4 + 3 semitonos: tríada menor con séptima menor (10 semitonos).",
+	"minor7b5":
+		"Acorde de 4 notas (semidisminuido). Fórmula: 1 ♭3 ♭5 ♭7. Apila 3 + 3 + 4 semitonos. Es el acorde del grado 7 de la escala mayor y del grado 2 de la menor.",
+	"diminished7":
+		"Acorde de 4 notas. Fórmula: 1 ♭3 ♭5 ♭♭7. Apila tres terceras menores (3 + 3 + 3 semitonos). Divide la octava en 4 partes iguales: solo tiene 3 transposiciones distintas.",
 	"augmented-maj7":
-		"Un acorde aumentado con una 7ª mayor añadida. Es disonante y muy poco frecuente, con un color denso y colorido propio del jazz moderno y el impresionismo.",
-	augmented7:
-		"Un acorde aumentado con una 7ª menor añadida. Funciona como un dominante alterado (con la 5ª subida), generando una fuerte tensión hacia la resolución.",
+		"Acorde de 4 notas. Fórmula: 1 3 ♯5 7. Apila 4 + 4 + 3 semitonos: tríada aumentada con séptima mayor (11 semitonos).",
+	"augmented7":
+		"Acorde de 4 notas. Fórmula: 1 3 ♯5 ♭7. Apila 4 + 4 + 2 semitonos: tríada aumentada con séptima menor (10 semitonos). Todas sus notas pertenecen a una escala de tonos enteros.",
 };
 
 const chordOrder = [
@@ -117,6 +121,17 @@ const Acordes = () => {
 							))}
 						</select>}
 				>
+					<StructureReadout
+						rows={[
+							{ label: t("Fórmula"), value: chordFormulas[selectedChord].join(" · ") },
+							{
+								label: t("Intervalos"),
+								value: getChordIndices(selectedChord)
+									.map(index => t(getIntervalShortLabel(index)))
+									.join(" · "),
+							},
+						]}
+					/>
 				</Clock>
 			</ClockWrapper>
 			<div className="topic-body">
@@ -127,7 +142,7 @@ const Acordes = () => {
 						{t("Un acorde es la combinación de tres o más notas que suenan simultáneamente. Todos los acordes se construyen apilando intervalos sobre una nota fundamental, así que si ya conoces los intervalos, puedes pensar cada acorde como una receta hecha con ellos. Los acordes de tres notas se llaman tríadas, y si les añadimos una cuarta nota (casi siempre una séptima) obtenemos acordes de cuatro notas o «acordes con séptima».")}
 					</p>
 					<p>
-						{t("A continuación tienes las 15 estructuras que puedes construir y escuchar en el reloj cromático de esta sección, con la fórmula de intervalos (medida siempre desde la fundamental) y una breve descripción de su sonoridad y su uso más habitual. Haz click en una tarjeta para ver esa estructura en el reloj.")}
+						{t("A continuación tienes las 15 estructuras que puedes construir y escuchar en el reloj cromático de esta sección, con su fórmula de intervalos (medida siempre desde la fundamental), su fórmula de grados y sus datos estructurales. Haz click en una tarjeta para ver esa estructura en el reloj.")}
 					</p>
 				</div>
 				<div className="structure-grid">

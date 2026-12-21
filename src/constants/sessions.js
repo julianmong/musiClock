@@ -17,6 +17,8 @@ export const SESSION_PAYMENT_NOTE_CO =
 export const SESSION_QR_SRC = "/nu-qr.jpg";
 // Llave Bre-B asociada a ese QR: alternativa para pagar desde cualquier banco sin escanear.
 export const SESSION_BREB_KEY = "@BMG650";
+// Canal directo por WhatsApp (enlace de wa.me con tu usuario) para enviar el comprobante de pago.
+export const SESSION_WHATSAPP_URL = "https://wa.me/julianmgonzalez?s=t";
 export const SESSION_PAYMENT_NOTE_INTL = "Pago en dólares con PayPal al reservar; el horario queda confirmado al pagar.";
 
 // Si es true, la agenda se muestra incrustada en la página (si no, solo el botón para abrirla).
