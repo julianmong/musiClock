@@ -5,7 +5,7 @@ import { useStore } from "../store";
 import { makeChord, getIntervalShortLabel } from "../utils/musicFunctions";
 import { drawAChord } from "../utils/polygonsFunctions";
 import { chords, chordNames } from "../constants/constants";
-import { chordFormulas } from "../constants/structures";
+import { chordFormulas, chordSymbols } from "../constants/structures";
 import StructureReadout from "../components/StructureReadout";
 import { selectableCardProps, selectableCardClass } from "../utils/selectableCard";
 import ClockWrapper from "../components/ClockWrapper";
@@ -123,6 +123,8 @@ const Acordes = () => {
 				>
 					<StructureReadout
 						rows={[
+							{ label: t("Acorde"), value: `${baseNotes[0]}${chordSymbols[selectedChord]}` },
+							{ label: t("Notas"), value: getChordNotes(selectedChord, baseNotes) },
 							{ label: t("Fórmula"), value: chordFormulas[selectedChord].join(" · ") },
 							{
 								label: t("Intervalos"),

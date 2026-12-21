@@ -31,3 +31,22 @@ export const chordFormulas = {
 	"augmented-maj7": ["1", "3", "♯5", "7"],
 	augmented7: ["1", "3", "♯5", "♭7"],
 };
+
+// Sufijo del cifrado de cada acorde (se antepone la nota raíz: C + m7 = Cm7).
+export const chordSymbols = {
+	major: "",
+	minor: "m",
+	major6: "6",
+	sus2: "sus2",
+	sus4: "sus4",
+	sus4sus2: "sus4sus2",
+	diminished: "dim",
+	augmented: "aug",
+	major7: "maj7",
+	dominant7: "7",
+	minor7: "m7",
+	minor7b5: "m7♭5",
+	diminished7: "dim7",
+	"augmented-maj7": "aug(maj7)",
+	augmented7: "aug7",
+};
