@@ -21,6 +21,20 @@ import "../styles/scaleChord.css";
  * reloj y dentro de ella se muestran los acordes (tríadas o séptimas) que
  * nacen de cada grado, de uno en uno o todos a la vez.
  */
+/**
+ * El nombre de la calidad va en mayúsculas por CSS, pero el símbolo entre paréntesis
+ * (m7, maj7, m(maj7)...) debe conservar su escritura: "m" minúscula, "M" mayúscula.
+ */
+const renderQuality = name => {
+	const cut = name.indexOf(" (");
+	if (cut === -1) return name;
+	return (
+		<>
+			{name.slice(0, cut)} <span className="degree-quality-symbol">{name.slice(cut + 1)}</span>
+		</>
+	);
+};
+
 const ScaleChordRelation = () => {
 	const { t, lang } = useI18n();
 	const baseNotes = useStore(store => store.baseNotes);
@@ -96,7 +110,7 @@ const ScaleChordRelation = () => {
 													>
 														<span className="degree-numeral">{chord.numeral}</span>
 														<span className="degree-quality">
-															{t(chord.qualityName)}
+															{renderQuality(t(chord.qualityName))}
 															<span className="degree-mode"> - {getModeLabel(DEGREE_MODES[scale.key][chord.degree], lang)}</span>
 														</span>
 														<dl className="degree-fields">
