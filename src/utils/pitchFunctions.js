@@ -48,3 +48,8 @@ export function getAscendingPitches(notes, indices, baseOctave) {
 	});
 	return pitches;
 }
+
+/** Raíz actual una octava arriba (tecla "k" y círculo "8va"). */
+export function getOctavePitch(notes, baseOctave) {
+	return notes[0] ? `${toPlayableName(notes[0])}${baseOctave + 1}` : null;
+}

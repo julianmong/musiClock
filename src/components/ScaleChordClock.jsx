@@ -10,17 +10,19 @@ import {
 	playChordSequence,
 	getPitch,
 	getPitches,
+	getOctavePitch,
 	getAscendingPitches,
 	stopAll,
 	CHORD_STEP_MS,
 } from "../utils/audioEngine";
 import FlowLayer from "./FlowLayer";
-import { useOctaveKeys } from "../hooks/useKeyboardPiano";
+import { useOctaveKeys, OCTAVE_INDEX } from "../hooks/useKeyboardPiano";
 import { useSustainedPiano } from "../hooks/useSustainedPiano";
 import { getNoteColor, isAccidental } from "../utils/noteColors";
 import KeyCaps from "./KeyCaps";
 import ClockStickers from "./ClockStickers";
 import KeyHint from "./KeyHint";
+import OctaveBadge from "./OctaveBadge";
 import PitchControls from "./PitchControls";
 import { useNoteGlow } from "../hooks/useNoteGlow";
 import "../styles/dial.css";
@@ -109,7 +111,12 @@ const ScaleChordClock = ({ scaleKey, degree, size, onSelectDegree, onSelectScale
 	};
 	// Teclado: la nota suena mientras la tecla está pulsada (acordes de hasta 7 notas).
 	useSustainedPiano({
-		resolvePitch: index => (!baseNotes[index] || isNoteDisabled(index) ? null : getPitch(baseNotes, index, octave)),
+		resolvePitch: index =>
+			index === OCTAVE_INDEX
+				? getOctavePitch(baseNotes, octave)
+				: !baseNotes[index] || isNoteDisabled(index)
+					? null
+					: getPitch(baseNotes, index, octave),
 		glow: { press, release },
 	});
 	useOctaveKeys(setOctave, OCTAVE_OPTIONS[0], OCTAVE_OPTIONS[OCTAVE_OPTIONS.length - 1]);
@@ -260,6 +267,13 @@ const ScaleChordClock = ({ scaleKey, degree, size, onSelectDegree, onSelectScale
 							{chords[playingDegree].numeral}
 						</span>
 					)}
+					<OctaveBadge
+						note={baseNotes[0]}
+						glowing={isGlowing(OCTAVE_INDEX)}
+						onClick={() => {
+							if (playNote(getOctavePitch(baseNotes, octave))) flash(OCTAVE_INDEX);
+						}}
+					/>
 					<KeyCaps
 						isPressed={isGlowing}
 						isMuted={index => index !== 0 && isNoteDisabled(index)}

@@ -98,7 +98,7 @@ const Escalas = () => {
 	return (
 		<section className="topic-page scales">
 			<ClockWrapper openSignal={openSignal}>
-				<Clock polygon={newPolygonScale} notesAvailable={newScale} showHarmonic={false}
+				<Clock polygon={newPolygonScale} notesAvailable={newScale} showHarmonic={false} closeMelodicWithOctave
 					selector={<select aria-label={t("Escala")} name="scale" id="scale" onChange={handleSelectedScale} value={selectedScale}>
 							{scaleOrder.map(key => (
 								<option key={key} value={key}>

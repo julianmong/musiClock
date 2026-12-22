@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
-import { playNote, playChord, playSequence, getPitch, stopAll } from "../utils/audioEngine";
+import { playNote, playChord, playSequence, getPitch, getOctavePitch, stopAll } from "../utils/audioEngine";
 import { getPointPosition, getPointCoords, buildPolygonFromIndices, ROOT_OFFSET_DEGREES } from "../utils/geometryFunctions";
 import FlowLayer from "./FlowLayer";
 import KeyCaps from "./KeyCaps";
 import ClockStickers from "./ClockStickers";
 import KeyHint from "./KeyHint";
+import OctaveBadge from "./OctaveBadge";
 import PitchControls from "./PitchControls";
 import PetalFigure from "./PetalFigure";
-import { useOctaveKeys } from "../hooks/useKeyboardPiano";
+import { useOctaveKeys, OCTAVE_INDEX } from "../hooks/useKeyboardPiano";
 import { useSustainedPiano } from "../hooks/useSustainedPiano";
 import { getNoteColor, isAccidental } from "../utils/noteColors";
 import { useNoteGlow } from "../hooks/useNoteGlow";
@@ -50,8 +51,11 @@ const FreeClock = ({ notes, onSelectionChange, children }) => {
 
 	// Teclado: marca/desmarca el punto y la nota suena mientras la tecla está pulsada (acordes de hasta 7 notas).
 	useSustainedPiano({
-		resolvePitch: index => getPitch(notes, index, octave),
-		onPress: toggleSelection,
+		resolvePitch: index => (index === OCTAVE_INDEX ? getOctavePitch(notes, octave) : getPitch(notes, index, octave)),
+		// La tecla "k" solo suena: no marca ningún punto del reloj.
+		onPress: index => {
+			if (index !== OCTAVE_INDEX) toggleSelection(index);
+		},
 		glow: { press, release },
 	});
 	useOctaveKeys(setOctave, OCTAVE_OPTIONS[0], OCTAVE_OPTIONS[OCTAVE_OPTIONS.length - 1]);
@@ -110,6 +114,13 @@ const FreeClock = ({ notes, onSelectionChange, children }) => {
 							</button>
 						);
 					})}
+					<OctaveBadge
+						note={notes[0]}
+						glowing={isGlowing(OCTAVE_INDEX)}
+						onClick={() => {
+							if (playNote(getOctavePitch(notes, octave))) flash(OCTAVE_INDEX);
+						}}
+					/>
 					<KeyCaps
 						isPressed={isGlowing}
 						isSharp={index => isAccidental(notes[index])}

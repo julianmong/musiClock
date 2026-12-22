@@ -12,7 +12,7 @@ const KeyHint = () => {
 	const t = useT();
 	const keys = PIANO_KEYS.join(" ");
 	return (
-		<div className="key-hint" role="note" aria-label={t("También puedes tocar con el teclado: {keys}. La tecla menos baja una octava y la tecla más sube una octava.", { keys })}>
+		<div className="key-hint" role="note" aria-label={t("También puedes tocar con el teclado: {keys}. La tecla menos baja una octava y la tecla más sube una octava. La tecla k toca la raíz una octava arriba.", { keys })}>
 			<div className="key-hint-sticker">
 			<svg className="key-hint-icon" viewBox="0 0 140 64" aria-hidden="true" focusable="false">
 				{/* teclado de computador: base, tres filas de teclas y barra espaciadora */}
@@ -50,6 +50,7 @@ const KeyHint = () => {
 			<p className="key-hint-octave">
 				<span><kbd>+</kbd> {t("octava aguda")}</span>
 				<span><kbd>-</kbd> {t("octava grave")}</span>
+				<span><kbd>k</kbd> {t("raíz una octava arriba")}</span>
 			</p>
 		</div>
 	);

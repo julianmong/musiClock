@@ -659,3 +659,86 @@ button.play-button:active:not(:disabled) {
 	text-transform: none;
 	word-break: break-word;
 }
+
+/* ===== Círculo "8va": la raíz una octava arriba (tecla k) ===== */
+/* Va sobre el reloj, junto a la nota raíz; no altera las figuras. */
+.octave-badge {
+	all: unset;
+	box-sizing: border-box;
+	position: absolute;
+	z-index: 5;
+	display: flex;
+	align-items: center;
+	gap: 3px;
+	/* hacia el centro, abajo a la derecha de la raíz (hacia afuera quedaría fuera del reloj) */
+	transform: translate(calc(var(--clock-size) * 0.03), calc(var(--clock-size) * 0.02));
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+}
+
+.octave-badge-circle {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	width: calc(var(--clock-size) * 0.09);
+	height: calc(var(--clock-size) * 0.09);
+	min-width: 20px;
+	min-height: 20px;
+	border-radius: 50%;
+	background: var(--paper-light);
+	border: 2px solid var(--ink);
+	color: var(--ink);
+	font-family: var(--font-display);
+	font-size: max(9px, calc(var(--clock-size) * 0.036));
+	font-weight: 700;
+	line-height: 1;
+	transition: background-color 0.25s, box-shadow 0.35s ease-out, transform 0.18s ease-out;
+}
+
+.octave-badge-label {
+	font-size: max(8px, calc(var(--clock-size) * 0.032));
+	font-weight: 700;
+	letter-spacing: 0.02em;
+	color: var(--paper-light);
+	text-shadow: 0 1px 0 var(--ink);
+}
+
+.octave-badge-key {
+	display: none;
+}
+
+.octave-badge:hover .octave-badge-circle {
+	background: var(--teal);
+	color: var(--paper-light);
+}
+
+.octave-badge:focus-visible .octave-badge-circle {
+	outline: 3px solid var(--orange);
+	outline-offset: 2px;
+}
+
+.octave-badge.is-glowing .octave-badge-circle {
+	background: var(--note-color, var(--mustard));
+	transform: scale(1.18);
+	box-shadow: 0 0 0 3px var(--note-color, var(--mustard)), 0 0 14px 6px var(--note-color, var(--mustard));
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.octave-badge-key {
+		display: inline-block;
+		padding: 0 4px;
+		font-family: var(--font-display);
+		font-size: max(8px, calc(var(--clock-size) * 0.03));
+		line-height: 1.4;
+		color: var(--ink);
+		background: var(--paper-light);
+		border: 1px solid var(--ink);
+		border-bottom-width: 3px;
+		border-radius: 3px;
+	}
+	.octave-badge.is-glowing .octave-badge-key {
+		background: var(--note-color, var(--mustard));
+		border-bottom-width: 1px;
+	}
+}

@@ -1,18 +1,19 @@
 import { useStore } from "../store";
 import "../styles/dial.css";
 import "../styles/clock.css";
-import { playNote, playChord, playSequence, getPitch, getPitches, stopAll } from "../utils/audioEngine";
+import { playNote, playChord, playSequence, playUnison, getPitch, getPitches, getOctavePitch, stopAll } from "../utils/audioEngine";
 import { getPointPosition, getPointCoords, ROOT_OFFSET_DEGREES } from "../utils/geometryFunctions";
 import FlowLayer from "./FlowLayer";
 import ClockStickers from "./ClockStickers";
 import PetalFigure from "./PetalFigure";
-import { useOctaveKeys } from "../hooks/useKeyboardPiano";
+import { useOctaveKeys, OCTAVE_INDEX } from "../hooks/useKeyboardPiano";
 import { useSustainedPiano } from "../hooks/useSustainedPiano";
 import { getNoteColor, isAccidental } from "../utils/noteColors";
 import { useNoteGlow } from "../hooks/useNoteGlow";
 import { useEffect, useState } from "react";
 import KeyCaps from "./KeyCaps";
 import KeyHint from "./KeyHint";
+import OctaveBadge from "./OctaveBadge";
 import PitchControls from "./PitchControls";
 import { useT } from "../i18n/I18nProvider";
 
@@ -29,7 +30,7 @@ const TOTAL_NOTES = 12;
  * - Si no, se usa el modo clásico de `polygon` (clip-path), para escalas
  *   y acordes de 3+ notas.
  */
-const Clock = ({ polygon, notesAvailable, intervalSemitones, showHarmonic = true, stickers = true, selector, children }) => {
+const Clock = ({ polygon, notesAvailable, intervalSemitones, showHarmonic = true, closeMelodicWithOctave = false, stickers = true, selector, children }) => {
 	const t = useT();
 	const baseNotes = useStore(store => store.baseNotes);
 	const [octave, setOctave] = useState(4);
@@ -72,14 +73,32 @@ const Clock = ({ polygon, notesAvailable, intervalSemitones, showHarmonic = true
 	const structureIndices = isIntervalMode
 		? [...new Set([0, intervalTargetIndex])]
 		: baseNotes.map((note, index) => (notesAvailable?.includes(note) || index === 0 ? index : -1)).filter(i => i >= 0);
-	const closesWithOctave = isIntervalMode && parseInt(intervalSemitones) === 12;
+	const isUnison = isIntervalMode && parseInt(intervalSemitones) === 0;
+	const closesWithOctave = (isIntervalMode && parseInt(intervalSemitones) === 12) || (!isIntervalMode && closeMelodicWithOctave);
 	const structurePitches = () => getPitches(baseNotes, structureIndices, octave, { closeWithOctave: closesWithOctave });
-	const sequenceIndices = [...structureIndices].sort((a, b) => a - b).concat(closesWithOctave ? [0] : []);
+	// En la octava justa (8J) la segunda nota ilumina el círculo "8va", no la raíz.
+	const isPerfectOctave = isIntervalMode && parseInt(intervalSemitones) === 12;
+	const sequenceIndices = [...structureIndices].sort((a, b) => a - b).concat(closesWithOctave ? [isPerfectOctave ? OCTAVE_INDEX : 0] : []);
 	const playMelodic = () => {
+		// Unísono: la misma nota dos veces seguidas.
+		if (isUnison) {
+			const pitch = getPitch(baseNotes, 0, octave);
+			if (playSequence([pitch, pitch])) flashSequence([0, 0]);
+			return;
+		}
 		if (playSequence(structurePitches())) flashSequence(sequenceIndices);
 	};
 	const playHarmonic = () => {
-		if (playChord(structurePitches())) flashChord(structureIndices);
+		// Unísono: la misma nota a la vez con dos timbres distintos.
+		if (isUnison) {
+			if (playUnison(getPitch(baseNotes, 0, octave))) flashChord([0]);
+			return;
+		}
+		if (playChord(structurePitches())) flashChord(isPerfectOctave ? [...structureIndices, OCTAVE_INDEX] : structureIndices);
+	};
+
+	const playOctave = () => {
+		if (playNote(getOctavePitch(baseNotes, octave))) flash(OCTAVE_INDEX);
 	};
 
 	// Al salir de la página no debe quedar nada sonando.
@@ -87,7 +106,12 @@ const Clock = ({ polygon, notesAvailable, intervalSemitones, showHarmonic = true
 
 	// Teclado: la nota suena mientras la tecla está pulsada (acordes de hasta 7 notas).
 	useSustainedPiano({
-		resolvePitch: index => (!baseNotes[index] || isNoteDisabled(index) ? null : getPitch(baseNotes, index, octave)),
+		resolvePitch: index =>
+			index === OCTAVE_INDEX
+				? getOctavePitch(baseNotes, octave)
+				: !baseNotes[index] || isNoteDisabled(index)
+					? null
+					: getPitch(baseNotes, index, octave),
 		glow: { press, release },
 	});
 	useOctaveKeys(setOctave, OCTAVE_OPTIONS[0], OCTAVE_OPTIONS[OCTAVE_OPTIONS.length - 1]);
@@ -147,6 +171,11 @@ const Clock = ({ polygon, notesAvailable, intervalSemitones, showHarmonic = true
 							</button>
 						);
 					})}
+					<OctaveBadge
+						note={baseNotes[0]}
+						glowing={isGlowing(OCTAVE_INDEX)}
+						onClick={() => playOctave()}
+					/>
 					<KeyCaps
 						isPressed={isGlowing}
 						isMuted={index => index !== 0 && isNoteDisabled(index)}

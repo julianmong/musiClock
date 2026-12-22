@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
  * Mapeo clásico de "piano de una fila" sobre el teclado QWERTY: 12 teclas
  * consecutivas cubren los 12 semitonos, en el mismo orden que las notas
  * dentro de `baseNotes` (index 0 = raíz actual, igual que en el reloj).
+ * La tecla "k" (index 12, OCTAVE_INDEX) toca la raíz una octava arriba.
  *
  *   a  w  s  e  d  f  t  g  y  h  u  j
  *   0  1  2  3  4  5  6  7  8  9  10 11
@@ -21,10 +22,14 @@ const KEY_TO_INDEX = {
 	h: 9,
 	u: 10,
 	j: 11,
+	k: 12, // octava de la raíz: no es un punto del reloj
 };
 
 /** Teclas en el orden de las notas del reloj (índice 0 a 11): a w s e d f t g y h u j. */
+export const OCTAVE_INDEX = 12;
+
 export const PIANO_KEYS = Object.entries(KEY_TO_INDEX)
+	.filter(([, index]) => index < OCTAVE_INDEX)
 	.sort(([, a], [, b]) => a - b)
 	.map(([key]) => key);
 

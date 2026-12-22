@@ -34,7 +34,6 @@ export const SESSION_TIMEZONE_LABEL = "hora de Colombia (GMT-5)";
 
 export const SESSION_TOPICS = [
 	"Intervalos, escalas y acordes en el mástil: dónde está cada figura del reloj en la guitarra.",
-	"Arpegios y voicings: de la forma del acorde a las notas que realmente suenan.",
 	"Improvisación: elegir escala y notas objetivo sobre una progresión.",
 	"Ritmo, digitación y técnica aplicada a la música que ya estés trabajando.",
 ];

@@ -1,5 +1,5 @@
 import * as Tone from "tone";
-export { toPlayableName, getPitch, getPitches, getAscendingPitches } from "./pitchFunctions";
+export { toPlayableName, getPitch, getPitches, getAscendingPitches, getOctavePitch } from "./pitchFunctions";
 
 /**
  * Motor de audio compartido por todos los relojes de la app.
@@ -32,23 +32,45 @@ export const ARPEGGIO_STEP_MS = 320;
 export const CHORD_STEP_MS = 950;
 
 let synth = null;
+let altSynth = null; // segundo timbre (unísono armónico)
+let sharedLimiter = null;
 const lastPlayedAt = new Map(); // pitch -> timestamp
 let recentNotes = []; // timestamps de las últimas notas disparadas
 let lastGestureAt = 0;
 let sequenceTimers = [];
 const heldPitches = new Set(); // notas que se están sosteniendo con el teclado
 
+function getLimiter() {
+	if (!sharedLimiter) sharedLimiter = new Tone.Limiter(-3).toDestination();
+	return sharedLimiter;
+}
+
 function getSynth() {
 	if (!synth) {
-		const limiter = new Tone.Limiter(-3).toDestination();
 		synth = new Tone.PolySynth({
 			voice: Tone.Synth,
 			maxPolyphony: MAX_POLYPHONY,
 			options: { envelope: { attack: 0.01, decay: 0.15, sustain: 0.35, release: 0.5 } },
-		}).connect(limiter);
+		}).connect(getLimiter());
 		synth.volume.value = -9;
 	}
 	return synth;
+}
+
+/** Segundo instrumento con otro timbre (onda cuadrada, más brillante) para distinguir dos sonidos iguales. */
+function getAltSynth() {
+	if (!altSynth) {
+		altSynth = new Tone.PolySynth({
+			voice: Tone.Synth,
+			maxPolyphony: 4,
+			options: {
+				oscillator: { type: "square" },
+				envelope: { attack: 0.01, decay: 0.2, sustain: 0.3, release: 0.5 },
+			},
+		}).connect(getLimiter());
+		altSynth.volume.value = -19;
+	}
+	return altSynth;
 }
 
 /**
@@ -172,6 +194,7 @@ export function stopAll() {
 	clearSequence();
 	heldPitches.clear();
 	if (synth) synth.releaseAll();
+	if (altSynth) altSynth.releaseAll();
 }
 
 /**
@@ -227,6 +250,24 @@ export function playChord(pitches) {
 		const instrument = getSynth();
 		instrument.releaseAll();
 		instrument.triggerAttackRelease(pitches, CHORD_SECONDS, Tone.now());
+	});
+	return true;
+}
+
+/**
+ * Unísono armónico: la misma nota dos veces a la vez, cada una con un timbre distinto
+ * (onda triangular + onda cuadrada) para que se note que son dos sonidos simultáneos.
+ */
+export function playUnison(pitch) {
+	if (!pitch || !startGesture()) return false;
+	registerNote(pitch, performance.now());
+	whenAudioReady(() => {
+		const now = Tone.now();
+		const first = getSynth();
+		first.releaseAll();
+		getAltSynth().releaseAll();
+		first.triggerAttackRelease(pitch, CHORD_SECONDS, now);
+		getAltSynth().triggerAttackRelease(pitch, CHORD_SECONDS, now);
 	});
 	return true;
 }
