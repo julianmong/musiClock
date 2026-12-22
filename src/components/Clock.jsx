@@ -14,6 +14,8 @@ import { useEffect, useState } from "react";
 import KeyCaps from "./KeyCaps";
 import KeyHint from "./KeyHint";
 import OctaveBadge from "./OctaveBadge";
+import PlayLabel from "./PlayLabel";
+import OctaveSteps from "./OctaveSteps";
 import PitchControls from "./PitchControls";
 import { useT } from "../i18n/I18nProvider";
 
@@ -183,6 +185,7 @@ const Clock = ({ polygon, notesAvailable, intervalSemitones, showHarmonic = true
 						noteColor={index => getNoteColor(baseNotes[index])}
 					/>
 				</div>
+				<OctaveSteps octave={octave} setOctave={setOctave} min={OCTAVE_OPTIONS[0]} max={OCTAVE_OPTIONS[OCTAVE_OPTIONS.length - 1]} />
 				<PitchControls />
 				</div>
 				</ClockStickers>
@@ -190,11 +193,11 @@ const Clock = ({ polygon, notesAvailable, intervalSemitones, showHarmonic = true
 				<div className="clock-side">
 					<div className="play-controls">
 						<button type="button" className="play-button" onClick={playMelodic}>
-							<span className="play-icon" aria-hidden="true" />{t("Melódico")}
+							<span className="play-icon" aria-hidden="true" /><PlayLabel text={t("Melódico")} />
 						</button>
 						{showHarmonic && (
 							<button type="button" className="play-button" onClick={playHarmonic}>
-								<span className="play-icon" aria-hidden="true" />{t("Armónico")}
+								<span className="play-icon" aria-hidden="true" /><PlayLabel text={t("Armónico")} />
 							</button>
 						)}
 					</div>

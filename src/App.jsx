@@ -6,6 +6,7 @@ import { Footer } from "./components/Footer";
 import SupportBanner from "./components/SupportBanner";
 import NotationCard from "./components/NotationCard";
 import "./styles/wide.css";
+import "./styles/mobileTool.css";
 import { useEffect } from "react";
 
 const App = () => {

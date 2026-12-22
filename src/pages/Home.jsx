@@ -18,6 +18,7 @@ const Home = () => {
 				polygon={newPolygonScale}
 				notesAvailable={newMajorScale}
 				showHarmonic={false}
+				closeMelodicWithOctave
 				stickers="notation"
 			/>
 

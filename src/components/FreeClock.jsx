@@ -6,6 +6,8 @@ import KeyCaps from "./KeyCaps";
 import ClockStickers from "./ClockStickers";
 import KeyHint from "./KeyHint";
 import OctaveBadge from "./OctaveBadge";
+import PlayLabel from "./PlayLabel";
+import OctaveSteps from "./OctaveSteps";
 import PitchControls from "./PitchControls";
 import PetalFigure from "./PetalFigure";
 import { useOctaveKeys, OCTAVE_INDEX } from "../hooks/useKeyboardPiano";
@@ -127,6 +129,7 @@ const FreeClock = ({ notes, onSelectionChange, children }) => {
 						noteColor={index => getNoteColor(notes[index])}
 					/>
 				</div>
+				<OctaveSteps octave={octave} setOctave={setOctave} min={OCTAVE_OPTIONS[0]} max={OCTAVE_OPTIONS[OCTAVE_OPTIONS.length - 1]} />
 				<PitchControls />
 				</div>
 				</ClockStickers>
@@ -139,7 +142,7 @@ const FreeClock = ({ notes, onSelectionChange, children }) => {
 							onClick={() => playSelection("arpeggio")}
 							disabled={selected.length === 0}
 						>
-							<span className="play-icon" aria-hidden="true" />{t("Melódico")}
+							<span className="play-icon" aria-hidden="true" /><PlayLabel text={t("Melódico")} />
 						</button>
 						<button
 							type="button"
@@ -147,7 +150,7 @@ const FreeClock = ({ notes, onSelectionChange, children }) => {
 							onClick={() => playSelection("chord")}
 							disabled={selected.length < 2}
 						>
-							<span className="play-icon" aria-hidden="true" />{t("Armónico")}
+							<span className="play-icon" aria-hidden="true" /><PlayLabel text={t("Armónico")} />
 						</button>
 					</div>
 					<div className="free-clock-controls">

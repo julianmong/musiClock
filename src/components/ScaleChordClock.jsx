@@ -23,6 +23,8 @@ import KeyCaps from "./KeyCaps";
 import ClockStickers from "./ClockStickers";
 import KeyHint from "./KeyHint";
 import OctaveBadge from "./OctaveBadge";
+import PlayLabel from "./PlayLabel";
+import OctaveSteps from "./OctaveSteps";
 import PitchControls from "./PitchControls";
 import { useNoteGlow } from "../hooks/useNoteGlow";
 import "../styles/dial.css";
@@ -281,6 +283,7 @@ const ScaleChordClock = ({ scaleKey, degree, size, onSelectDegree, onSelectScale
 						noteColor={index => getNoteColor(baseNotes[index])}
 					/>
 				</div>
+				<OctaveSteps octave={octave} setOctave={setOctave} min={OCTAVE_OPTIONS[0]} max={OCTAVE_OPTIONS[OCTAVE_OPTIONS.length - 1]} />
 				<PitchControls />
 				</div>
 				</ClockStickers>
@@ -343,7 +346,7 @@ const ScaleChordClock = ({ scaleKey, degree, size, onSelectDegree, onSelectScale
 
 					<div className="play-controls">
 						<button type="button" className="play-button" onClick={playMelodic} title={hint}>
-							<span className="play-icon" aria-hidden="true" />{t("Melódico")}
+							<span className="play-icon" aria-hidden="true" /><PlayLabel text={t("Melódico")} />
 						</button>
 						<button
 							type="button"
@@ -352,7 +355,7 @@ const ScaleChordClock = ({ scaleKey, degree, size, onSelectDegree, onSelectScale
 							disabled={!canPlayHarmonic}
 							title={hint}
 						>
-							<span className="play-icon" aria-hidden="true" />{t("Armónico")}
+							<span className="play-icon" aria-hidden="true" /><PlayLabel text={t("Armónico")} />
 						</button>
 					</div>
 					<section className="controls octave-controls">
