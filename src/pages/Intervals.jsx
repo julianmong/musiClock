@@ -43,7 +43,7 @@ const intervalInfo = [
 	},
 	{
 		category: "dissonance",
-		desc: "2 semitonos (200 cents). Inversión: 7m (2 + 10 = 12). Equivale a dos segundas menores.",
+		desc: "2 semitonos (200 cents). Inversión: 7m (2 + 10 = 12).",
 	},
 	{
 		category: "imperfect",
@@ -149,12 +149,12 @@ const Intervalos = () => {
 			<ClockWrapper openSignal={openSignal}>
 				<Clock intervalSemitones={intervalSelection}
 					selector={<select aria-label={t("Intervalo")} name="intervals" id="intervals" onChange={handleIntervalSelection} value={intervalSelection}>
-							{intervalsNames.map((interval, index) => (
-								<option key={interval} value={index}>
-									{t(interval)}
-								</option>
-							))}
-						</select>}
+						{intervalsNames.map((interval, index) => (
+							<option key={interval} value={index}>
+								{t(interval)}
+							</option>
+						))}
+					</select>}
 				>
 					<div className="result-container">
 						<h3>
