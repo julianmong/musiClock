@@ -76,9 +76,9 @@ const Clock = ({ polygon, notesAvailable, intervalSemitones, showHarmonic = true
 	const isUnison = isIntervalMode && parseInt(intervalSemitones) === 0;
 	const closesWithOctave = (isIntervalMode && parseInt(intervalSemitones) === 12) || (!isIntervalMode && closeMelodicWithOctave);
 	const structurePitches = () => getPitches(baseNotes, structureIndices, octave, { closeWithOctave: closesWithOctave });
-	// En la octava justa (8J) la segunda nota ilumina el círculo "8va", no la raíz.
+	// Cuando la figura cierra en la octava (8J o escalas), la última nota ilumina el círculo "8va", no la raíz.
 	const isPerfectOctave = isIntervalMode && parseInt(intervalSemitones) === 12;
-	const sequenceIndices = [...structureIndices].sort((a, b) => a - b).concat(closesWithOctave ? [isPerfectOctave ? OCTAVE_INDEX : 0] : []);
+	const sequenceIndices = [...structureIndices].sort((a, b) => a - b).concat(closesWithOctave ? [OCTAVE_INDEX] : []);
 	const playMelodic = () => {
 		// Unísono: la misma nota dos veces seguidas.
 		if (isUnison) {

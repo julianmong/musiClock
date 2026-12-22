@@ -135,7 +135,7 @@ const ScaleChordClock = ({ scaleKey, degree, size, onSelectDegree, onSelectScale
 		if (singleChord) {
 			if (playSequence(chordPitches(singleChord))) flashSequence(singleChord.indices);
 		} else if (playSequence(scalePitches())) {
-			flashSequence([...sortedScale, 0]);
+			flashSequence([...sortedScale, OCTAVE_INDEX]);
 		}
 	};
 	const playHarmonic = () => {
