@@ -6,7 +6,19 @@ import { Footer } from "./components/Footer";
 import SupportBanner from "./components/SupportBanner";
 import NotationCard from "./components/NotationCard";
 import "./styles/wide.css";
+import { useEffect } from "react";
+
 const App = () => {
+	// Al elegir una opción en un selector (escala, acorde, raíz, octava...) se le quita el foco:
+	// si no, las teclas del piano (a, s, d...) harían que el selector cambie de opción por la búsqueda por letra.
+	useEffect(() => {
+		const blurSelect = event => {
+			if (event.target instanceof HTMLSelectElement) event.target.blur();
+		};
+		document.addEventListener("change", blurSelect);
+		return () => document.removeEventListener("change", blurSelect);
+	}, []);
+
 	return (
 		<Router>
 			<div className="App">

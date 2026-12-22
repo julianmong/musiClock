@@ -53,6 +53,11 @@ export function useKeyboardPiano(onPlayIndex, enabled = true, onReleaseIndex) {
 			if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
 			const index = KEY_TO_INDEX[event.key.toLowerCase()];
 			if (index === undefined) return;
+			// Si un selector conserva el foco, la letra no debe cambiar su opción: se toca la nota y se le quita el foco.
+			if (event.target instanceof HTMLSelectElement) {
+				event.preventDefault();
+				event.target.blur();
+			}
 			pressed.current.add(index);
 			onPlayIndex(index);
 		};
