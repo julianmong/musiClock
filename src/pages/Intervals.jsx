@@ -55,7 +55,7 @@ const intervalInfo = [
 	},
 	{
 		category: "perfect",
-		desc: "5 semitonos (500 cents). Inversión: 5J (5 + 7 = 12). Es la distancia entre cuerdas contiguas de la guitarra en afinación estándar, excepto entre SOL y SI.",
+		desc: "5 semitonos (500 cents). Inversión: 5J (5 + 7 = 12).",
 	},
 	{
 		category: "dissonance",
@@ -63,7 +63,7 @@ const intervalInfo = [
 	},
 	{
 		category: "perfect",
-		desc: "7 semitonos (700 cents). Inversión: 4J (7 + 5 = 12). Es el intervalo generador del círculo de quintas y separa la raíz de la 5.ª en las tríadas mayor y menor.",
+		desc: "7 semitonos (700 cents). Inversión: 4J (7 + 5 = 12)."
 	},
 	{
 		category: "imperfect",
