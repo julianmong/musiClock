@@ -79,7 +79,7 @@
 	display: flex;
 	align-items: center;
 	gap: 0.5rem;
-	padding: 0.3rem 0.8rem 0.3rem 0.3rem;
+	padding: 0.25rem 0.7rem 0.25rem 0.25rem;
 	background: var(--paper-light);
 	border: 3px solid var(--ink);
 	border-radius: 999px;
@@ -88,7 +88,7 @@
 	font-family: var(--font-display);
 	text-transform: uppercase;
 	letter-spacing: 0.08em;
-	font-size: 0.85rem;
+	font-size: 0.78rem;
 	-webkit-tap-highlight-color: transparent;
 }
 
@@ -99,8 +99,8 @@
 
 .tool-toggle-track {
 	position: relative;
-	width: 74px;
-	height: 38px;
+	width: 64px;
+	height: 33px;
 	border-radius: 999px;
 	border: 2px solid var(--ink);
 	background: var(--paper-dark);
@@ -115,9 +115,9 @@
 	position: absolute;
 	top: 50%;
 	left: 2px;
-	width: 46px;
-	height: 46px;
-	margin-top: -23px;
+	width: 40px;
+	height: 40px;
+	margin-top: -20px;
 	border-radius: 50%;
 	border: 3px solid var(--ink);
 	background: var(--paper-light);
@@ -126,7 +126,7 @@
 }
 
 .tool-toggle[aria-checked="true"] .tool-toggle-knob {
-	transform: translateX(26px);
+	transform: translateX(22px);
 }
 
 /* ---------- Resultado del intervalo ---------- */

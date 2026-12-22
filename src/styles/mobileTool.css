@@ -14,12 +14,15 @@
 @media (max-width: 639.98px) {
 	.clock-layout {
 		position: relative;
+		/* aire arriba del reloj: la cinta del selector (intervalo, escala, acorde) sobresale hacia abajo
+		   y los botones de reproducción van en esta franja, a los lados de la cinta */
+		padding-top: 1.6rem;
 	}
 
 	/* Botones de reproducción en las esquinas superiores del rectángulo del reloj */
 	.clock-side .play-controls {
 		position: absolute;
-		top: 0;
+		top: 0.2rem;
 		left: 0;
 		right: 0;
 		width: auto;
@@ -94,5 +97,27 @@
 	.octave-step:disabled {
 		opacity: 0.4;
 		cursor: not-allowed;
+	}
+}
+
+/* Móvil: el selector de octava va en el centro de la fila Raíz / Alteración */
+@media (max-width: 639.98px) {
+	.clock-column > .pitch-controls {
+		gap: 0.4rem;
+	}
+	.pitch-controls .control-field {
+		width: 4.8rem;
+	}
+	.pitch-controls .pitch-octave {
+		flex: 1 1 auto;
+		min-width: 0;
+		display: flex;
+	}
+	.pitch-controls .pitch-octave select {
+		width: 100%;
+		padding: 0.4em 0.4em;
+		border-radius: 8px;
+		font-size: 0.8rem;
+		white-space: nowrap;
 	}
 }

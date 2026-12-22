@@ -16,6 +16,8 @@ import KeyHint from "./KeyHint";
 import OctaveBadge from "./OctaveBadge";
 import PlayLabel from "./PlayLabel";
 import OctaveSteps from "./OctaveSteps";
+import OctaveSelect from "./OctaveSelect";
+import { useIsPhone } from "../hooks/useIsPhone";
 import PitchControls from "./PitchControls";
 import { useT } from "../i18n/I18nProvider";
 
@@ -34,6 +36,7 @@ const TOTAL_NOTES = 12;
  */
 const Clock = ({ polygon, notesAvailable, intervalSemitones, showHarmonic = true, closeMelodicWithOctave = false, stickers = true, selector, children }) => {
 	const t = useT();
+	const isPhone = useIsPhone();
 	const baseNotes = useStore(store => store.baseNotes);
 	const [octave, setOctave] = useState(4);
 	const { isGlowing, flash, press, release, flashChord, flashSequence } = useNoteGlow();
@@ -186,7 +189,7 @@ const Clock = ({ polygon, notesAvailable, intervalSemitones, showHarmonic = true
 					/>
 				</div>
 				<OctaveSteps octave={octave} setOctave={setOctave} min={OCTAVE_OPTIONS[0]} max={OCTAVE_OPTIONS[OCTAVE_OPTIONS.length - 1]} />
-				<PitchControls />
+				<PitchControls center={isPhone ? <OctaveSelect name="octave" id="octave" octave={octave} setOctave={setOctave} options={OCTAVE_OPTIONS} /> : null} />
 				</div>
 				</ClockStickers>
 
@@ -201,15 +204,11 @@ const Clock = ({ polygon, notesAvailable, intervalSemitones, showHarmonic = true
 							</button>
 						)}
 					</div>
-					<section className="controls octave-controls">
-						<select name="octave" id="octave" onChange={handleOctave} value={octave} aria-label={t("Octava")}>
-							{OCTAVE_OPTIONS.map(opt => (
-								<option key={opt} value={opt}>
-									{t("Octava {n}", { n: opt })}
-								</option>
-							))}
-						</select>
-					</section>
+					{!isPhone && (
+						<section className="controls octave-controls">
+							<OctaveSelect name="octave" id="octave" octave={octave} setOctave={setOctave} options={OCTAVE_OPTIONS} />
+						</section>
+					)}
 					<KeyHint />
 					{children}
 				</div>

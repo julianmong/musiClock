@@ -25,6 +25,8 @@ import KeyHint from "./KeyHint";
 import OctaveBadge from "./OctaveBadge";
 import PlayLabel from "./PlayLabel";
 import OctaveSteps from "./OctaveSteps";
+import OctaveSelect from "./OctaveSelect";
+import { useIsPhone } from "../hooks/useIsPhone";
 import PitchControls from "./PitchControls";
 import { useNoteGlow } from "../hooks/useNoteGlow";
 import "../styles/dial.css";
@@ -58,6 +60,7 @@ const frame = value => 2.5 + 0.95 * value;
  */
 const ScaleChordClock = ({ scaleKey, degree, size, onSelectDegree, onSelectScale, onChangeSize }) => {
 	const t = useT();
+	const isPhone = useIsPhone();
 	const baseNotes = useStore(store => store.baseNotes);
 	const [octave, setOctave] = useState(4);
 	const { isGlowing, press, release, flash, flashChord, flashSequence, flashChordSequence } = useNoteGlow();
@@ -284,7 +287,7 @@ const ScaleChordClock = ({ scaleKey, degree, size, onSelectDegree, onSelectScale
 					/>
 				</div>
 				<OctaveSteps octave={octave} setOctave={setOctave} min={OCTAVE_OPTIONS[0]} max={OCTAVE_OPTIONS[OCTAVE_OPTIONS.length - 1]} />
-				<PitchControls />
+				<PitchControls center={isPhone ? <OctaveSelect name="octave" id="octave" octave={octave} setOctave={setOctave} options={OCTAVE_OPTIONS} /> : null} />
 				</div>
 				</ClockStickers>
 
@@ -358,15 +361,11 @@ const ScaleChordClock = ({ scaleKey, degree, size, onSelectDegree, onSelectScale
 							<span className="play-icon" aria-hidden="true" /><PlayLabel text={t("Armónico")} />
 						</button>
 					</div>
-					<section className="controls octave-controls">
-						<select name="octave" id="octave" onChange={e => setOctave(Number(e.target.value))} value={octave} aria-label={t("Octava")}>
-							{OCTAVE_OPTIONS.map(opt => (
-								<option key={opt} value={opt}>
-									{t("Octava {n}", { n: opt })}
-								</option>
-							))}
-						</select>
-					</section>
+					{!isPhone && (
+						<section className="controls octave-controls">
+							<OctaveSelect name="octave" id="octave" octave={octave} setOctave={setOctave} options={OCTAVE_OPTIONS} />
+						</section>
+					)}
 					<KeyHint />
 				</div>
 			</div>

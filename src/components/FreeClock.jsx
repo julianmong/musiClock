@@ -8,6 +8,8 @@ import KeyHint from "./KeyHint";
 import OctaveBadge from "./OctaveBadge";
 import PlayLabel from "./PlayLabel";
 import OctaveSteps from "./OctaveSteps";
+import OctaveSelect from "./OctaveSelect";
+import { useIsPhone } from "../hooks/useIsPhone";
 import PitchControls from "./PitchControls";
 import PetalFigure from "./PetalFigure";
 import { useOctaveKeys, OCTAVE_INDEX } from "../hooks/useKeyboardPiano";
@@ -29,6 +31,7 @@ const OCTAVE_OPTIONS = [2, 3, 4, 5, 6];
  */
 const FreeClock = ({ notes, onSelectionChange, children }) => {
 	const t = useT();
+	const isPhone = useIsPhone();
 	const [selected, setSelected] = useState([]);
 	const [octave, setOctave] = useState(4);
 	const total = notes.length;
@@ -130,7 +133,7 @@ const FreeClock = ({ notes, onSelectionChange, children }) => {
 					/>
 				</div>
 				<OctaveSteps octave={octave} setOctave={setOctave} min={OCTAVE_OPTIONS[0]} max={OCTAVE_OPTIONS[OCTAVE_OPTIONS.length - 1]} />
-				<PitchControls />
+				<PitchControls center={isPhone ? <OctaveSelect octave={octave} setOctave={setOctave} options={OCTAVE_OPTIONS} /> : null} />
 				</div>
 				</ClockStickers>
 
@@ -157,13 +160,9 @@ const FreeClock = ({ notes, onSelectionChange, children }) => {
 						<button type="button" onClick={reset} disabled={selected.length === 0}>
 							{t("↺ Reiniciar")}
 						</button>
-						<select className="free-clock-octave" value={octave} onChange={e => setOctave(Number(e.target.value))} aria-label={t("Octava")}>
-							{OCTAVE_OPTIONS.map(opt => (
-								<option key={opt} value={opt}>
-									{t("Octava {n}", { n: opt })}
-								</option>
-							))}
-						</select>
+						{!isPhone && (
+							<OctaveSelect className="free-clock-octave" octave={octave} setOctave={setOctave} options={OCTAVE_OPTIONS} />
+						)}
 					</div>
 					<KeyHint />
 					{children}

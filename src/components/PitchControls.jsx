@@ -4,6 +4,7 @@ import { useT } from "../i18n/I18nProvider";
 /**
  * Fila bajo el reloj: la nota raíz a la izquierda y, a la misma altura y a la derecha,
  * el selector de alteración (cuadrado, como el de la raíz) (solo símbolos: #/b, # o b).
+ * En el móvil, `center` (el selector de octava) va entre los dos.
  * Lee y escribe directamente en el store, así que sirve igual en todas las secciones.
  */
 const ACCIDENTAL_OPTIONS = [
@@ -12,7 +13,7 @@ const ACCIDENTAL_OPTIONS = [
 	{ value: "b", label: "b", name: "Bemoles" },
 ];
 
-const PitchControls = () => {
+const PitchControls = ({ center = null }) => {
 	const t = useT();
 	const baseNotes = useStore(store => store.baseNotes);
 	const baseAccidental = useStore(store => store.baseAccidental);
@@ -39,6 +40,7 @@ const PitchControls = () => {
 					))}
 				</select>
 			</label>
+			{center && <div className="pitch-octave">{center}</div>}
 			<label className="control-field pitch-accidental">
 				<span className="control-label">{t("Alteración")}</span>
 				<select
