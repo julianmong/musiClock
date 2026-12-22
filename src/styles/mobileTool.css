@@ -12,19 +12,15 @@
 }
 
 @media (max-width: 639.98px) {
-	.clock-layout {
-		position: relative;
-		/* aire arriba del reloj: la cinta del selector (intervalo, escala, acorde) sobresale hacia abajo
-		   y los botones de reproducción van en esta franja, a los lados de la cinta */
-		padding-top: 1.6rem;
-	}
+	/* Importante: .clock-layout NO es posicionado; la cinta del selector se ancla al borde superior del
+	   cajón (.tool-panel) y los botones de reproducción también, justo debajo de la cinta. */
 
 	/* Botones de reproducción en las esquinas superiores del rectángulo del reloj */
 	.clock-side .play-controls {
 		position: absolute;
-		top: 0.2rem;
-		left: 0;
-		right: 0;
+		top: 2.4rem;
+		left: 1rem;
+		right: 1rem;
 		width: auto;
 		justify-content: space-between;
 		gap: 0;

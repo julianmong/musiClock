@@ -1,7 +1,7 @@
 import { useStore } from "../store";
 import "../styles/dial.css";
 import "../styles/clock.css";
-import { playNote, playChord, playSequence, playUnison, getPitch, getPitches, getOctavePitch, stopAll } from "../utils/audioEngine";
+import { playNote, playChord, playSequence, playUnison, ARPEGGIO_STEP_MS, getPitch, getPitches, getOctavePitch, stopAll } from "../utils/audioEngine";
 import { getPointPosition, getPointCoords, ROOT_OFFSET_DEGREES } from "../utils/geometryFunctions";
 import FlowLayer from "./FlowLayer";
 import ClockStickers from "./ClockStickers";
@@ -10,7 +10,7 @@ import { useOctaveKeys, OCTAVE_INDEX } from "../hooks/useKeyboardPiano";
 import { useSustainedPiano } from "../hooks/useSustainedPiano";
 import { getNoteColor, isAccidental } from "../utils/noteColors";
 import { useNoteGlow } from "../hooks/useNoteGlow";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import KeyCaps from "./KeyCaps";
 import KeyHint from "./KeyHint";
 import OctaveBadge from "./OctaveBadge";
@@ -34,7 +34,7 @@ const TOTAL_NOTES = 12;
  * - Si no, se usa el modo clásico de `polygon` (clip-path), para escalas
  *   y acordes de 3+ notas.
  */
-const Clock = ({ polygon, notesAvailable, intervalSemitones, showHarmonic = true, closeMelodicWithOctave = false, stickers = true, selector, children }) => {
+const Clock = ({ polygon, notesAvailable, intervalSemitones, showMelodic = true, showHarmonic = true, closeMelodicWithOctave = false, centerAction = null, stickers = true, selector, children }) => {
 	const t = useT();
 	const isPhone = useIsPhone();
 	const baseNotes = useStore(store => store.baseNotes);
@@ -106,8 +106,27 @@ const Clock = ({ polygon, notesAvailable, intervalSemitones, showHarmonic = true
 		if (playNote(getOctavePitch(baseNotes, octave))) flash(OCTAVE_INDEX);
 	};
 
+	// Botón central (página de inicio): toca la escala y, cuando termina, avisa con onFinish.
+	const [launching, setLaunching] = useState(false);
+	const launchTimer = useRef(null);
+	const launchFromCenter = event => {
+		if (launching || !centerAction) return;
+		const rect = event.currentTarget.getBoundingClientRect();
+		const origin = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+		setLaunching(true);
+		playMelodic();
+		const duration = (sequenceIndices.length - 1) * ARPEGGIO_STEP_MS + 750;
+		launchTimer.current = setTimeout(() => centerAction.onFinish?.(origin), duration);
+	};
+
 	// Al salir de la página no debe quedar nada sonando.
-	useEffect(() => stopAll, []);
+	useEffect(
+		() => () => {
+			clearTimeout(launchTimer.current);
+			stopAll();
+		},
+		[]
+	);
 
 	// Teclado: la nota suena mientras la tecla está pulsada (acordes de hasta 7 notas).
 	useSustainedPiano({
@@ -176,6 +195,17 @@ const Clock = ({ polygon, notesAvailable, intervalSemitones, showHarmonic = true
 							</button>
 						);
 					})}
+					{centerAction && (
+						<button
+							type="button"
+							className={`clock-center-logo${launching ? " is-launching" : ""}`}
+							onClick={launchFromCenter}
+							aria-label={centerAction.label}
+							title={centerAction.label}
+						>
+							{centerAction.content}
+						</button>
+					)}
 					<OctaveBadge
 						note={baseNotes[0]}
 						glowing={isGlowing(OCTAVE_INDEX)}
@@ -195,9 +225,11 @@ const Clock = ({ polygon, notesAvailable, intervalSemitones, showHarmonic = true
 
 				<div className="clock-side">
 					<div className="play-controls">
-						<button type="button" className="play-button" onClick={playMelodic}>
-							<span className="play-icon" aria-hidden="true" /><PlayLabel text={t("Melódico")} />
-						</button>
+						{showMelodic && (
+							<button type="button" className="play-button" onClick={playMelodic}>
+								<span className="play-icon" aria-hidden="true" /><PlayLabel text={t("Melódico")} />
+							</button>
+						)}
 						{showHarmonic && (
 							<button type="button" className="play-button" onClick={playHarmonic}>
 								<span className="play-icon" aria-hidden="true" /><PlayLabel text={t("Armónico")} />

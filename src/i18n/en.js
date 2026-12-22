@@ -125,6 +125,7 @@ const en = {
 	"octava aguda": "higher octave",
 	"octava grave": "lower octave",
 	"Bajar una octava": "Lower one octave",
+	"Escuchar la escala y entrar a Chromaclock": "Listen to the scale and enter Chromaclock",
 	"Subir una octava": "Raise one octave",
 	"raíz una octava arriba": "root one octave up",
 	"Octava de la nota raíz: {note}": "Root note one octave up: {note}",

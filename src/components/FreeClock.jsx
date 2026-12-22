@@ -93,7 +93,7 @@ const FreeClock = ({ notes, onSelectionChange, children }) => {
 	return (
 		<section className="free-clock-container">
 			<div className="clock-layout">
-				<ClockStickers>
+				<ClockStickers mode="notation">
 				<div className="clock-column">
 				<div className="free-clock has-key-caps">
 					<div

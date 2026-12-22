@@ -131,8 +131,6 @@
 }
 @media (min-width: 960px) {
 	.Home {
-		flex-direction: row;
-		gap: 4rem;
 		min-height: calc(100vh - var(--header-h) - 6rem);
 	}
 }
@@ -142,4 +140,102 @@
 	.Home .clock-container {
 		padding: 1.5rem 3.2rem;
 	}
+}
+
+/* ===== Logo clickeable en el centro del reloj de inicio ===== */
+.clock-center-logo {
+	all: unset;
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	width: 34%;
+	aspect-ratio: 1;
+	border-radius: 50%;
+	cursor: pointer;
+	z-index: 4;
+	-webkit-tap-highlight-color: transparent;
+	transition: transform 0.2s ease;
+}
+.clock-center-logo:hover {
+	transform: translate(-50%, -50%) scale(1.06) rotate(-3deg);
+}
+.clock-center-logo:active {
+	transform: translate(-50%, -50%) scale(0.97);
+}
+.clock-center-logo:focus-visible {
+	outline: 4px solid var(--orange);
+	outline-offset: 6px;
+}
+/* Mientras suena la escala el logo gira y la onda se detiene */
+.clock-center-logo.is-launching {
+	pointer-events: none;
+}
+.clock-center-logo.is-launching .start-icon-img {
+	animation: logo-spin 2.4s linear infinite;
+}
+.clock-center-logo.is-launching .start-hand,
+.clock-center-logo.is-launching .start-ripple {
+	display: none;
+}
+@keyframes logo-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+/* ===== Transición al menú de aprendizaje ===== */
+.home-veil,
+.home-veil-inner {
+	position: fixed;
+	inset: 0;
+	clip-path: circle(0 at var(--x, 50%) var(--y, 50%));
+	animation: veil-open 0.75s cubic-bezier(0.6, 0, 0.4, 1) forwards;
+}
+.home-veil {
+	z-index: 1000;
+	background: var(--mustard);
+	transition: opacity 0.7s ease;
+}
+.home-veil-inner {
+	display: grid;
+	place-items: center;
+	background: var(--navy);
+	animation-delay: 0.12s;
+}
+.home-veil-inner img {
+	width: min(40vw, 180px);
+	animation: logo-spin 1.4s linear infinite;
+}
+.home-veil.is-leaving {
+	opacity: 0;
+	pointer-events: none;
+}
+@keyframes veil-open {
+	to {
+		clip-path: circle(150vmax at var(--x, 50%) var(--y, 50%));
+	}
+}
+
+/* Un solo bloque: la herramienta y el título "Chromaclock" debajo, dentro de la misma tarjeta */
+.Home .home-block {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.5rem;
+	box-sizing: border-box;
+	max-width: 100%;
+	padding: 0.5rem 0 1.5rem;
+	background: var(--paper-light);
+	border: 3px solid var(--ink);
+	border-radius: 14px;
+	box-shadow: var(--shadow-hard);
+}
+.Home .home-block .clock-container {
+	background: none;
+	border: 0;
+	box-shadow: none;
+}
+.Home .home-block .intro-section {
+	padding-inline: 1rem;
 }
