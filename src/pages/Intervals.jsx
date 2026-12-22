@@ -17,17 +17,17 @@ const categories = {
 	perfect: {
 		label: "Consonancia perfecta",
 		description:
-			"Unísono, 4J, 5J y 8J. Tienen las razones de frecuencia más simples: 1:1, 4:3, 3:2 y 2:1.",
+			"Unísono, 4J, 5J y 8J. Inversiones: unísono ↔ 8J y 4J ↔ 5J.",
 	},
 	imperfect: {
 		label: "Consonancia imperfecta",
 		description:
-			"Terceras y sextas (3m, 3M, 6m, 6M). Razones 6:5, 5:4, 8:5 y 5:3. Las terceras fijan la cualidad mayor o menor de la tríada.",
+			"Terceras y sextas (3m, 3M, 6m, 6M). Inversiones: 3m ↔ 6M y 3M ↔ 6m. Las terceras fijan la cualidad mayor o menor de la tríada.",
 	},
 	dissonance: {
 		label: "Disonancia",
 		description:
-			"Segundas, séptimas y tritono (2m, 2M, 7m, 7M, tritono). Razones más complejas: 16:15, 9:8, 16:9, 15:8 y 45:32.",
+			"Segundas, séptimas y tritono (2m, 2M, 7m, 7M, tritono). Inversiones: 2m ↔ 7M y 2M ↔ 7m; el tritono es su propia inversión.",
 	},
 };
 
@@ -35,55 +35,55 @@ const categories = {
 const intervalInfo = [
 	{
 		category: "perfect",
-		desc: "Unísono: 0 semitonos (0 cents). Razón de frecuencias 1:1. Su inversión es la octava justa (0 + 12 semitonos).",
+		desc: "Unísono: 0 semitonos (0 cents). Su inversión es la octava justa (0 + 12 semitonos).",
 	},
 	{
 		category: "dissonance",
-		desc: "1 semitono (100 cents). Razón justa 16:15. Inversión: 7M (1 + 11 = 12). Es la menor distancia del sistema temperado: separa notas contiguas del reloj.",
+		desc: "1 semitono (100 cents). Inversión: 7M (1 + 11 = 12). Es la menor distancia del sistema temperado: separa notas contiguas del reloj.",
 	},
 	{
 		category: "dissonance",
-		desc: "2 semitonos (200 cents). Razón justa 9:8. Inversión: 7m (2 + 10 = 12). Equivale a dos segundas menores.",
+		desc: "2 semitonos (200 cents). Inversión: 7m (2 + 10 = 12). Equivale a dos segundas menores.",
 	},
 	{
 		category: "imperfect",
-		desc: "3 semitonos (300 cents). Razón justa 6:5. Inversión: 6M (3 + 9 = 12). Define la cualidad menor de la tríada (1 y ♭3).",
+		desc: "3 semitonos (300 cents). Inversión: 6M (3 + 9 = 12). Define la cualidad menor de la tríada (1 y ♭3).",
 	},
 	{
 		category: "imperfect",
-		desc: "4 semitonos (400 cents). Razón justa 5:4. Inversión: 6m (4 + 8 = 12). Define la cualidad mayor de la tríada (1 y 3).",
+		desc: "4 semitonos (400 cents). Inversión: 6m (4 + 8 = 12). Define la cualidad mayor de la tríada (1 y 3).",
 	},
 	{
 		category: "perfect",
-		desc: "5 semitonos (500 cents). Razón justa 4:3. Inversión: 5J (5 + 7 = 12). Es la distancia entre cuerdas contiguas de la guitarra en afinación estándar, excepto entre SOL y SI.",
+		desc: "5 semitonos (500 cents). Inversión: 5J (5 + 7 = 12). Es la distancia entre cuerdas contiguas de la guitarra en afinación estándar, excepto entre SOL y SI.",
 	},
 	{
 		category: "dissonance",
-		desc: "6 semitonos (600 cents). Razón justa 45:32 (en temperamento igual, √2:1). Divide la octava en dos partes iguales: es su propia inversión (6 + 6 = 12). Se escribe como 4.ª aumentada o 5.ª disminuida.",
+		desc: "6 semitonos (600 cents). Divide la octava en dos partes iguales: es su propia inversión (6 + 6 = 12). Se escribe como 4.ª aumentada o 5.ª disminuida.",
 	},
 	{
 		category: "perfect",
-		desc: "7 semitonos (700 cents). Razón justa 3:2. Inversión: 4J (7 + 5 = 12). Es el intervalo generador del círculo de quintas y separa la raíz de la 5.ª en las tríadas mayor y menor.",
+		desc: "7 semitonos (700 cents). Inversión: 4J (7 + 5 = 12). Es el intervalo generador del círculo de quintas y separa la raíz de la 5.ª en las tríadas mayor y menor.",
 	},
 	{
 		category: "imperfect",
-		desc: "8 semitonos (800 cents). Razón justa 8:5. Inversión: 3M (8 + 4 = 12).",
+		desc: "8 semitonos (800 cents). Inversión: 3M (8 + 4 = 12).",
 	},
 	{
 		category: "imperfect",
-		desc: "9 semitonos (900 cents). Razón justa 5:3. Inversión: 3m (9 + 3 = 12).",
+		desc: "9 semitonos (900 cents). Inversión: 3m (9 + 3 = 12).",
 	},
 	{
 		category: "dissonance",
-		desc: "10 semitonos (1000 cents). Razón justa 16:9. Inversión: 2M (10 + 2 = 12). Es la séptima de los acordes dominante (7) y menor con séptima (m7).",
+		desc: "10 semitonos (1000 cents). Inversión: 2M (10 + 2 = 12). Es la séptima de los acordes dominante (7) y menor con séptima (m7).",
 	},
 	{
 		category: "dissonance",
-		desc: "11 semitonos (1100 cents). Razón justa 15:8. Inversión: 2m (11 + 1 = 12). Es la séptima del acorde maj7 y queda a 1 semitono de la octava.",
+		desc: "11 semitonos (1100 cents). Inversión: 2m (11 + 1 = 12). Es la séptima del acorde maj7 y queda a 1 semitono de la octava.",
 	},
 	{
 		category: "perfect",
-		desc: "12 semitonos (1200 cents). Razón 2:1: la frecuencia se duplica. Es la misma nota en otro registro y coincide con la raíz en el reloj.",
+		desc: "12 semitonos (1200 cents). Su inversión es el unísono (12 + 0 = 12). Es la misma nota en otro registro y coincide con la raíz en el reloj.",
 	},
 ];
 
@@ -196,7 +196,7 @@ const Intervalos = () => {
 				<section className="topic-explanation">
 					<h3>{t("Los 13 intervalos simples")}</h3>
 					<p className="section-hint">
-						{t("Cada tarjeta indica la distancia en semitonos, las notas que forma con la raíz que tengas seleccionada, sus datos técnicos (cents, razón de frecuencias e inversión) y un fragmento real de una grabación de jazz donde suena ese intervalo: lo escuchas con el botón y ves en el pentagrama las dos notas que se oyen en la canción. Haz click en una tarjeta para ver el intervalo en el reloj.")}
+						{t("Cada tarjeta indica la distancia en semitonos, las notas que forma con la raíz que tengas seleccionada, sus datos técnicos (cents e inversión) y un fragmento real de una grabación de jazz donde suena ese intervalo: lo escuchas con el botón y ves en el pentagrama las dos notas que se oyen en la canción. Haz click en una tarjeta para ver el intervalo en el reloj.")}
 					</p>
 					<div className="structure-grid">
 						{intervalInfo.map((info, semitones) => (
