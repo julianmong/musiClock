@@ -12,12 +12,10 @@ import { useT } from "../i18n/I18nProvider";
  * pantalla, se navega y el velo se desvanece sobre la página nueva.
  */
 const playPortalTransition = (origin, logoSrc, navigate) => {
-	if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-		navigate("/learn");
-		return;
-	}
+	// Con "reducir movimiento" el velo aparece con un fundido en vez de expandirse.
+	const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 	const veil = document.createElement("div");
-	veil.className = "home-veil";
+	veil.className = reduced ? "home-veil is-reduced" : "home-veil";
 	veil.style.setProperty("--x", `${origin.x}px`);
 	veil.style.setProperty("--y", `${origin.y}px`);
 	veil.innerHTML = `<div class="home-veil-inner"><img src="${logoSrc}" alt="" /></div>`;
@@ -36,7 +34,6 @@ const Home = () => {
 	const newPolygonScale = drawAScale("major");
 	return (
 		<div className="Home">
-			<div className="home-block">
 			<Clock
 				polygon={newPolygonScale}
 				notesAvailable={newMajorScale}
@@ -63,7 +60,6 @@ const Home = () => {
 			<section className="intro-section">
 				<h1>Chromaclock</h1>
 			</section>
-			</div>
 		</div>
 	);
 };

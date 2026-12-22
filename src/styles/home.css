@@ -133,6 +133,11 @@
 	.Home {
 		min-height: calc(100vh - var(--header-h) - 6rem);
 	}
+	/* La tarjeta del reloj ocupa solo lo que necesita (más cuadrada), no todo el ancho */
+	.Home .clock-container {
+		width: fit-content;
+		max-width: 100%;
+	}
 }
 
 /* Las teclas alrededor del reloj necesitan un poco más de aire dentro de la tarjeta */
@@ -204,7 +209,7 @@
 	animation-delay: 0.12s;
 }
 .home-veil-inner img {
-	width: min(40vw, 180px);
+	width: clamp(96px, 22vmin, 220px);
 	animation: logo-spin 1.4s linear infinite;
 }
 .home-veil.is-leaving {
@@ -217,25 +222,78 @@
 	}
 }
 
-/* Un solo bloque: la herramienta y el título "Chromaclock" debajo, dentro de la misma tarjeta */
-.Home .home-block {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	gap: 0.5rem;
-	box-sizing: border-box;
-	max-width: 100%;
-	padding: 0.5rem 0 1.5rem;
-	background: var(--paper-light);
-	border: 3px solid var(--ink);
-	border-radius: 14px;
-	box-shadow: var(--shadow-hard);
+
+/* Variante para "reducir movimiento": fundido sin expansión ni giro */
+.home-veil.is-reduced,
+.home-veil.is-reduced .home-veil-inner {
+	clip-path: none;
+	opacity: 0;
+	animation: veil-fade 0.5s ease forwards;
 }
-.Home .home-block .clock-container {
-	background: none;
-	border: 0;
-	box-shadow: none;
+.home-veil.is-reduced .home-veil-inner {
+	animation-delay: 0s;
 }
-.Home .home-block .intro-section {
-	padding-inline: 1rem;
+.home-veil.is-reduced img {
+	animation: none;
+}
+.home-veil.is-reduced.is-leaving {
+	animation: none;
+	opacity: 0;
+}
+@keyframes veil-fade {
+	to {
+		opacity: 1;
+	}
+}
+
+/* ===== Página de inicio: todo en una sola vista (header + reloj + título + footer) =====
+   El tamaño del reloj se calcula con la altura de la pantalla. */
+.App .Home {
+	--h1-size: clamp(1.8rem, 5.8vh, 3.8rem);
+	--foot: 4.4rem;
+	/* altura libre para la tarjeta del reloj y el título */
+	--home-free: calc(100dvh - var(--header-h) - var(--foot) - 1.5rem - var(--h1-size) * 1.3);
+	flex: 1;
+	min-height: 0;
+	gap: 0.75rem;
+	padding: 0.5rem 1rem;
+	/* táctil: reloj sin teclas; sobran ~7,3rem de selectores, márgenes y relleno */
+	--home-clock: clamp(150px, min(calc(var(--home-free) - 7.3rem), 78vw), 320px);
+}
+.App .Home .clock,
+.App .Home .clock.has-key-caps {
+	--clock-size: var(--home-clock);
+}
+.App .Home .clock-container {
+	padding-block: 0.75rem;
+}
+.App .Home .intro-section {
+	gap: 0;
+}
+.App .Home .intro-section h1 {
+	font-size: var(--h1-size);
+	line-height: 1.2;
+	margin: 0;
+}
+/* En móvil y tablet el footer deja aire abajo para los botones flotantes: aquí un poco menos */
+@media (max-width: 959.98px) {
+	.App .Home {
+		--foot: 6.6rem;
+	}
+	.App:has(.Home) .footer {
+		padding-bottom: 3.5rem;
+	}
+}
+.App:has(.Home) .footer {
+	margin-top: 0.5rem;
+}
+/* Con ratón y teclado el reloj lleva teclas alrededor: margen de 0,145 x tamaño arriba y abajo */
+@media (hover: hover) and (pointer: fine) {
+	.App .Home {
+		--home-clock: clamp(150px, calc((var(--home-free) - 5.95rem) / 1.29), 320px);
+	}
+	/* Abajo queda sitio para la pista del teclado (+ / - / k) sin tocar los selectores */
+	.App .Home .clock-container {
+		padding-bottom: 1.8rem;
+	}
 }
