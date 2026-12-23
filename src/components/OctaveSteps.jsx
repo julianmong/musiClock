@@ -1,9 +1,9 @@
 import { useT } from "../i18n/I18nProvider";
 
 /**
- * Botones "-8va" y "+8va" para cambiar de octava con el dedo. Solo se ven en el móvil
- * (ver mobileTool.css), en las esquinas inferiores del reloj; en equipos con teclado
- * la octava se cambia con las teclas "-" y "+".
+ * Botones "-8va" y "+8va" para cambiar de octava, en las esquinas inferiores del reloj
+ * (van dentro del reloj, posicionados sobre él). En equipos con teclado se muestran además
+ * las teclas "-" y "+" dentro de cada botón (ver mobileTool.css).
  */
 const OctaveSteps = ({ octave, setOctave, min, max }) => {
 	const t = useT();
@@ -16,6 +16,7 @@ const OctaveSteps = ({ octave, setOctave, min, max }) => {
 				disabled={octave <= min}
 				aria-label={t("Bajar una octava")}
 			>
+				<kbd className="octave-step-key" aria-hidden="true">-</kbd>
 				<span aria-hidden="true">-8va</span>
 			</button>
 			<button
@@ -26,6 +27,7 @@ const OctaveSteps = ({ octave, setOctave, min, max }) => {
 				aria-label={t("Subir una octava")}
 			>
 				<span aria-hidden="true">+8va</span>
+				<kbd className="octave-step-key" aria-hidden="true">+</kbd>
 			</button>
 		</div>
 	);

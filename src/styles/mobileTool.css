@@ -1,10 +1,7 @@
-/* ===== Herramienta compacta en el móvil (< 640 px) =====
+/* ===== Herramienta compacta en el móvil (< 640 px) y botones de octava (todas las resoluciones) =====
    - Melódico / Armónico: botones pequeños (solo ícono de play + inicial) en las esquinas superiores.
    - -8va / +8va: botones para cambiar de octava en las esquinas inferiores del reloj.
-   En pantallas más grandes los botones de octava no se muestran. Se importa al final de App.jsx. */
-.octave-steps {
-	display: none;
-}
+   Se importa al final de App.jsx. */
 
 /* Texto completo solo para lectores de pantalla cuando se muestra la inicial */
 .play-label-short {
@@ -48,52 +45,6 @@
 	.play-label-short {
 		display: inline;
 	}
-
-	/* -8va / +8va en las esquinas inferiores del reloj */
-	.octave-steps {
-		display: flex;
-		justify-content: space-between;
-		width: 100%;
-		position: relative;
-		z-index: 5;
-		pointer-events: none;
-		/* sube los botones hasta las esquinas inferiores del reloj (su alto + margen del reloj + hueco de la columna) */
-		margin-top: calc(-1.6rem - 10px - 0.35rem);
-	}
-	.octave-step {
-		all: unset;
-		box-sizing: border-box;
-		pointer-events: auto;
-		height: 1.6rem;
-		padding: 0 0.55rem;
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		font-family: var(--font-display);
-		font-size: 0.72rem;
-		font-weight: 700;
-		letter-spacing: 0.04em;
-		color: var(--ink);
-		background-color: var(--mustard);
-		border: 2px solid var(--ink);
-		border-radius: 999px;
-		box-shadow: 0 3px 0 var(--ink);
-		cursor: pointer;
-		-webkit-tap-highlight-color: transparent;
-		transition: background-color 0.2s, transform 0.12s, box-shadow 0.12s;
-	}
-	.octave-step:active:not(:disabled) {
-		transform: translateY(3px);
-		box-shadow: 0 0 0 var(--ink);
-	}
-	.octave-step:focus-visible {
-		outline: 3px solid var(--orange);
-		outline-offset: 2px;
-	}
-	.octave-step:disabled {
-		opacity: 0.4;
-		cursor: not-allowed;
-	}
 }
 
 /* Móvil: el selector de octava va en el centro de la fila Raíz / Alteración */
@@ -115,5 +66,120 @@
 		border-radius: 8px;
 		font-size: 0.8rem;
 		white-space: nowrap;
+	}
+}
+
+/* ===== Botones -8va / +8va: esquinas inferiores del reloj, en todas las resoluciones ===== */
+.octave-steps {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	z-index: 5;
+	display: flex;
+	justify-content: space-between;
+	pointer-events: none;
+}
+.octave-step {
+	all: unset;
+	box-sizing: border-box;
+	pointer-events: auto;
+	height: 1.6rem;
+	padding: 0 0.55rem;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.35rem;
+	font-family: var(--font-display);
+	font-size: 0.72rem;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	color: var(--ink);
+	background-color: var(--mustard);
+	border: 2px solid var(--ink);
+	border-radius: 999px;
+	box-shadow: 0 3px 0 var(--ink);
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+	transition: background-color 0.2s, transform 0.12s, box-shadow 0.12s;
+}
+.octave-step:hover:not(:disabled) {
+	background-color: var(--orange);
+}
+.octave-step:active:not(:disabled) {
+	transform: translateY(3px);
+	box-shadow: 0 0 0 var(--ink);
+}
+.octave-step:focus-visible {
+	outline: 3px solid var(--orange);
+	outline-offset: 2px;
+}
+.octave-step:disabled {
+	opacity: 0.4;
+	cursor: not-allowed;
+}
+/* La tecla solo se muestra donde hay teclado (misma condición que las teclas del reloj) */
+.octave-step-key {
+	display: none;
+}
+@media (min-width: 640px) and (hover: hover) and (pointer: fine) {
+	/* las teclas rodean el reloj: los botones salen un poco hacia los lados y abajo para no chocar con ellas */
+	.octave-steps {
+		left: -19%;
+		right: -19%;
+		bottom: -6%;
+	}
+	.octave-step-key {
+		display: inline-block;
+		min-width: 1.2em;
+		padding: 0 0.25em;
+		font-size: 0.7rem;
+		line-height: 1.3;
+		text-align: center;
+		color: var(--paper-light);
+		background: var(--ink);
+		border-radius: 4px;
+	}
+}
+
+/* Relación escala-acorde (móvil): Melódico y Armónico uno debajo del otro, a la izquierda,
+   para que la etiqueta del grado no tape el botón de la derecha */
+@media (max-width: 639.98px) {
+	.scale-chord .clock-side .play-controls {
+		flex-direction: column;
+		align-items: flex-start;
+		justify-content: flex-start;
+		right: auto;
+		gap: 0.4rem;
+	}
+}
+
+/* Recuadro de fórmula / patrón / acorde: del ancho de su contenido y centrado */
+.result-container.structure-readout {
+	width: fit-content;
+	min-width: min(100%, 15rem);
+	max-width: 100%;
+	margin-inline: auto;
+}
+
+/* ===== Panel lateral de escritorio (>= 960 px): el desplazamiento va dentro del panel =====
+   Igual que en el cajón móvil: el panel no pasa de la altura de la ventana y, si el contenido
+   (selectores, botones, recuadro de datos) es más alto, se desplaza por dentro sin desbordar el borde.
+   El relleno va en .tool-panel-scroll para que las notas, teclas e insignias que sobresalen del
+   reloj no se recorten, y abajo queda un poco más de aire. */
+@media (min-width: 960px) {
+	.App .topic-page .tool-panel {
+		padding: 0;
+		overflow: visible;
+	}
+	.App .topic-page .tool-panel .tool-panel-scroll {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.6rem;
+		box-sizing: border-box;
+		overflow-y: auto;
+		padding: var(--tp-top, 2.6rem) var(--tp-x, 1rem) 4rem;
+		border-radius: 11px;
 	}
 }

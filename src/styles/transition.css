@@ -1,0 +1,64 @@
+/* Transición entre páginas: un círculo mostaza con centro azul marino cubre la pantalla y se cierra
+   hacia el centro dejando ver la página nueva. */
+.route-veil,
+.route-veil-inner {
+	position: fixed;
+	inset: 0;
+	pointer-events: none;
+	clip-path: circle(150vmax at 50% 50%);
+	animation: route-iris 0.75s cubic-bezier(0.6, 0, 0.4, 1) forwards;
+}
+.route-veil {
+	z-index: 900;
+	background: var(--mustard);
+}
+.route-veil-inner {
+	display: grid;
+	place-items: center;
+	background: var(--navy);
+	animation-duration: 0.65s;
+}
+.route-veil-inner img {
+	width: clamp(96px, 22vmin, 220px);
+	animation: route-spin 1.2s linear infinite;
+}
+@keyframes route-iris {
+	0% {
+		opacity: 0;
+		clip-path: circle(150vmax at 50% 50%);
+	}
+	16% {
+		opacity: 1;
+		clip-path: circle(150vmax at 50% 50%);
+	}
+	100% {
+		opacity: 1;
+		clip-path: circle(0 at 50% 50%);
+	}
+}
+@keyframes route-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.route-veil,
+	.route-veil-inner {
+		clip-path: none;
+		animation: route-fade 0.5s ease forwards;
+	}
+	.route-veil-inner img {
+		animation: none;
+	}
+}
+@keyframes route-fade {
+	0% {
+		opacity: 0;
+	}
+	35% {
+		opacity: 1;
+	}
+	100% {
+		opacity: 0;
+	}
+}

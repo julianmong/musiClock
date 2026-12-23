@@ -360,7 +360,7 @@
 }
 
 /* Las teclas van más afuera para no chocar con las insignias de grado */
-@media (hover: hover) and (pointer: fine) {
+@media (min-width: 640px) and (hover: hover) and (pointer: fine) {
 	.scale-chord .clock.has-key-caps {
 		--clock-size: clamp(190px, 17vw, 225px);
 		--key-ring: 74%;

@@ -220,7 +220,7 @@
 	display: none;
 }
 
-@media (hover: hover) and (pointer: fine) {
+@media (min-width: 640px) and (hover: hover) and (pointer: fine) {
 	/* El reloj se achica un poco para que las teclas quepan a su alrededor */
 	.clock.has-key-caps,
 	.free-clock.has-key-caps {
@@ -337,7 +337,7 @@
 
 /* Pista del teclado: el icono es un sticker en la esquina inferior izquierda del rectángulo de la
    herramienta y las teclas de octava (+ arriba, - debajo) van en la esquina inferior derecha. */
-@media (hover: hover) and (pointer: fine) {
+@media (min-width: 640px) and (hover: hover) and (pointer: fine) {
 	.key-hint {
 		display: contents;
 	}
@@ -603,7 +603,7 @@ button.play-button:active:not(:disabled) {
 }
 
 /* Selectores de raíz y alteración más arriba: aprovechan el aire que dejan las teclas bajo el reloj */
-@media (hover: hover) and (pointer: fine) {
+@media (min-width: 640px) and (hover: hover) and (pointer: fine) {
 	.clock-column > .pitch-controls {
 		margin-top: -1.1rem;
 	}
@@ -724,7 +724,7 @@ button.play-button:active:not(:disabled) {
 	box-shadow: 0 0 0 3px var(--note-color, var(--mustard)), 0 0 14px 6px var(--note-color, var(--mustard));
 }
 
-@media (hover: hover) and (pointer: fine) {
+@media (min-width: 640px) and (hover: hover) and (pointer: fine) {
 	.octave-badge-key {
 		display: inline-block;
 		padding: 0 4px;

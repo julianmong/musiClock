@@ -119,6 +119,7 @@ const FreeClock = ({ notes, onSelectionChange, children }) => {
 							</button>
 						);
 					})}
+					<OctaveSteps octave={octave} setOctave={setOctave} min={OCTAVE_OPTIONS[0]} max={OCTAVE_OPTIONS[OCTAVE_OPTIONS.length - 1]} />
 					<OctaveBadge
 						note={notes[0]}
 						glowing={isGlowing(OCTAVE_INDEX)}
@@ -132,7 +133,6 @@ const FreeClock = ({ notes, onSelectionChange, children }) => {
 						noteColor={index => getNoteColor(notes[index])}
 					/>
 				</div>
-				<OctaveSteps octave={octave} setOctave={setOctave} min={OCTAVE_OPTIONS[0]} max={OCTAVE_OPTIONS[OCTAVE_OPTIONS.length - 1]} />
 				<PitchControls center={isPhone ? <OctaveSelect octave={octave} setOctave={setOctave} options={OCTAVE_OPTIONS} /> : null} />
 				</div>
 				</ClockStickers>

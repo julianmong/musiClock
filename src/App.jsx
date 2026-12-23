@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route, Link } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, useLocation } from "react-router-dom";
 import "./App.css";
 import { Home, RoadMap, Intervals, Scales, Chords, FreeExploration, ScaleChordRelation, Support, References, Sessions } from "./pages";
 import Navbar from "./components/Navbar";
@@ -7,7 +7,36 @@ import SupportBanner from "./components/SupportBanner";
 import NotationCard from "./components/NotationCard";
 import "./styles/wide.css";
 import "./styles/mobileTool.css";
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
+import logo from "./assets/chromaclock.png";
+import "./styles/transition.css";
+
+/**
+ * Transición entre páginas: al cambiar de ruta un círculo de color cubre la pantalla y se cierra
+ * (como un iris) dejando ver la página nueva. Desde el inicio, la animación del logo ya hace de transición.
+ */
+const RouteTransition = () => {
+	const { pathname } = useLocation();
+	const previous = useRef(pathname);
+	const [run, setRun] = useState(0);
+	useEffect(() => {
+		if (previous.current === pathname) return undefined;
+		previous.current = pathname;
+		window.scrollTo(0, 0);
+		if (document.querySelector(".home-veil")) return undefined;
+		setRun(n => n + 1);
+		const id = setTimeout(() => setRun(0), 950);
+		return () => clearTimeout(id);
+	}, [pathname]);
+	if (!run) return null;
+	return (
+		<div className="route-veil" key={run} aria-hidden="true">
+			<div className="route-veil-inner">
+				<img src={logo} alt="" />
+			</div>
+		</div>
+	);
+};
 
 const App = () => {
 	// Al elegir una opción en un selector (escala, acorde, raíz, octava...) se le quita el foco:
@@ -40,6 +69,7 @@ const App = () => {
 				</div>
 				<Footer />
 				<NotationCard />
+				<RouteTransition />
 				<SupportBanner />
 			</div>
 		</Router>

@@ -206,6 +206,7 @@ const Clock = ({ polygon, notesAvailable, intervalSemitones, showMelodic = true,
 							{centerAction.content}
 						</button>
 					)}
+					<OctaveSteps octave={octave} setOctave={setOctave} min={OCTAVE_OPTIONS[0]} max={OCTAVE_OPTIONS[OCTAVE_OPTIONS.length - 1]} />
 					<OctaveBadge
 						note={baseNotes[0]}
 						glowing={isGlowing(OCTAVE_INDEX)}
@@ -218,7 +219,6 @@ const Clock = ({ polygon, notesAvailable, intervalSemitones, showMelodic = true,
 						noteColor={index => getNoteColor(baseNotes[index])}
 					/>
 				</div>
-				<OctaveSteps octave={octave} setOctave={setOctave} min={OCTAVE_OPTIONS[0]} max={OCTAVE_OPTIONS[OCTAVE_OPTIONS.length - 1]} />
 				<PitchControls center={isPhone ? <OctaveSelect name="octave" id="octave" octave={octave} setOctave={setOctave} options={OCTAVE_OPTIONS} /> : null} />
 				</div>
 				</ClockStickers>

@@ -47,11 +47,6 @@ const KeyHint = () => {
 				</g>
 			</svg>
 			</div>
-			<p className="key-hint-octave">
-				<span><kbd>+</kbd> {t("octava aguda")}</span>
-				<span><kbd>-</kbd> {t("octava grave")}</span>
-				<span><kbd>k</kbd> {t("raíz una octava arriba")}</span>
-			</p>
 		</div>
 	);
 };

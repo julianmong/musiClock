@@ -141,7 +141,7 @@
 }
 
 /* Las teclas alrededor del reloj necesitan un poco más de aire dentro de la tarjeta */
-@media (hover: hover) and (pointer: fine) {
+@media (min-width: 640px) and (hover: hover) and (pointer: fine) {
 	.Home .clock-container {
 		padding: 1.5rem 3.2rem;
 	}
@@ -288,7 +288,7 @@
 	margin-top: 0.5rem;
 }
 /* Con ratón y teclado el reloj lleva teclas alrededor: margen de 0,145 x tamaño arriba y abajo */
-@media (hover: hover) and (pointer: fine) {
+@media (min-width: 640px) and (hover: hover) and (pointer: fine) {
 	.App .Home {
 		--home-clock: clamp(150px, calc((var(--home-free) - 5.95rem) / 1.29), 320px);
 	}
